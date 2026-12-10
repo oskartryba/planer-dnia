@@ -35,6 +35,7 @@ h2{font-size:14px;text-transform:uppercase;letter-spacing:.8px;color:var(--mut);
 .row input:hover,.row input:focus{border-color:var(--line);background:#141922;outline:none}
 .row .nm{font-weight:600}
 .row input[type=time]::-webkit-calendar-picker-indicator{filter:invert(.6)}
+.addrow{width:100%;margin-top:8px;padding:10px;border:1px dashed var(--line);border-radius:11px;background:transparent;color:var(--mut);font:inherit;font-size:14px;font-weight:600;cursor:pointer}.addrow:hover{border-color:var(--acc);color:var(--ink)}
 .del{border:0;background:none;cursor:pointer;color:var(--dim);font-size:15px;padding:0}.del:hover{color:var(--red)}
 .mini{display:flex;justify-content:space-between;align-items:center;margin-top:14px;padding:10px 12px;border-radius:11px;background:var(--ciiab);font-size:13px}
 .mini input{width:52px;margin-left:6px}
@@ -83,6 +84,7 @@ h2{font-size:14px;text-transform:uppercase;letter-spacing:.8px;color:var(--mut);
       <label>Koniec dnia<input class="ctl" type="time" id="dayEnd"></label>
     </div>
     <div id="list"></div>
+    <button class="addrow" id="add2">+ Dodaj zadanie</button>
     <div class="mini"><label class="sub">CIIA w ciągu dnia (h)<input class="ctl" type="number" id="ciiaH" min="0" max="12" step="0.5"></label><span>rano <span id="morning"></span></span></div>
   </section>
   <section class="card">
@@ -179,7 +181,7 @@ function renderList(){
  S.tasks.forEach((t,i)=>{
    const r=document.createElement("div");r.className="row";r.dataset.id=t.id;
    r.innerHTML=`<div class="grip" title="przeciągnij">⠿</div><div class="bar" style="background:${colorOf(t.name)}"></div>
-   <input class="nm" value="${t.name.replace(/"/g,"&quot;")}" placeholder="zadanie">
+   <input class="nm" value="${t.name.replace(/"/g,"&quot;")}" placeholder="nazwa zadania">
    <input type="number" min="10" step="10" value="${t.dur}" title="minuty">
    <input type="time" value="${t.at||""}" title="godzina na sztywno">
    <button class="del" title="usuń">✕</button>`;
@@ -267,7 +269,7 @@ function upd(){save();renderPlan()}
 function full(){save();renderList();renderPlan()}
 ["dayStart","workEnd","dayEnd"].forEach(k=>$("#"+k).oninput=e=>{S[k]=e.target.value;upd()});
 $("#ciiaH").oninput=e=>{S.ciiaH=+e.target.value||0;upd()};
-$("#add").onclick=()=>{S.tasks.push({id:uid(),name:"Nowe zadanie",dur:30,at:""});full()};
+$("#add").onclick=$("#add2").onclick=()=>{S.tasks.push({id:uid(),name:"",dur:30,at:""});full();const ins=document.querySelectorAll("#list .nm");ins[ins.length-1].focus()};
 $("#date").onchange=()=>{load($("#date").value);$("#tpl").value=dayKey($("#date").value);full()};
 $("#loadTpl").onclick=()=>{if(confirm("Wczytać szablon? Zadania tego dnia zostaną zastąpione.")){S=fresh($("#date").value,$("#tpl").value);full()}};
 Object.entries(TEMPLATES).forEach(([k,v])=>{const o=document.createElement("option");o.value=k;o.textContent=v.label;$("#tpl").appendChild(o)});
