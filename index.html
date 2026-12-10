@@ -181,11 +181,11 @@ function render(){
  });
  const MB=$("#mornBox");MB.style.display=S.hasMorning?"":"none";const M=$("#morning");M.innerHTML="";
  for(let i=0;i<3;i++){const q=document.createElement("span");q.className="sq"+(i<S.morning?" on":"");q.onclick=()=>{S.morning=(S.morning===i+1)?i:i+1;save();render()};M.appendChild(q)}
- const mm=S.hasMorning?3:0;
+ const goal=(dayKey($("#date").value)==="pt"?3:dayKey($("#date").value)==="we"?6:5)*2; // stały cel w blokach
  const cs=S.tasks.filter(isC),cd=cs.filter(t=>t.done);const mins=a=>a.reduce((s,t)=>s+(+t.dur||0),0);
  const f=x=>String(Math.round(x/30)/2).replace(".",",");
- $("#big").textContent=`CIIA ${f(mins(cd)+S.morning*30)}h / ${f(mins(cs)+mm*30)}h`;
- const D=cd.length+S.morning,A=cs.length+mm;$("#sub").textContent=D>=A&&A?"cel zrobiony 💪":`${D} z ${A} bloków`;
+ $("#big").textContent=`CIIA ${f(mins(cd)+S.morning*30)}h / ${f(goal*30)}h`;
+ const D=cd.length+S.morning,A=goal;$("#sub").textContent=D>=A&&A?"cel zrobiony 💪":`${D} z ${A} bloków`;
  $("#bar").style.width=(A?D/A*100:0)+"%";
  $("#warn").innerHTML=warns.map(w=>`<p class="warn">⚠ ${w}</p>`).join("");
  const d=new Date($("#date").value+"T12:00");
