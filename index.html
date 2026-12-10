@@ -43,8 +43,8 @@ h2{font-size:14px;text-transform:uppercase;letter-spacing:.8px;color:var(--mut);
 .sub{font-size:13px;color:var(--mut)}
 .prog{height:6px;background:var(--card2);border-radius:4px;overflow:hidden;margin-bottom:14px}.prog i{display:block;height:100%;background:var(--ciia);transition:width .3s}
 .pl{display:flex;flex-direction:column;gap:6px}
-.it{display:grid;grid-template-columns:46px minmax(0,1fr) auto;gap:10px;align-items:center;padding:10px 12px;border-radius:11px;background:var(--card2);border-left:4px solid var(--c,var(--dim))}
-.it .t{font-variant-numeric:tabular-nums;color:var(--mut);font-size:13px}
+.it{display:grid;grid-template-columns:52px minmax(0,1fr) auto;gap:10px;align-items:center;padding:10px 12px;border-radius:11px;background:var(--card2);border-left:4px solid var(--c,var(--dim))}
+.it .t{font-variant-numeric:tabular-nums;color:var(--mut);font-size:13px;display:flex;flex-direction:column;line-height:1.15}.it .t small{font-size:10.5px;color:var(--dim);font-weight:400}
 .it .n{font-weight:600;font-size:14px;min-width:0;overflow-wrap:anywhere}
 .it.ciia{background:var(--ciiab);--c:var(--ciia)}.it.ciia .n{color:var(--ciia)}
 .it.free{background:transparent;border-left-color:transparent;padding:4px 12px}.it.free .n,.it.free .t{color:var(--dim);font-weight:400;font-style:italic;font-size:12px}
@@ -61,7 +61,7 @@ h2{font-size:14px;text-transform:uppercase;letter-spacing:.8px;color:var(--mut);
 .ck{width:22px;height:22px;border:2px solid var(--c,var(--dim));border-radius:7px;cursor:pointer;display:inline-block;transition:background .15s}
 .ck.on{background:var(--c,var(--dim))}
 .warn{color:var(--red);font-size:13px;margin:10px 0 0}
-@media(max-width:860px){main{grid-template-columns:minmax(0,1fr);padding:10px;gap:12px}main .card:last-child{order:-1}.it{grid-template-columns:34px minmax(0,1fr) auto;gap:8px;padding:9px 10px}.it .t{font-size:12px}.sq{width:18px;height:18px;margin-left:3px}.row{grid-template-columns:14px 5px minmax(0,1fr) 46px 70px 16px}html,body{overflow-x:hidden}.card{padding:12px}header{padding:10px}.ctl{font-size:13px;padding:6px 8px}}
+@media(max-width:860px){main{grid-template-columns:minmax(0,1fr);padding:10px;gap:12px}main .card:last-child{order:-1}.it{grid-template-columns:46px minmax(0,1fr) auto;gap:8px;padding:9px 10px}.it .t{font-size:12px}.sq{width:18px;height:18px;margin-left:3px}.row{grid-template-columns:14px 5px minmax(0,1fr) 46px 70px 16px}html,body{overflow-x:hidden}.card{padding:12px}header{padding:10px}.ctl{font-size:13px;padding:6px 8px}}
 @media print{header,.card:first-child{display:none}main{display:block}body{background:#fff;color:#000}}
 </style>
 </head>
@@ -83,7 +83,7 @@ h2{font-size:14px;text-transform:uppercase;letter-spacing:.8px;color:var(--mut);
       <label>Koniec dnia<input class="ctl" type="time" id="dayEnd"></label>
     </div>
     <div id="list"></div>
-    <div class="mini"><span>CIIA rano <span id="morning"></span></span><label class="sub">maks. ciągiem<input class="ctl" type="number" id="ciiaMax" min="1" max="8"></label></div>
+    <div class="mini"><label class="sub">CIIA w ciągu dnia (h)<input class="ctl" type="number" id="ciiaH" min="0" max="12" step="0.5"></label><span>rano <span id="morning"></span></span></div>
   </section>
   <section class="card">
     <h2 id="planTitle">Plan</h2>
@@ -109,26 +109,21 @@ const C=(d,at)=>T("CIIA",d,at);
 const BASE=()=>[T("Start: studio, kawa, brief, zlecenia",60),T("Mentoring – 2 lekcje",100),T("PFM zadania",50)];
 // zasada (Oskar 10.12): stały cel CIIA dziennie (pn–czw 5h, pt 3h, weekend 6h). Rano 1,5h osobno;
 // reszta = jeden wiersz CIIA: wypełnia wolne miejsca w pracy, a co się nie zmieści, idzie po pracy.
+// zasada (Oskar 10.12): cel CIIA dziennie pn–czw 5h, pt 3h (rano 1,5h osobno), weekend 6h.
+// CIIA w ciągu dnia przeplatane: zadanie → 30 min CIIA → zadanie → 30 min CIIA…; nadwyżka po pracy, max 4 bloki z rzędu.
 const TEMPLATES={
- "pn":{label:"Poniedziałek",dayStart:"10:00",workEnd:"18:00",dayEnd:"21:30",tasks:()=>[...BASE(),
-   T("Analiza spółki",120),T("Raporty HTML portfeli",60),C(210),T("Wpis dnia + plan na jutro",30,"17:30")]},
- "wt":{label:"Wtorek",dayStart:"10:00",workEnd:"18:00",dayEnd:"21:30",tasks:()=>[...BASE(),
-   C(120),T("Przygotowanie do live",30),T("Portfele + DNA",30),C(90),
-   T("Wpis dnia + plan na jutro",30,"17:30"),T("LIVE",60,"18:30")]},
- "śr":{label:"Środa",dayStart:"10:00",workEnd:"18:00",dayEnd:"21:30",tasks:()=>[...BASE(),
-   T("Analiza spółki",120),T("Portfele + DNA",60),C(210),T("Wpis dnia + plan na jutro",30,"17:30")]},
- "czw":{label:"Czwartek",dayStart:"10:00",workEnd:"18:00",dayEnd:"21:30",tasks:()=>[...BASE(),
-   T("Analiza spółki",120),T("Portfele + DNA",60),C(210),T("Wpis dnia + plan na jutro",30,"17:30")]},
- "pt":{label:"Piątek",dayStart:"10:00",workEnd:"18:00",dayEnd:"21:00",tasks:()=>[...BASE(),
-   C(90),T("Portfele + DNA",60),T("Podsumowanie tygodnia + plan + porządki",60,"17:00")]},
- "we":{label:"Weekend",dayStart:"09:00",workEnd:"21:00",dayEnd:"21:00",noMorning:true,tasks:()=>[
-   C(120),T("Przerwa",30),C(120),T("Obiad / przerwa",60),C(120)]}
+ "pn":{label:"Poniedziałek",dayStart:"10:00",workEnd:"18:00",dayEnd:"21:30",ciiaH:3.5,tasks:()=>[...BASE(),T("Analiza spółki",120),T("Raporty HTML portfeli",60)]},
+ "wt":{label:"Wtorek",dayStart:"10:00",workEnd:"18:00",dayEnd:"21:30",ciiaH:3.5,tasks:()=>[...BASE(),T("Przygotowanie do live",30),T("Portfele + DNA",30),T("LIVE",60,"18:30")]},
+ "śr":{label:"Środa",dayStart:"10:00",workEnd:"18:00",dayEnd:"21:30",ciiaH:3.5,tasks:()=>[...BASE(),T("Analiza spółki",120),T("Portfele + DNA",60)]},
+ "czw":{label:"Czwartek",dayStart:"10:00",workEnd:"18:00",dayEnd:"21:30",ciiaH:3.5,tasks:()=>[...BASE(),T("Analiza spółki",120),T("Portfele + DNA",60)]},
+ "pt":{label:"Piątek",dayStart:"10:00",workEnd:"18:00",dayEnd:"20:00",ciiaH:1.5,tasks:()=>[...BASE(),T("Portfele + DNA",60)]},
+ "we":{label:"Weekend",dayStart:"09:00",workEnd:"21:00",dayEnd:"21:00",ciiaH:6,noMorning:true,tasks:()=>[]}
 };
 const dayKey=d=>{const w=new Date(d+"T12:00").getDay();return w===0||w===6?"we":DNI[w]};
 
 let S;const KEY=d=>"planer-"+d;
 function fresh(d,k){const t=TEMPLATES[k];return{dayStart:t.dayStart,workEnd:t.workEnd,dayEnd:t.dayEnd,ciiaMax:4,
-  tasks:t.tasks(),done:{},morning:t.noMorning?0:3,noMorning:!!t.noMorning}}
+  tasks:t.tasks(),ciiaH:t.ciiaH,done:{},morning:t.noMorning?0:3,noMorning:!!t.noMorning}}
 function load(d){const raw=localStorage.getItem(KEY(d));S=raw?JSON.parse(raw):fresh(d,dayKey(d));}
 function save(){localStorage.setItem(KEY($("#date").value),JSON.stringify(S));}
 
@@ -136,7 +131,15 @@ const isC=t=>/^ciia/i.test((t.name||"").trim());
 function schedule(){
  const ds=toMin(S.dayStart),we=toMin(S.workEnd),de=Math.max(toMin(S.dayEnd),we),MAX=S.ciiaMax*30;
  const fixed=[],queue=[],warns=[];
- S.tasks.forEach(t=>{if(!t.name||!t.dur)return;const a=toMin(t.at);if(a!==null)fixed.push({...t,a});else queue.push({...t,left:t.dur,c:isC(t)})});
+ S.tasks.forEach(t=>{if(!t.name||!t.dur)return;const a=toMin(t.at);if(a!==null)fixed.push({...t,a});else queue.push({...t,left:t.dur,c:false})});
+ // przeplatanie CIIA: ile bloków mieści się w pracy, rozłożone po zadaniach (najpierw po 1, potem dokładamy, max 4 na raz)
+ {const target=Math.round((S.ciiaH||0)*2);const busy=queue.reduce((a,q)=>a+q.left,0)+fixed.filter(f=>f.a<we).reduce((a,f)=>a+Math.min(f.dur,we-f.a),0);
+  const fit=Math.max(0,Math.min(target,Math.floor((we-ds-busy)/30)));const slots=queue.length||1;const per=new Array(slots).fill(0);
+  for(let k=0,i=0;k<fit;i=(i+1)%slots){if(per[i]<S.ciiaMax){per[i]++;k++}else if(per.every(x=>x>=S.ciiaMax))break}
+  const nq=[];queue.forEach((q,i)=>{nq.push(q);for(let k=0;k<per[i];k++)nq.push({id:"c"+i+"_"+k,name:"CIIA",left:30,c:true})});
+  if(!queue.length)for(let k=0;k<per[0];k++)nq.push({id:"c0_"+k,name:"CIIA",left:30,c:true});
+  const placed=per.reduce((a,b)=>a+b,0);for(let k=0;k<target-placed;k++)nq.push({id:"e"+k,name:"CIIA",left:30,c:true});
+  queue.length=0;nq.forEach(x=>queue.push(x));}
  fixed.sort((x,y)=>x.a-y.a);
  for(let i=1;i<fixed.length;i++){const p=fixed[i-1];if(fixed[i].a<p.a+p.dur)warns.push(`„${fixed[i].name}” (${toHM(fixed[i].a)}) nachodzi na „${p.name}” – przesuń godzinę.`)}
  const out=[];let t=ds,fi=0,streak=0,guard=0;
@@ -187,8 +190,8 @@ function renderList(){
    r.querySelector(".grip").addEventListener("pointerdown",e=>startDrag(e,r));
    L.appendChild(r);
  });
- ["dayStart","workEnd","dayEnd"].forEach(k=>$("#"+k).value=S[k]);$("#ciiaMax").value=S.ciiaMax;
- const M=$("#morning");M.innerHTML="";M.parentElement.parentElement.style.display=S.noMorning?"none":"";
+ ["dayStart","workEnd","dayEnd"].forEach(k=>$("#"+k).value=S[k]);$("#ciiaH").value=S.ciiaH;
+ const M=$("#morning");M.innerHTML="";M.parentElement.style.display=S.noMorning?"none":"";
  for(let i=0;i<3;i++){const q=document.createElement("span");q.className="sq"+(i<S.morning?" on":"");q.onclick=()=>{S.morning=(S.morning===i+1)?i:i+1;full()};M.appendChild(q)}
 }
 function startDrag(e,row){
@@ -217,7 +220,7 @@ function beep(){try{const a=new AudioContext(),o=a.createOscillator(),g=a.create
 function renderPlan(){
  const {out,warns}=schedule();const P=$("#plan");P.innerHTML="";
  const groups=[];out.forEach(b=>{if(b.kind==="free")return;const g=groups[groups.length-1];
-   if(b.kind==="ciia"&&g&&g.kind==="ciia"){g.e=b.e;g.blocks.push(b)}else groups.push({...b,blocks:[b]})});
+   if(b.kind==="ciia"&&g&&g.kind==="ciia"&&g.blocks.length<S.ciiaMax){g.e=b.e;g.blocks.push(b)}else groups.push({...b,blocks:[b]})});
  let nowSet=false,nr=0;
  groups.forEach(g=>{
    const el=document.createElement("div");const keys=g.blocks.map(b=>b.id+"@"+b.s);const all=keys.every(k=>S.done[k]);
@@ -225,11 +228,11 @@ function renderPlan(){
    const now=!all&&!nowSet;if(now)nowSet=true;
    el.className="it "+(isCi?"ciia":g.kind)+(all?" done":"")+(now?" now":"");
    if(!isCi)el.style.setProperty("--c",colorOf(g.name));
-   const left=`<span class="t">${fix?toHM(g.s):nr+"."}</span>`;
+   const left=`<span class="t">${fix?toHM(g.s):`${nr}.<small>~${toHM(g.s)}</small>`}</span>`;
    const tag=fix?'<span class="tag">stałe</span>':"";
    let ctl="",name=g.name;
    if(isCi&&!fix){
-     const n=keys.length;name=`CIIA · ${n}× 30 min`;
+     const n=keys.length;name=n===1?"CIIA · 30 min":`CIIA · ${n}× 30 min`;
      const run=timer&&timer.group===keys[0];
      ctl=(run?`<span class="tm">${toMS(timer.left)}</span><button class="tb" data-stop>■</button>`:(all?"":`<button class="tb" data-go>▶ 30:00</button>`))+
        keys.map(k=>`<span class="sq${S.done[k]?" on":""}" data-k="${k}"></span>`).join("");
@@ -263,7 +266,7 @@ function startTimer(keys){
 function upd(){save();renderPlan()}
 function full(){save();renderList();renderPlan()}
 ["dayStart","workEnd","dayEnd"].forEach(k=>$("#"+k).oninput=e=>{S[k]=e.target.value;upd()});
-$("#ciiaMax").oninput=e=>{S.ciiaMax=Math.max(1,+e.target.value||4);upd()};
+$("#ciiaH").oninput=e=>{S.ciiaH=+e.target.value||0;upd()};
 $("#add").onclick=()=>{S.tasks.push({id:uid(),name:"Nowe zadanie",dur:30,at:""});full()};
 $("#date").onchange=()=>{load($("#date").value);$("#tpl").value=dayKey($("#date").value);full()};
 $("#loadTpl").onclick=()=>{if(confirm("Wczytać szablon? Zadania tego dnia zostaną zastąpione.")){S=fresh($("#date").value,$("#tpl").value);full()}};
