@@ -96,25 +96,27 @@ const isC=t=>/^ciia/i.test((t.name||"").trim());
 // --- szablony: każde 30 min CIIA to osobny wiersz; kolejność = plan dnia ---
 const T=(n,d,at)=>({id:uid(),name:n,dur:d,at:at||"",done:false});
 const C=()=>T("CIIA",30);
+const CR=()=>({...T("CIIA",30),done:true}); // poranne 1,5h – domyślnie zaliczone
 const CC=n=>Array.from({length:n},C);
 const START=()=>T("Start: studio, kawa, brief, zlecenia",60,"10:00");
 const TEMPLATES={
- "pn":{label:"Poniedziałek",start:"07:15",tasks:()=>[...CC(3),START(),T("Mentoring – 2 lekcje",100),C(),T("PFM zadania",50),C(),
+ "pn":{label:"Poniedziałek",start:"07:15",tasks:()=>[CR(),CR(),CR(),START(),T("Mentoring – 2 lekcje",100),C(),T("PFM zadania",50),C(),
    T("Analiza spółki",120),C(),T("Raporty HTML portfeli",60),...CC(4)]},
- "wt":{label:"Wtorek",start:"07:15",tasks:()=>[...CC(3),START(),C(),T("Mentoring – 2 lekcje",100),C(),T("PFM zadania",50),...CC(2),
+ "wt":{label:"Wtorek",start:"07:15",tasks:()=>[CR(),CR(),CR(),START(),C(),T("Mentoring – 2 lekcje",100),C(),T("PFM zadania",50),...CC(2),
    T("Przygotowanie do live",30),C(),T("Portfele + DNA",30),...CC(2),T("LIVE",60,"18:30")]},
- "śr":{label:"Środa",start:"07:15",tasks:()=>[...CC(3),START(),T("Mentoring – 2 lekcje",100),C(),T("PFM zadania",50),C(),
+ "śr":{label:"Środa",start:"07:15",tasks:()=>[CR(),CR(),CR(),START(),T("Mentoring – 2 lekcje",100),C(),T("PFM zadania",50),C(),
    T("Analiza spółki",120),C(),T("Portfele + DNA",60),...CC(4)]},
- "czw":{label:"Czwartek",start:"07:15",tasks:()=>[...CC(3),START(),T("Mentoring – 2 lekcje",100),C(),T("PFM zadania",50),C(),
+ "czw":{label:"Czwartek",start:"07:15",tasks:()=>[CR(),CR(),CR(),START(),T("Mentoring – 2 lekcje",100),C(),T("PFM zadania",50),C(),
    T("Analiza spółki",120),C(),T("Portfele + DNA",60),...CC(4)]},
- "pt":{label:"Piątek",start:"07:15",tasks:()=>[...CC(3),START(),T("Mentoring – 2 lekcje",100),C(),T("PFM zadania",50),C(),
+ "pt":{label:"Piątek",start:"07:15",tasks:()=>[CR(),CR(),CR(),START(),T("Mentoring – 2 lekcje",100),C(),T("PFM zadania",50),C(),
    T("Portfele + DNA",60),C()]},
  "we":{label:"Weekend",start:"09:00",tasks:()=>CC(12)}
 };
 const dayKey=d=>{const w=new Date(d+"T12:00").getDay();return w===0||w===6?"we":DNI[w]};
 let S;const KEY=d=>"planer2-"+d;
-const fresh=k=>({start:TEMPLATES[k].start,tasks:TEMPLATES[k].tasks()});
-function load(d){const raw=localStorage.getItem(KEY(d));S=raw?JSON.parse(raw):fresh(dayKey(d))}
+const fresh=k=>({v:2,start:TEMPLATES[k].start,tasks:TEMPLATES[k].tasks()});
+function load(d){const raw=localStorage.getItem(KEY(d));S=raw?JSON.parse(raw):fresh(dayKey(d));
+ if(!S.v){if(dayKey(d)!=="we")S.tasks.slice(0,3).forEach(t=>{if(isC(t))t.done=true});S.v=2;save()}}
 function save(){localStorage.setItem(KEY($("#date").value),JSON.stringify(S))}
 
 function colorOf(name){const n=(name||"").trim().toLowerCase();if(/^ciia/.test(n))return"#34d399";
