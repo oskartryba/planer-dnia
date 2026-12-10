@@ -107,21 +107,21 @@ const CR=()=>({...T("CIIA",30),done:true}); // poranne 1,5h – domyślnie zalic
 const CC=n=>Array.from({length:n},C);
 const START=()=>T("Start: studio, kawa, brief, zlecenia",60,"10:00");
 // PLAN OSTATECZNY (Oskar 10.12): rano 1,5h MUST (kratki na dole), 1h CIIA w pracy (najlepiej pod koniec dnia),
-// 2h po pracy w domu. pn/śr/czw 4,5h · wt 2,5h (live) · pt 3h · weekend 7h (nadrabia wtorek).
+// 2h po pracy w domu. pn/śr/czw 4,5h · wt 3,5h (1h po live) · pt 3h · weekend 6h.
 const TEMPLATES={
  "pn":{label:"Poniedziałek",start:"10:00",morning:true,tasks:()=>[START(),T("Mentoring – 2 lekcje",100),T("PFM zadania",50),
    T("Analiza spółki",120),T("Raporty HTML portfeli",60),...CC(2),...CC(4)]},
  "wt":{label:"Wtorek",start:"10:00",morning:true,tasks:()=>[START(),T("Mentoring – 2 lekcje",100),T("PFM zadania",50),
-   T("Przygotowanie do live",30),T("Portfele + DNA",30),...CC(2),T("LIVE",60,"18:30")]},
+   T("Przygotowanie do live",30),T("Portfele + DNA",30),...CC(2),T("LIVE",60,"18:30"),...CC(2)]},
  "śr":{label:"Środa",start:"10:00",morning:true,tasks:()=>[START(),T("Mentoring – 2 lekcje",100),T("PFM zadania",50),
    T("Analiza spółki",120),T("Portfele + DNA",60),...CC(2),...CC(4)]},
  "czw":{label:"Czwartek",start:"10:00",morning:true,tasks:()=>[START(),T("Mentoring – 2 lekcje",100),T("PFM zadania",50),
    T("Analiza spółki",120),T("Portfele + DNA",60),...CC(2),...CC(4)]},
  "pt":{label:"Piątek",start:"10:00",morning:true,tasks:()=>[START(),T("Mentoring – 2 lekcje",100),T("PFM zadania",50),
    T("Portfele + DNA",60),...CC(3)]},
- "we":{label:"Weekend",start:"09:00",tasks:()=>CC(14)}
+ "we":{label:"Weekend",start:"09:00",tasks:()=>CC(12)}
 };
-const GOAL={pn:9,wt:5,"śr":9,czw:9,pt:6,we:14}; // cel w blokach po 30 min
+const GOAL={pn:9,wt:7,"śr":9,czw:9,pt:6,we:12}; // cel w blokach po 30 min
 const dayKey=d=>{const w=new Date(d+"T12:00").getDay();return w===0||w===6?"we":DNI[w]};
 let S;const KEY=d=>"planer2-"+d;
 const fresh=k=>({v:3,start:TEMPLATES[k].start,tasks:TEMPLATES[k].tasks(),morning:0,hasMorning:!!TEMPLATES[k].morning});
