@@ -49,6 +49,7 @@ h2{font-size:13px;text-transform:uppercase;letter-spacing:.8px;color:var(--mut);
 .adds{display:flex;gap:8px;margin-top:10px}
 .addrow{flex:1;padding:10px;border:1px dashed var(--line);border-radius:11px;background:transparent;color:var(--mut);font:inherit;font-size:14px;font-weight:600;cursor:pointer}
 .addrow:hover{border-color:var(--acc);color:var(--ink)}.addrow.c{color:var(--ciia)}
+#morning{display:inline-flex;gap:5px}.morn{display:flex;align-items:center;justify-content:flex-end;gap:8px;margin-top:12px;font-size:13px;color:var(--mut)}
 .warn{color:var(--red);font-size:13px;margin:10px 2px 0}
 .pl{display:flex;flex-direction:column;gap:6px}
 .it{display:grid;grid-template-columns:54px minmax(0,1fr) auto;gap:10px;align-items:center;padding:10px 12px;border-radius:11px;background:var(--card2);border-left:4px solid var(--c,var(--dim))}
@@ -75,6 +76,7 @@ h2{font-size:13px;text-transform:uppercase;letter-spacing:.8px;color:var(--mut);
     <h2>Zadania</h2>
     <div id="list"></div>
     <div class="adds"><button class="addrow" id="add">+ Zadanie</button><button class="addrow c" id="addC">+ 30 min CIIA</button></div>
+    <div class="morn" id="mornBox">CIIA rano <span id="morning"></span></div>
   </section>
   <section class="card">
     <h2 id="dayTitle"></h2>
@@ -100,23 +102,25 @@ const CR=()=>({...T("CIIA",30),done:true}); // poranne 1,5h – domyślnie zalic
 const CC=n=>Array.from({length:n},C);
 const START=()=>T("Start: studio, kawa, brief, zlecenia",60,"10:00");
 const TEMPLATES={
- "pn":{label:"Poniedziałek",start:"07:15",tasks:()=>[CR(),CR(),CR(),START(),T("Mentoring – 2 lekcje",100),C(),T("PFM zadania",50),C(),
+ "pn":{label:"Poniedziałek",start:"10:00",morning:true,tasks:()=>[START(),T("Mentoring – 2 lekcje",100),C(),T("PFM zadania",50),C(),
    T("Analiza spółki",120),C(),T("Raporty HTML portfeli",60),...CC(4)]},
- "wt":{label:"Wtorek",start:"07:15",tasks:()=>[CR(),CR(),CR(),START(),C(),T("Mentoring – 2 lekcje",100),C(),T("PFM zadania",50),...CC(2),
+ "wt":{label:"Wtorek",start:"10:00",morning:true,tasks:()=>[START(),C(),T("Mentoring – 2 lekcje",100),C(),T("PFM zadania",50),...CC(2),
    T("Przygotowanie do live",30),C(),T("Portfele + DNA",30),...CC(2),T("LIVE",60,"18:30")]},
- "śr":{label:"Środa",start:"07:15",tasks:()=>[CR(),CR(),CR(),START(),T("Mentoring – 2 lekcje",100),C(),T("PFM zadania",50),C(),
+ "śr":{label:"Środa",start:"10:00",morning:true,tasks:()=>[START(),T("Mentoring – 2 lekcje",100),C(),T("PFM zadania",50),C(),
    T("Analiza spółki",120),C(),T("Portfele + DNA",60),...CC(4)]},
- "czw":{label:"Czwartek",start:"07:15",tasks:()=>[CR(),CR(),CR(),START(),T("Mentoring – 2 lekcje",100),C(),T("PFM zadania",50),C(),
+ "czw":{label:"Czwartek",start:"10:00",morning:true,tasks:()=>[START(),T("Mentoring – 2 lekcje",100),C(),T("PFM zadania",50),C(),
    T("Analiza spółki",120),C(),T("Portfele + DNA",60),...CC(4)]},
- "pt":{label:"Piątek",start:"07:15",tasks:()=>[CR(),CR(),CR(),START(),T("Mentoring – 2 lekcje",100),C(),T("PFM zadania",50),C(),
+ "pt":{label:"Piątek",start:"10:00",morning:true,tasks:()=>[START(),T("Mentoring – 2 lekcje",100),C(),T("PFM zadania",50),C(),
    T("Portfele + DNA",60),C()]},
  "we":{label:"Weekend",start:"09:00",tasks:()=>CC(12)}
 };
 const dayKey=d=>{const w=new Date(d+"T12:00").getDay();return w===0||w===6?"we":DNI[w]};
 let S;const KEY=d=>"planer2-"+d;
-const fresh=k=>({v:2,start:TEMPLATES[k].start,tasks:TEMPLATES[k].tasks()});
+const fresh=k=>({v:3,start:TEMPLATES[k].start,tasks:TEMPLATES[k].tasks(),morning:0,hasMorning:!!TEMPLATES[k].morning});
 function load(d){const raw=localStorage.getItem(KEY(d));S=raw?JSON.parse(raw):fresh(dayKey(d));
- if(!S.v){if(dayKey(d)!=="we")S.tasks.slice(0,3).forEach(t=>{if(isC(t))t.done=true});S.v=2;save()}}
+ if((S.v||0)<3){const wk=dayKey(d)!=="we";let m=0;
+   if(wk){while(S.tasks.length&&isC(S.tasks[0])&&m<3){if(S.tasks[0].done)m++;S.tasks.shift()}}
+   S.morning=m;S.hasMorning=wk;S.start=wk?"10:00":S.start;S.v=3;save()}}
 function save(){localStorage.setItem(KEY($("#date").value),JSON.stringify(S))}
 
 function colorOf(name){const n=(name||"").trim().toLowerCase();if(/^ciia/.test(n))return"#34d399";
@@ -175,11 +179,14 @@ function render(){
    const st=el.querySelector("[data-stop]");if(st)st.onclick=()=>{clearInterval(timer.iv);timer=null;document.title="Planer dnia";render()};
    P.appendChild(el);
  });
+ const MB=$("#mornBox");MB.style.display=S.hasMorning?"":"none";const M=$("#morning");M.innerHTML="";
+ for(let i=0;i<3;i++){const q=document.createElement("span");q.className="sq"+(i<S.morning?" on":"");q.onclick=()=>{S.morning=(S.morning===i+1)?i:i+1;save();render()};M.appendChild(q)}
+ const mm=S.hasMorning?3:0;
  const cs=S.tasks.filter(isC),cd=cs.filter(t=>t.done);const mins=a=>a.reduce((s,t)=>s+(+t.dur||0),0);
  const f=x=>String(Math.round(x/30)/2).replace(".",",");
- $("#big").textContent=`CIIA ${f(mins(cd))}h / ${f(mins(cs))}h`;
- $("#sub").textContent=cd.length>=cs.length&&cs.length?"cel zrobiony 💪":`${cd.length} z ${cs.length} bloków`;
- $("#bar").style.width=(cs.length?cd.length/cs.length*100:0)+"%";
+ $("#big").textContent=`CIIA ${f(mins(cd)+S.morning*30)}h / ${f(mins(cs)+mm*30)}h`;
+ const D=cd.length+S.morning,A=cs.length+mm;$("#sub").textContent=D>=A&&A?"cel zrobiony 💪":`${D} z ${A} bloków`;
+ $("#bar").style.width=(A?D/A*100:0)+"%";
  $("#warn").innerHTML=warns.map(w=>`<p class="warn">⚠ ${w}</p>`).join("");
  const d=new Date($("#date").value+"T12:00");
  $("#dayTitle").textContent=["niedziela","poniedziałek","wtorek","środa","czwartek","piątek","sobota"][d.getDay()]+" · "+d.toLocaleDateString("pl-PL");
