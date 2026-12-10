@@ -1,0 +1,226 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Planer dnia · Oskar</title>
+<style>
+:root{--ink:#1d2433;--mut:#6b7380;--line:#e6e9ee;--bg:#f6f7f9;--ciia:#10b981;--ciiab:#e6f7f1;--fix:#f59e0b;--fixb:#fff4dd;
+--task:#3b82f6;--taskb:#e8f0fe;--free:#c9ced6;--red:#e5484d}
+*{box-sizing:border-box}
+body{margin:0;font-family:-apple-system,"Segoe UI",Helvetica,Arial,sans-serif;color:var(--ink);background:var(--bg)}
+header{background:var(--ink);color:#fff;padding:12px 16px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+header h1{font-size:17px;margin:0 12px 0 0}
+header select,header input,header button{font:inherit;font-size:14px;padding:5px 8px;border-radius:7px;border:0}
+header button{background:#3a4458;color:#fff;cursor:pointer}
+main{display:grid;grid-template-columns:minmax(330px,440px) 1fr;gap:16px;padding:16px;max-width:1200px;margin:auto}
+@media(max-width:820px){main{grid-template-columns:1fr}}
+.card{background:#fff;border-radius:12px;padding:14px;box-shadow:0 1px 2px rgba(0,0,0,.06)}
+h2{font-size:15px;margin:0 0 10px;display:flex;justify-content:space-between;align-items:center}
+.row{display:grid;grid-template-columns:22px 1fr 56px 92px 24px;gap:6px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line)}
+.row input,.row select{font:inherit;font-size:13px;padding:5px 6px;border:1px solid var(--line);border-radius:6px;width:100%;min-width:0}
+.row .nm{font-weight:600}
+.mv{display:flex;flex-direction:column;gap:1px}
+.mv button,.del{border:0;background:none;cursor:pointer;color:var(--mut);font-size:12px;padding:0;line-height:1}
+.del{font-size:16px}
+.hint{font-size:11.5px;color:var(--mut);margin:8px 0 0;line-height:1.45}
+.ciiaBox{background:var(--ciiab);border-radius:10px;padding:10px;margin-top:10px;font-size:13px}
+.ciiaBox label{display:flex;justify-content:space-between;align-items:center;margin:4px 0}
+.ciiaBox input{width:64px;font:inherit;padding:4px;border:1px solid #bfe7d8;border-radius:6px}
+.btn{font:inherit;font-size:13px;border:0;border-radius:8px;padding:7px 10px;cursor:pointer;background:var(--ink);color:#fff}
+.btn.ghost{background:#eef0f4;color:var(--ink)}
+.set{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;font-size:12px;color:var(--mut)}
+.set input{width:100%;font:inherit;font-size:13px;padding:5px;border:1px solid var(--line);border-radius:6px;color:var(--ink)}
+table{width:100%;border-collapse:collapse;font-size:14px}
+td{padding:8px 6px;border-bottom:1px solid var(--line);vertical-align:middle}
+td.t{white-space:nowrap;font-variant-numeric:tabular-nums;color:var(--mut);width:110px}
+td.c{width:34px;text-align:center}
+tr.ciia td.n{color:#087a55;font-weight:600}
+tr.ciia td{background:var(--ciiab)}
+tr.fixc td.n{color:#087a55;font-weight:600}
+tr.fix td{background:var(--fixb)}
+tr.free td{color:var(--free);font-style:italic}
+tr.done td.n{text-decoration:line-through;opacity:.55}
+tr.now td:first-child{box-shadow:inset 4px 0 0 var(--red);color:var(--red);font-weight:700}
+.tag{font-size:10.5px;padding:2px 6px;border-radius:10px;margin-left:6px;font-weight:600;vertical-align:middle}
+.tag.f{background:var(--fix);color:#fff}.tag.c{background:var(--ciia);color:#fff}
+.warn{color:var(--red);font-size:13px;margin:8px 0 0}
+.sum{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;margin-bottom:10px}
+.sum b{font-size:16px}
+.sq{display:inline-block;width:16px;height:16px;border:2px solid var(--ciia);border-radius:4px;margin-right:4px;cursor:pointer;vertical-align:middle}
+.sq.on{background:var(--ciia)}
+input[type=checkbox]{width:18px;height:18px;cursor:pointer;accent-color:var(--ciia)}
+</style>
+</head>
+<body>
+<header>
+  <h1>📋 Planer dnia</h1>
+  <input type="date" id="date">
+  <select id="tpl"></select>
+  <button id="loadTpl" title="Wczytaj szablon dnia (nadpisze zadania tego dnia)">Wczytaj szablon</button>
+  <button id="print">Drukuj</button>
+</header>
+<main>
+  <section class="card">
+    <h2>Zadania <button class="btn ghost" id="add">+ dodaj</button></h2>
+    <div class="set">
+      <label>Start dnia<input type="time" id="dayStart"></label>
+      <label>Koniec pracy<input type="time" id="workEnd"></label>
+      <label>Koniec dnia<input type="time" id="dayEnd"></label>
+    </div>
+    <div id="list"></div>
+    <p class="hint">Kolejność na liście = priorytet (strzałki ▲▼). Wpisz godzinę tylko, jeśli zadanie jest <b>na sztywno</b> (np. studio 16:00, live 18:30). Reszta układa się sama w wolnych miejscach. Zadanie, które się nie mieści, zostaje na liście „nie zmieściło się”.</p>
+    <div class="ciiaBox">
+      <b>CIIA</b> = wiersze o nazwie „CIIA”. Dzielą się na bloki po 30 min i wypełniają luki (np. przed studiem).
+      <label>Maks. ciągiem (bloków) <input type="number" id="ciiaMax" min="1" max="8"></label>
+      <label>Rano zrobione (bloki) <span id="morning"></span></label>
+    </div>
+  </section>
+  <section class="card">
+    <h2 id="planTitle">Plan</h2>
+    <div class="sum" id="sum"></div>
+    <table id="plan"></table>
+    <div id="warn"></div>
+  </section>
+</main>
+<script>
+const $=s=>document.querySelector(s);
+const DNI=["nd","pn","wt","śr","czw","pt","sob"];
+const toMin=s=>{if(!s)return null;const[h,m]=s.split(":").map(Number);return h*60+m};
+const toHM=m=>String(Math.floor(m/60)).padStart(2,"0")+":"+String(m%60).padStart(2,"0");
+const uid=()=>Math.random().toString(36).slice(2,9);
+
+// --- szablony (plan Oskara od 10.12) ---
+const T=(n,d,at)=>({id:uid(),name:n,dur:d,at:at||""});
+const C=(d,at)=>T("CIIA",d,at);
+const BASE=()=>[T("Start: studio, kawa, brief, zlecenia",60),T("Mentoring – 2 lekcje",100),T("Szef + skrzynka + jedzenie",50)];
+// zasada (Oskar 10.12): stały cel CIIA dziennie (pn–czw 5h, pt 3h, weekend 6h). Rano 1,5h osobno;
+// reszta = jeden wiersz CIIA: wypełnia wolne miejsca w pracy, a co się nie zmieści, idzie po pracy.
+const TEMPLATES={
+ "pn":{label:"Poniedziałek",dayStart:"10:00",workEnd:"18:00",dayEnd:"21:30",tasks:()=>[...BASE(),
+   T("Analiza spółki",120),T("Raporty HTML portfeli",60),C(210),T("Wpis dnia + plan na jutro",30,"17:30")]},
+ "wt":{label:"Wtorek",dayStart:"10:00",workEnd:"18:00",dayEnd:"21:30",tasks:()=>[...BASE(),
+   C(120),T("Przygotowanie do live",30),T("Portfele + DNA",30),C(90),
+   T("Wpis dnia + plan na jutro",30,"17:30"),T("LIVE",60,"18:30")]},
+ "śr":{label:"Środa",dayStart:"10:00",workEnd:"18:00",dayEnd:"21:30",tasks:()=>[...BASE(),
+   T("Analiza spółki",120),T("Portfele + DNA",60),C(210),T("Wpis dnia + plan na jutro",30,"17:30")]},
+ "czw":{label:"Czwartek",dayStart:"10:00",workEnd:"18:00",dayEnd:"21:30",tasks:()=>[...BASE(),
+   T("Analiza spółki",120),T("Portfele + DNA",60),C(210),T("Wpis dnia + plan na jutro",30,"17:30")]},
+ "pt":{label:"Piątek",dayStart:"10:00",workEnd:"18:00",dayEnd:"21:00",tasks:()=>[...BASE(),
+   C(90),T("Portfele + DNA",60),T("Podsumowanie tygodnia + plan + porządki",60,"17:00")]},
+ "we":{label:"Weekend",dayStart:"09:00",workEnd:"21:00",dayEnd:"21:00",noMorning:true,tasks:()=>[
+   C(120),T("Przerwa",30),C(120),T("Obiad / przerwa",60),C(120)]}
+};
+const dayKey=d=>{const w=new Date(d+"T12:00").getDay();return w===0||w===6?"we":DNI[w]};
+
+// --- stan per data (localStorage) ---
+let S;
+const KEY=d=>"planer-"+d;
+function fresh(d,k){const t=TEMPLATES[k];return{dayStart:t.dayStart,workEnd:t.workEnd,dayEnd:t.dayEnd,ciiaMax:4,
+  tasks:t.tasks(),done:{},morning:0,noMorning:!!t.noMorning}}
+function load(d){const raw=localStorage.getItem(KEY(d));S=raw?JSON.parse(raw):fresh(d,dayKey(d));}
+function save(){localStorage.setItem(KEY($("#date").value),JSON.stringify(S));}
+
+// --- układanie ---
+const isC=t=>/^ciia/i.test((t.name||"").trim());
+function schedule(){
+ const ds=toMin(S.dayStart),we=toMin(S.workEnd),de=Math.max(toMin(S.dayEnd),we),MAX=S.ciiaMax*30;
+ const fixed=[],queue=[],warns=[];
+ S.tasks.forEach(t=>{if(!t.name||!t.dur)return;const a=toMin(t.at);if(a!==null)fixed.push({...t,a});else queue.push({...t,left:t.dur,c:isC(t)})});
+ fixed.sort((x,y)=>x.a-y.a);
+ for(let i=1;i<fixed.length;i++){const p=fixed[i-1];if(fixed[i].a<p.a+p.dur)warns.push(`„${fixed[i].name}” (${toHM(fixed[i].a)}) nachodzi na „${p.name}” – przesuń godzinę.`)}
+ const out=[];let t=ds,fi=0,streak=0,guard=0;
+ const putC=(len)=>{for(let k=0;k<len;k+=30)out.push({s:t+k,e:t+k+30,name:"CIIA",kind:"ciia",id:"c"});t+=len;streak+=len};
+ while(t<de&&guard++<800){
+   const F=fi<fixed.length?fixed[fi]:null;
+   if(F&&F.a<=t){out.push({s:F.a,e:F.a+F.dur,name:F.name,kind:isC(F)?"ciia fix":"fix",id:F.id});
+     if(isC(F))streak+=F.dur;else streak=0;t=Math.max(t,F.a+F.dur);fi++;continue}
+   const limit=F?Math.min(F.a,de):de,gap=limit-t;if(gap<=0){t=limit;continue}
+   const wgap=Math.max(0,Math.min(limit,we)-t),room=Math.floor(gap/30)*30;
+   const firstTask=()=>queue.findIndex(q=>!q.c&&q.left<=wgap);
+   const firstC=()=>queue.findIndex(q=>q.c&&q.left>0);
+   let q0=queue[0];
+   if(q0&&!q0.c&&q0.left<=wgap){queue.shift();out.push({s:t,e:t+q0.left,name:q0.name,kind:"task",id:q0.id});t+=q0.left;streak=0;continue}
+   if(q0&&q0.c&&room>=30){
+     if(streak>=MAX){const k=firstTask();if(k>=0){const q=queue.splice(k,1)[0];out.push({s:t,e:t+q.left,name:q.name,kind:"task",id:q.id});t+=q.left;streak=0;continue}
+       const br=Math.min(15,gap);out.push({s:t,e:t+br,name:"przerwa",kind:"free",id:"b"});t+=br;streak=0;continue}
+     const len=Math.min(q0.left,room,MAX-streak);putC(len);q0.left-=len;if(q0.left<=0)queue.shift();continue}
+   // pierwsze w kolejce się nie mieści -> wypełnij lukę CIIA z dalszej kolejki, potem innym zadaniem
+   const ci=firstC();
+   if(ci>=0&&room>=30&&streak<MAX){const q=queue[ci];const len=Math.min(q.left,room,MAX-streak);putC(len);q.left-=len;if(q.left<=0)queue.splice(ci,1);continue}
+   const k=firstTask();
+   if(k>=0){const q=queue.splice(k,1)[0];out.push({s:t,e:t+q.left,name:q.name,kind:"task",id:q.id});t+=q.left;streak=0;continue}
+   const stop=(t<we&&limit>we)?we:limit;out.push({s:t,e:stop,name:"wolne",kind:"free",id:"f"});t=stop;streak=0;
+ }
+ while(fi<fixed.length){const F=fixed[fi++];out.push({s:F.a,e:F.a+F.dur,name:F.name,kind:"fix",id:F.id})}
+ const left=queue.filter(q=>q.left>0);
+ if(left.length)warns.push("Nie zmieściło się: "+left.map(q=>`„${q.name}” (${q.left} min)`).join(", ")+". Skróć coś, przesuń stałe zadanie albo wydłuż dzień.");
+ // scal sąsiednie 'wolne'
+ return{out,warns};
+}
+
+// --- render ---
+function renderList(){
+ const L=$("#list");L.innerHTML="";
+ S.tasks.forEach((t,i)=>{
+   const r=document.createElement("div");r.className="row";
+   r.innerHTML=`<div class="mv"><button data-up>▲</button><button data-dn>▼</button></div>
+   <input class="nm" value="${t.name.replace(/"/g,"&quot;")}" placeholder="zadanie">
+   <input type="number" min="10" step="10" value="${t.dur}" title="minuty">
+   <input type="time" value="${t.at||""}" title="godzina na sztywno (puste = elastyczne)">
+   <button class="del" title="usuń">✕</button>`;
+   const [nm,du,at]=r.querySelectorAll("input");
+   nm.oninput=()=>{t.name=nm.value;upd()};du.oninput=()=>{t.dur=+du.value||0;upd()};at.oninput=()=>{t.at=at.value;upd()};
+   r.querySelector("[data-up]").onclick=()=>{if(i>0){[S.tasks[i-1],S.tasks[i]]=[S.tasks[i],S.tasks[i-1]];full()}};
+   r.querySelector("[data-dn]").onclick=()=>{if(i<S.tasks.length-1){[S.tasks[i+1],S.tasks[i]]=[S.tasks[i],S.tasks[i+1]];full()}};
+   r.querySelector(".del").onclick=()=>{S.tasks.splice(i,1);full()};
+   L.appendChild(r);
+ });
+ $("#dayStart").value=S.dayStart;$("#workEnd").value=S.workEnd;$("#dayEnd").value=S.dayEnd;
+ $("#ciiaMax").value=S.ciiaMax;
+ const M=$("#morning");M.innerHTML="";M.parentElement.style.display=S.noMorning?"none":"";for(let i=0;i<3;i++){const q=document.createElement("span");q.className="sq"+(i<S.morning?" on":"");
+   q.onclick=()=>{S.morning=(S.morning===i+1)?i:i+1;full()};M.appendChild(q)}
+}
+function renderPlan(){
+ const {out,warns}=schedule();const P=$("#plan");P.innerHTML="";
+ const now=new Date();const isToday=$("#date").value===now.toISOString().slice(0,10);const nm=now.getHours()*60+now.getMinutes();
+ const groups=[];out.forEach(b=>{const g=groups[groups.length-1];
+   if(b.kind==="ciia"&&g&&g.kind==="ciia"&&g.e===b.s){g.e=b.e;g.blocks.push(b)}else groups.push({...b,blocks:[b]})});
+ groups.forEach(g=>{
+   const tr=document.createElement("tr");
+   const keys=g.blocks.map(b=>b.id+"@"+b.s);const nd=keys.filter(k=>S.done[k]).length;const all=nd===keys.length;
+   tr.className=g.kind.replace(" fix"," fixc")+(all&&g.kind!=="free"?" done":"")+(isToday&&nm>=g.s&&nm<g.e?" now":"");
+   const tag=g.kind.includes("fix")?'<span class="tag f">stałe</span>':"";
+   let ctl="";
+   if(g.kind==="ciia"){ctl=keys.map(k=>`<span class="sq${S.done[k]?" on":""}" data-k="${k}"></span>`).join("");}
+   else if(g.kind!=="free"){ctl='<input type="checkbox">'}
+   const len=(g.e-g.s)/60;const lab=g.kind==="ciia"?`CIIA <small style="font-weight:400;color:#087a55">(${String(len).replace(".",",")}h)</small>`:g.name;
+   tr.innerHTML=`<td class="t">${toHM(g.s)}–${toHM(g.e)}</td><td class="n">${lab}${tag}</td><td class="c" style="white-space:nowrap;width:auto">${ctl}</td>`;
+   tr.querySelectorAll(".sq").forEach(q=>q.onclick=()=>{S.done[q.dataset.k]=!S.done[q.dataset.k];save();renderPlan()});
+   const cb=tr.querySelector("input");if(cb){cb.checked=all;cb.onchange=()=>{keys.forEach(k=>S.done[k]=cb.checked);save();renderPlan()}}
+   P.appendChild(tr);
+ });
+ const cs=out.filter(b=>b.kind.startsWith("ciia"));const cAll=cs.reduce((a,b)=>a+(b.e-b.s)/30,0),cDone=cs.filter(b=>S.done[b.id+"@"+b.s]).reduce((a,b)=>a+(b.e-b.s)/30,0);
+ const mN=S.noMorning?0:3;const tot=cAll+mN,dn=cDone+S.morning;const f=x=>String(x).replace(".",",");
+ $("#sum").innerHTML=`<span>CIIA dziś: <b>${dn}/${tot}</b> bloków (${f(dn/2)}h z ${f(tot/2)}h)</span><span>${mN?`Rano: ${S.morning}/3 · `:""}W ciągu dnia: ${cDone}/${cAll}</span>`;
+ $("#warn").innerHTML=warns.map(w=>`<p class="warn">⚠️ ${w}</p>`).join("");
+ const d=new Date($("#date").value+"T12:00");
+ $("#planTitle").textContent="Plan · "+["niedziela","poniedziałek","wtorek","środa","czwartek","piątek","sobota"][d.getDay()]+" "+d.toLocaleDateString("pl-PL");
+}
+function upd(){save();renderPlan()}
+function full(){save();renderList();renderPlan()}
+
+// --- zdarzenia ---
+["dayStart","workEnd","dayEnd"].forEach(k=>$("#"+k).oninput=e=>{S[k]=e.target.value;upd()});
+$("#ciiaMax").oninput=e=>{S.ciiaMax=Math.max(1,+e.target.value||4);upd()};
+$("#add").onclick=()=>{S.tasks.push({id:uid(),name:"Nowe zadanie",dur:30,at:""});full()};
+$("#date").onchange=()=>{load($("#date").value);$("#tpl").value=dayKey($("#date").value);full()};
+$("#loadTpl").onclick=()=>{if(confirm("Wczytać szablon? Zadania tego dnia zostaną zastąpione.")){S=fresh($("#date").value,$("#tpl").value);full()}};
+$("#print").onclick=()=>window.print();
+Object.entries(TEMPLATES).forEach(([k,v])=>{const o=document.createElement("option");o.value=k;o.textContent=v.label;$("#tpl").appendChild(o)});
+const today=new Date();const iso=new Date(today.getTime()-today.getTimezoneOffset()*60000).toISOString().slice(0,10);
+$("#date").value=iso;$("#tpl").value=dayKey(iso);load(iso);full();
+setInterval(renderPlan,60000);
+</script>
+</body>
+</html>
