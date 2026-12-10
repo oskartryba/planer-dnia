@@ -43,21 +43,25 @@ h2{font-size:14px;text-transform:uppercase;letter-spacing:.8px;color:var(--mut);
 .sub{font-size:13px;color:var(--mut)}
 .prog{height:6px;background:var(--card2);border-radius:4px;overflow:hidden;margin-bottom:14px}.prog i{display:block;height:100%;background:var(--ciia);transition:width .3s}
 .pl{display:flex;flex-direction:column;gap:6px}
-.it{display:grid;grid-template-columns:104px minmax(0,1fr) auto;gap:10px;align-items:center;padding:10px 12px;border-radius:11px;background:var(--card2);border-left:4px solid var(--c,var(--dim))}
+.it{display:grid;grid-template-columns:46px minmax(0,1fr) auto;gap:10px;align-items:center;padding:10px 12px;border-radius:11px;background:var(--card2);border-left:4px solid var(--c,var(--dim))}
 .it .t{font-variant-numeric:tabular-nums;color:var(--mut);font-size:13px}
 .it .n{font-weight:600;font-size:14px;min-width:0;overflow-wrap:anywhere}
 .it.ciia{background:var(--ciiab);--c:var(--ciia)}.it.ciia .n{color:var(--ciia)}
 .it.free{background:transparent;border-left-color:transparent;padding:4px 12px}.it.free .n,.it.free .t{color:var(--dim);font-weight:400;font-style:italic;font-size:12px}
 .it.done{opacity:.45}.it.done .n{text-decoration:line-through}
-.it.now{outline:2px solid var(--red);outline-offset:-2px}
-.it.now .t{color:var(--red);font-weight:700}
+.it.now{outline:2px solid var(--acc);outline-offset:-2px}
+.it.now .t{color:var(--acc);font-weight:700}
+.cx{display:flex;align-items:center;gap:2px;flex-wrap:wrap;justify-content:flex-end}
+.tb{font:inherit;font-size:12px;font-weight:700;border:1px solid var(--ciia);background:transparent;color:var(--ciia);border-radius:8px;padding:4px 8px;cursor:pointer;margin-right:6px}
+.tb:hover{background:var(--ciia);color:#0f1218}
+.tm{font-variant-numeric:tabular-nums;font-weight:800;color:var(--ciia);margin-right:6px;font-size:15px}
 .tag{font-size:10px;padding:2px 7px;border-radius:10px;margin-left:8px;font-weight:700;background:rgba(251,191,36,.15);color:var(--fix);vertical-align:middle}
 .sq{display:inline-block;width:20px;height:20px;border:2px solid var(--ciia);border-radius:6px;margin-left:5px;cursor:pointer;vertical-align:middle;transition:background .15s}
 .sq.on{background:var(--ciia)}
 .ck{width:22px;height:22px;border:2px solid var(--c,var(--dim));border-radius:7px;cursor:pointer;display:inline-block;transition:background .15s}
 .ck.on{background:var(--c,var(--dim))}
 .warn{color:var(--red);font-size:13px;margin:10px 0 0}
-@media(max-width:860px){main{grid-template-columns:minmax(0,1fr);padding:10px;gap:12px}main .card:last-child{order:-1}.it{grid-template-columns:78px minmax(0,1fr) auto;gap:8px;padding:9px 10px}.it .t{font-size:12px}.sq{width:18px;height:18px;margin-left:3px}.row{grid-template-columns:14px 5px minmax(0,1fr) 46px 70px 16px}html,body{overflow-x:hidden}.card{padding:12px}header{padding:10px}.ctl{font-size:13px;padding:6px 8px}}
+@media(max-width:860px){main{grid-template-columns:minmax(0,1fr);padding:10px;gap:12px}main .card:last-child{order:-1}.it{grid-template-columns:34px minmax(0,1fr) auto;gap:8px;padding:9px 10px}.it .t{font-size:12px}.sq{width:18px;height:18px;margin-left:3px}.row{grid-template-columns:14px 5px minmax(0,1fr) 46px 70px 16px}html,body{overflow-x:hidden}.card{padding:12px}header{padding:10px}.ctl{font-size:13px;padding:6px 8px}}
 @media print{header,.card:first-child{display:none}main{display:block}body{background:#fff;color:#000}}
 </style>
 </head>
@@ -102,7 +106,7 @@ function colorOf(name){const n=name.trim().toLowerCase();if(/^ciia/.test(n))retu
 
 const T=(n,d,at)=>({id:uid(),name:n,dur:d,at:at||""});
 const C=(d,at)=>T("CIIA",d,at);
-const BASE=()=>[T("Start: studio, kawa, brief, zlecenia",60),T("Mentoring – 2 lekcje",100),T("Szef + skrzynka + jedzenie",50)];
+const BASE=()=>[T("Start: studio, kawa, brief, zlecenia",60),T("Mentoring – 2 lekcje",100),T("PFM zadania",50)];
 // zasada (Oskar 10.12): stały cel CIIA dziennie (pn–czw 5h, pt 3h, weekend 6h). Rano 1,5h osobno;
 // reszta = jeden wiersz CIIA: wypełnia wolne miejsca w pracy, a co się nie zmieści, idzie po pracy.
 const TEMPLATES={
@@ -149,7 +153,7 @@ function schedule(){
    if(q0&&!q0.c&&q0.left<=wgap){queue.shift();out.push({s:t,e:t+q0.left,name:q0.name,kind:"task",id:q0.id});t+=q0.left;streak=0;continue}
    if(q0&&q0.c&&room>=30){
      if(streak>=MAX){const k=firstTask();if(k>=0){const q=queue.splice(k,1)[0];out.push({s:t,e:t+q.left,name:q.name,kind:"task",id:q.id});t+=q.left;streak=0;continue}
-       const br=Math.min(15,gap);out.push({s:t,e:t+br,name:"przerwa",kind:"free",id:"b"});t+=br;streak=0;continue}
+       streak=0}
      const len=Math.min(q0.left,room,MAX-streak);putC(len);q0.left-=len;if(q0.left<=0)queue.shift();continue}
    // pierwsze w kolejce się nie mieści -> wypełnij lukę CIIA z dalszej kolejki, potem innym zadaniem
    const ci=firstC();
@@ -208,35 +212,53 @@ function startDrag(e,row){
 }
 
 // --- plan ---
+let timer=null;
+function beep(){try{const a=new AudioContext(),o=a.createOscillator(),g=a.createGain();o.connect(g);g.connect(a.destination);o.frequency.value=880;g.gain.value=.15;o.start();setTimeout(()=>{o.stop();a.close()},700)}catch(e){}}
 function renderPlan(){
  const {out,warns}=schedule();const P=$("#plan");P.innerHTML="";
- const now=new Date();const iso=new Date(now-now.getTimezoneOffset()*60000).toISOString().slice(0,10);
- const isToday=$("#date").value===iso;const nm=now.getHours()*60+now.getMinutes();
- const groups=[];out.forEach(b=>{const g=groups[groups.length-1];
-   if(b.kind==="ciia"&&g&&g.kind==="ciia"&&g.e===b.s){g.e=b.e;g.blocks.push(b)}else groups.push({...b,blocks:[b]})});
+ const groups=[];out.forEach(b=>{if(b.kind==="free")return;const g=groups[groups.length-1];
+   if(b.kind==="ciia"&&g&&g.kind==="ciia"){g.e=b.e;g.blocks.push(b)}else groups.push({...b,blocks:[b]})});
+ let nowSet=false,nr=0;
  groups.forEach(g=>{
    const el=document.createElement("div");const keys=g.blocks.map(b=>b.id+"@"+b.s);const all=keys.every(k=>S.done[k]);
-   const isCi=g.kind.startsWith("ciia");
-   el.className="it "+(isCi?"ciia":g.kind)+(all&&g.kind!=="free"?" done":"")+(isToday&&nm>=g.s&&nm<g.e&&g.kind!=="free"?" now":"");
-   if(!isCi&&g.kind!=="free")el.style.setProperty("--c",colorOf(g.name));
-   const tag=g.kind.includes("fix")?'<span class="tag">stałe</span>':"";
-   let ctl="";
-   if(g.kind==="ciia")ctl=keys.map(k=>`<span class="sq${S.done[k]?" on":""}" data-k="${k}"></span>`).join("");
-   else if(g.kind!=="free")ctl=`<span class="ck${all?" on":""}"></span>`;
-   const len=String((g.e-g.s)/60).replace(".",",");
-   el.innerHTML=`<span class="t">${toHM(g.s)}–${toHM(g.e)}</span><span class="n">${isCi?"CIIA · "+len+"h":g.name}${tag}</span><span>${ctl}</span>`;
+   const isCi=g.kind.startsWith("ciia"),fix=g.kind.includes("fix");nr++;
+   const now=!all&&!nowSet;if(now)nowSet=true;
+   el.className="it "+(isCi?"ciia":g.kind)+(all?" done":"")+(now?" now":"");
+   if(!isCi)el.style.setProperty("--c",colorOf(g.name));
+   const left=`<span class="t">${fix?toHM(g.s):nr+"."}</span>`;
+   const tag=fix?'<span class="tag">stałe</span>':"";
+   let ctl="",name=g.name;
+   if(isCi&&!fix){
+     const n=keys.length;name=`CIIA · ${n}× 30 min`;
+     const run=timer&&timer.group===keys[0];
+     ctl=(run?`<span class="tm">${toMS(timer.left)}</span><button class="tb" data-stop>■</button>`:(all?"":`<button class="tb" data-go>▶ 30:00</button>`))+
+       keys.map(k=>`<span class="sq${S.done[k]?" on":""}" data-k="${k}"></span>`).join("");
+   } else ctl=`<span class="ck${all?" on":""}"></span>`;
+   el.innerHTML=`${left}<span class="n">${name}${tag}</span><span class="cx">${ctl}</span>`;
    el.querySelectorAll(".sq").forEach(q=>q.onclick=()=>{S.done[q.dataset.k]=!S.done[q.dataset.k];save();renderPlan()});
    const ck=el.querySelector(".ck");if(ck)ck.onclick=()=>{keys.forEach(k=>S.done[k]=!all);save();renderPlan()};
+   const go=el.querySelector("[data-go]");if(go)go.onclick=()=>{startTimer(keys)};
+   const st=el.querySelector("[data-stop]");if(st)st.onclick=()=>{clearInterval(timer.iv);timer=null;renderPlan()};
    P.appendChild(el);
  });
- const cs=out.filter(b=>b.kind.startsWith("ciia"));const cAll=cs.reduce((a,b)=>a+(b.e-b.s)/30,0),cDone=cs.filter(b=>S.done[b.id+"@"+b.s]).reduce((a,b)=>a+(b.e-b.s)/30,0);
+ const cs=out.filter(b=>b.kind.startsWith("ciia"));const cAll=cs.length,cDone=cs.filter(b=>S.done[b.id+"@"+b.s]).length;
  const mN=S.noMorning?0:3;const tot=cAll+mN,dn=cDone+S.morning;const f=x=>String(x).replace(".",",");
  $("#big").textContent=`CIIA ${f(dn/2)}h / ${f(tot/2)}h`;
- $("#sub").textContent=`${dn} z ${tot} bloków po 30 min`;
+ $("#sub").textContent=dn>=tot?"cel na dziś zrobiony 💪":`zostało ${f((tot-dn)/2)}h (${tot-dn}× 30 min)`;
  $("#bar").style.width=(tot?dn/tot*100:0)+"%";
- $("#warn").innerHTML=warns.map(w=>`<p class="warn">⚠ ${w}</p>`).join("");
+ $("#warn").innerHTML=warns.filter(w=>!/CIIA ponad/.test(w)).map(w=>`<p class="warn">⚠ ${w}</p>`).join("");
  const d=new Date($("#date").value+"T12:00");
  $("#planTitle").textContent=["niedziela","poniedziałek","wtorek","środa","czwartek","piątek","sobota"][d.getDay()]+" · "+d.toLocaleDateString("pl-PL");
+}
+const toMS=s=>String(Math.floor(s/60)).padStart(2,"0")+":"+String(s%60).padStart(2,"0");
+function startTimer(keys){
+ if(timer)clearInterval(timer.iv);
+ const k=keys.find(x=>!S.done[x]);if(!k)return;
+ const end=Date.now()+30*60*1000;
+ timer={group:keys[0],key:k,left:1800,iv:setInterval(()=>{timer.left=Math.max(0,Math.round((end-Date.now())/1000));
+   if(timer.left<=0){clearInterval(timer.iv);S.done[timer.key]=true;save();timer=null;beep();renderPlan();return}
+   const tm=document.querySelector(".tm");if(tm)tm.textContent=toMS(timer.left);document.title=toMS(timer.left)+" · CIIA"},1000)};
+ renderPlan();
 }
 function upd(){save();renderPlan()}
 function full(){save();renderList();renderPlan()}
@@ -248,7 +270,7 @@ $("#loadTpl").onclick=()=>{if(confirm("Wczytać szablon? Zadania tego dnia zosta
 Object.entries(TEMPLATES).forEach(([k,v])=>{const o=document.createElement("option");o.value=k;o.textContent=v.label;$("#tpl").appendChild(o)});
 const today=new Date();const iso=new Date(today-today.getTimezoneOffset()*60000).toISOString().slice(0,10);
 $("#date").value=iso;$("#tpl").value=dayKey(iso);load(iso);full();
-setInterval(renderPlan,60000);
+
 </script>
 </body>
 </html>
