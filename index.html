@@ -15,14 +15,16 @@ header h1{font-size:17px;margin:0 8px 0 0}
 .ctl{font:inherit;font-size:14px;padding:7px 10px;border-radius:9px;border:1px solid var(--line);background:var(--card2);color:var(--ink)}
 .ctl::-webkit-calendar-picker-indicator{filter:invert(.8)}
 button.ctl{cursor:pointer}button.ctl:hover{border-color:var(--acc)}
-main{max-width:760px;margin:auto;padding:16px}
-.top{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;margin:4px 2px 8px}
+main{display:grid;grid-template-columns:minmax(340px,460px) 1fr;gap:18px;padding:18px;max-width:1240px;margin:auto}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px}
+h2{font-size:13px;text-transform:uppercase;letter-spacing:.8px;color:var(--mut);margin:0 0 12px}
+.top{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;margin:0 0 8px}
 .day{font-size:13px;text-transform:uppercase;letter-spacing:.8px;color:var(--mut)}
 .big{font-size:26px;font-weight:800;color:var(--ciia)}
 .sub{font-size:13px;color:var(--mut)}
-.prog{height:6px;background:var(--card2);border-radius:4px;overflow:hidden;margin:0 2px 14px}.prog i{display:block;height:100%;background:var(--ciia);transition:width .3s}
+.prog{height:6px;background:var(--card2);border-radius:4px;overflow:hidden;margin:0 0 14px}.prog i{display:block;height:100%;background:var(--ciia);transition:width .3s}
 #list{display:flex;flex-direction:column;gap:6px}
-.row{display:grid;grid-template-columns:18px 44px minmax(0,1fr) 50px 80px auto 18px;gap:8px;align-items:center;background:var(--card2);
+.row{display:grid;grid-template-columns:16px minmax(0,1fr) 46px 78px 16px;gap:6px;align-items:center;background:var(--card2);
  border:1px solid var(--line);border-left:4px solid var(--c,var(--dim));border-radius:11px;padding:6px 8px}
 .row.ciia{background:var(--ciiab);--c:var(--ciia)}
 .row.done{opacity:.45}.row.done .nm{text-decoration:line-through}
@@ -48,7 +50,17 @@ main{max-width:760px;margin:auto;padding:16px}
 .addrow{flex:1;padding:10px;border:1px dashed var(--line);border-radius:11px;background:transparent;color:var(--mut);font:inherit;font-size:14px;font-weight:600;cursor:pointer}
 .addrow:hover{border-color:var(--acc);color:var(--ink)}.addrow.c{color:var(--ciia)}
 .warn{color:var(--red);font-size:13px;margin:10px 2px 0}
-@media(max-width:600px){main{padding:10px}.row{grid-template-columns:16px 38px minmax(0,1fr) 42px 70px auto 14px;gap:5px;padding:5px 6px}.row input{font-size:13px}}
+.pl{display:flex;flex-direction:column;gap:6px}
+.it{display:grid;grid-template-columns:54px minmax(0,1fr) auto;gap:10px;align-items:center;padding:10px 12px;border-radius:11px;background:var(--card2);border-left:4px solid var(--c,var(--dim))}
+.it .t{font-variant-numeric:tabular-nums;color:var(--mut);font-size:13px}
+.it .n{font-weight:600;font-size:14px;min-width:0;overflow-wrap:anywhere}
+.it.ciia{background:var(--ciiab);--c:var(--ciia)}.it.ciia .n{color:var(--ciia)}
+.it.done{opacity:.45}.it.done .n{text-decoration:line-through}
+.it.now{outline:2px solid var(--acc);outline-offset:-2px}.it.now .t{color:var(--acc);font-weight:700}
+.tag{font-size:10px;padding:2px 7px;border-radius:10px;margin-left:8px;font-weight:700;background:rgba(251,191,36,.15);color:var(--fix)}
+.sq{display:inline-block;width:20px;height:20px;border:2px solid var(--ciia);border-radius:6px;cursor:pointer}.sq.on{background:var(--ciia)}
+@media(max-width:860px){main{grid-template-columns:minmax(0,1fr);padding:10px;gap:12px}main .card:last-child{order:-1}.card{padding:12px}
+ .it{grid-template-columns:46px minmax(0,1fr) auto;padding:9px 10px}.row{grid-template-columns:14px minmax(0,1fr) 44px 70px 14px}html,body{overflow-x:hidden}}
 </style>
 </head>
 <body>
@@ -59,11 +71,18 @@ main{max-width:760px;margin:auto;padding:16px}
   <button class="ctl" id="loadTpl">Wczytaj szablon</button>
 </header>
 <main>
-  <div class="top"><span class="day" id="dayTitle"></span><span class="big" id="big"></span><span class="sub" id="sub"></span></div>
-  <div class="prog"><i id="bar"></i></div>
-  <div id="list"></div>
-  <div class="adds"><button class="addrow" id="add">+ Zadanie</button><button class="addrow c" id="addC">+ 30 min CIIA</button></div>
-  <div id="warn"></div>
+  <section class="card">
+    <h2>Zadania</h2>
+    <div id="list"></div>
+    <div class="adds"><button class="addrow" id="add">+ Zadanie</button><button class="addrow c" id="addC">+ 30 min CIIA</button></div>
+  </section>
+  <section class="card">
+    <h2 id="dayTitle"></h2>
+    <div class="top"><span class="big" id="big"></span><span class="sub" id="sub"></span></div>
+    <div class="prog"><i id="bar"></i></div>
+    <div class="pl" id="plan"></div>
+    <div id="warn"></div>
+  </section>
 </main>
 <script>
 const $=s=>document.querySelector(s);
@@ -118,27 +137,42 @@ function startTimer(task){if(timer)clearInterval(timer.iv);const end=Date.now()+
 
 function render(){
  const L=$("#list");L.innerHTML="";const {r,warns}=times();
- const firstOpen=S.tasks.findIndex(t=>!t.done);
  S.tasks.forEach((t,i)=>{
    const c=isC(t);const row=document.createElement("div");row.dataset.id=t.id;
-   row.className="row"+(c?" ciia":"")+(t.done?" done":"")+(i===firstOpen?" now":"");
-   if(!c)row.style.setProperty("--c",colorOf(t.name));
-   const run=timer&&timer.id===t.id;
-   const ctl=c?(run?`<span class="tm">${toMS(timer.left)}</span><button class="tb" data-stop>■</button>`:(t.done?"":`<button class="tb" data-go>▶</button>`)):"";
-   row.innerHTML=`<div class="grip" title="przeciągnij">⠿</div><span class="tt">~${toHM(r[i])}</span>
+   row.className="row"+(c?" ciia":"");if(!c)row.style.setProperty("--c",colorOf(t.name));
+   row.innerHTML=`<div class="grip" title="przeciągnij">⠿</div>
    <input class="nm" value="${(t.name||"").replace(/"/g,"&quot;")}" placeholder="nazwa zadania">
    <input type="number" min="5" step="5" value="${t.dur}" title="minuty">
    <input type="time" value="${t.at||""}" title="godzina na sztywno (zostaw puste)">
-   <span class="cx">${ctl}<span class="ck${t.done?" on":""}"></span></span>
    <button class="del" title="usuń">✕</button>`;
    const [nm,du,at]=row.querySelectorAll("input");
    nm.onchange=()=>{t.name=nm.value;save();render()};du.onchange=()=>{t.dur=+du.value||0;save();render()};at.onchange=()=>{t.at=at.value;save();render()};
-   row.querySelector(".ck").onclick=()=>{t.done=!t.done;save();render()};
    row.querySelector(".del").onclick=()=>{S.tasks.splice(i,1);save();render()};
-   const go=row.querySelector("[data-go]");if(go)go.onclick=()=>startTimer(t);
-   const st=row.querySelector("[data-stop]");if(st)st.onclick=()=>{clearInterval(timer.iv);timer=null;document.title="Planer dnia";render()};
    row.querySelector(".grip").addEventListener("pointerdown",e=>startDrag(e,row));
    L.appendChild(row);
+ });
+ // plan dnia (prawa strona): kolejne bloki CIIA łączone w jeden wiersz z kratkami
+ const P=$("#plan");P.innerHTML="";const groups=[];
+ S.tasks.forEach((t,i)=>{const g=groups[groups.length-1];
+   if(isC(t)&&!t.at&&g&&g.c&&!g.fix)g.items.push(t);else groups.push({c:isC(t),fix:!!t.at,s:r[i],items:[t]})});
+ const firstOpen=groups.findIndex(g=>g.items.some(t=>!t.done));
+ groups.forEach((g,gi)=>{
+   const all=g.items.every(t=>t.done);const el=document.createElement("div");
+   el.className="it"+(g.c?" ciia":"")+(all?" done":"")+(gi===firstOpen?" now":"");
+   if(!g.c)el.style.setProperty("--c",colorOf(g.items[0].name));
+   const name=g.c?(g.items.length>1?`CIIA · ${g.items.length}× 30 min`:"CIIA · 30 min"):(g.items[0].name||"(bez nazwy)");
+   const tag=g.fix?'<span class="tag">stałe</span>':"";
+   let ctl;
+   if(g.c){const run=timer&&g.items.some(t=>t.id===timer.id);
+     ctl=(run?`<span class="tm">${toMS(timer.left)}</span><button class="tb" data-stop>■</button>`:(all?"":`<button class="tb" data-go>▶ 30:00</button>`))+
+       g.items.map(t=>`<span class="sq${t.done?" on":""}" data-id="${t.id}"></span>`).join("")}
+   else ctl=`<span class="ck${all?" on":""}"></span>`;
+   el.innerHTML=`<span class="t">${g.fix?"":"~"}${toHM(g.s)}</span><span class="n">${name}${tag}</span><span class="cx">${ctl}</span>`;
+   el.querySelectorAll(".sq").forEach(q=>q.onclick=()=>{const t=S.tasks.find(x=>x.id===q.dataset.id);t.done=!t.done;save();render()});
+   const ck=el.querySelector(".ck");if(ck)ck.onclick=()=>{g.items.forEach(t=>t.done=!all);save();render()};
+   const go=el.querySelector("[data-go]");if(go)go.onclick=()=>startTimer(g.items.find(t=>!t.done));
+   const st=el.querySelector("[data-stop]");if(st)st.onclick=()=>{clearInterval(timer.iv);timer=null;document.title="Planer dnia";render()};
+   P.appendChild(el);
  });
  const cs=S.tasks.filter(isC),cd=cs.filter(t=>t.done);const mins=a=>a.reduce((s,t)=>s+(+t.dur||0),0);
  const f=x=>String(Math.round(x/30)/2).replace(".",",");
