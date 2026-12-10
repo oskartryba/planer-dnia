@@ -123,7 +123,7 @@ const TEMPLATES={
 };
 const GOAL={pn:9,wt:5,"śr":9,czw:9,pt:6,we:14}; // cel w blokach po 30 min
 const dayKey=d=>{const w=new Date(d+"T12:00").getDay();return w===0||w===6?"we":DNI[w]};
-let S;const KEY=d=>"planer3-"+d;
+let S;const KEY=d=>"planer2-"+d;
 const fresh=k=>({v:3,start:TEMPLATES[k].start,tasks:TEMPLATES[k].tasks(),morning:0,hasMorning:!!TEMPLATES[k].morning});
 function load(d){const raw=localStorage.getItem(KEY(d));S=raw?JSON.parse(raw):fresh(dayKey(d));
  if((S.v||0)<3){const wk=dayKey(d)!=="we";let m=0;
