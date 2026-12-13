@@ -265,7 +265,7 @@ function render(){
  const firstOpen=groups.findIndex(g=>g.items.some(t=>!t.done));
  // przydział lekcji CIIA do bloków: kolejne nieodhaczone lekcje z 📚, ~30 min na blok, bez urywania lekcji
  const cDone=JSON.parse(localStorage.getItem("planer-ciia")||"{}");const lq=[];
- CIIA_DATA.forEach(ch=>ch.x.forEach(r=>{const k=ch.k+":"+r[0];if(!cDone[k])lq.push({k,id:r[0],t:r[3],d:r[2],ch:ch.s+" "+ch.n})}));
+ const dDay=$("#date").value;CIIA_DATA.forEach(ch=>ch.x.forEach(r=>{const k=ch.k+":"+r[0];if(!cDone[k]||cDone[k]===dDay)lq.push({k,id:r[0],t:r[3],d:r[2],ch:ch.s+" "+ch.n})}));
  let lqi=0;const take=mins=>{const out=[];let acc=0;while(lqi<lq.length&&(acc===0||acc+lq[lqi].d/60<=mins+8)){acc+=lq[lqi].d/60;out.push(lq[lqi++]);if(acc>=mins-5)break}return out};
  const lessonHTML=ls=>ls.length?`<div class="les">${ls.map(l=>`<span class="lz" data-k="${l.k}" title="${l.ch}"><span class="ck${cDone[l.k]?" on":""}" style="--c:var(--ciia);width:14px;height:14px;border-radius:4px"></span>${l.id} ${l.t} <i>${Math.max(1,Math.round(l.d/60))}′</i></span>`).join("")}</div>`:"";
  let sec="rano";const secOf=g=>{const n=(g.items[0].name||"").toLowerCase();if(/^brief/.test(n))return"praca";if(/^powrót do domu/.test(n))return"dom";return null};
@@ -285,7 +285,7 @@ function render(){
    const inf=infoFor(g.items[0].name);const ik="p"+g.items[0].id;
    const ls=g.c&&!all?take(g.items.filter(t=>!t.done).length*30):[];
    el.innerHTML=`<span class="t">${g.fix?"":"~"}${toHM(g.s)}–${toHM(g.e)}</span><span class="n">${name}${tag}${inf?`<button class="ib" title="instrukcja">i</button>`:""}</span><span class="cx">${ctl}</span>`+lessonHTML(ls)+(inf&&openInfo===ik?infoHTML(inf):"");
-   el.querySelectorAll(".lz").forEach(z=>z.onclick=e=>{e.stopPropagation();const d=JSON.parse(localStorage.getItem("planer-ciia")||"{}");d[z.dataset.k]=!d[z.dataset.k];localStorage.setItem("planer-ciia",JSON.stringify(d));render()});
+   el.querySelectorAll(".lz").forEach(z=>z.onclick=e=>{e.stopPropagation();const d=JSON.parse(localStorage.getItem("planer-ciia")||"{}");d[z.dataset.k]=d[z.dataset.k]?0:$("#date").value;localStorage.setItem("planer-ciia",JSON.stringify(d));render()});
    const ib=el.querySelector(".ib");if(ib)ib.onclick=e=>{e.stopPropagation();openInfo=openInfo===ik?null:ik;render()};
    el.querySelectorAll(".sq").forEach(q=>q.onclick=()=>{const t=S.tasks.find(x=>x.id===q.dataset.id);t.done=!t.done;save();render()});
    const ck=el.querySelector(".ck");if(ck)ck.onclick=()=>{g.items.forEach(t=>t.done=!all);save();render()};
@@ -368,8 +368,8 @@ const CIIA_DATA=[{"k":"econ1","s":"Economics","n":1,"x":[["1",0,406,"Wprowadzeni
 ;
 const CK="planer-ciia";
 // start CIIA ustalony 13.12: Economics ch1 3.2.2 (jednorazowo ustawia postęp)
-if(localStorage.getItem("planer-ciia-start")!=="econ1:3.2.2"){const nd={};let b=true;CIIA_DATA.forEach(c=>c.x.forEach(q=>{const kk=c.k+":"+q[0];if(kk==="econ1:3.2.2")b=false;if(b)nd[kk]=1}));
- localStorage.setItem(CK,JSON.stringify(nd));localStorage.setItem("planer-ciia-start","econ1:3.2.2")}
+if(localStorage.getItem("planer-ciia-start")!=="econ1:3.2.2b"){const nd={};let b=true;CIIA_DATA.forEach(c=>c.x.forEach(q=>{const kk=c.k+":"+q[0];if(kk==="econ1:3.2.2")b=false;if(b)nd[kk]=1}));
+ localStorage.setItem(CK,JSON.stringify(nd));localStorage.setItem("planer-ciia-start","econ1:3.2.2b")}
 const hms=t=>{t=Math.round(t);const h=Math.floor(t/3600),m=Math.floor(t%3600/60),s=t%60;return(h?h+":"+String(m).padStart(2,"0"):m)+":"+String(s).padStart(2,"0")};
 const mins=t=>Math.max(1,Math.round(t/60))+" min";
 function cRender(){const done=JSON.parse(localStorage.getItem(CK)||"{}");const L=$("#cList");L.innerHTML="";
