@@ -151,8 +151,8 @@ h2{font-size:13px;text-transform:uppercase;letter-spacing:.8px;color:var(--mut);
 <h3>CIIA</h3>
 <ul>
 <li>Rano 1,5h: <b>MUST HAVE</b> (kratki na dole listy)</li>
-<li>pn, śr, czw 4,5h · wt 3,5h · pt 2,5h · weekend 6h</li>
-<li>Weekend w domu: sobota lżej (brat), niedziela główny dzień. Szczegóły w niedzielnym planie tygodnia</li>
+<li>pn, śr, czw 4,5h · wt 3,5h · pt 2,5h · sob 4h · nd 6h</li>
+<li>Weekend: budzik max 10:00 → ta sama poranna rutyna → <b>najpierw nauka, potem wolne</b>. Sobota ~4h, niedziela ~6h</li>
 <li>Sen: ekrany off 22:30, łóżko 22:45</li>
 </ul>
 </div>
@@ -205,10 +205,12 @@ const TEMPLATES={
  "śr":{label:"Środa",start:"10:00",morning:true,tasks:()=>[START(),TG(),MENT(),...AN(),PFM(),TG2(),DNA(),PROJ(),...CC(2),HOME(),...CC(4)]},
  "czw":{label:"Czwartek",start:"10:00",morning:true,tasks:()=>[START(),TG(),MENT(),...AN(),PFM(),TG2(),DNA(),PROJ(),...CC(2),HOME(),...CC(4)]},
  "pt":{label:"Piątek",start:"10:00",morning:true,tasks:()=>[START(),TG(),MENT(),...AN(),PFM(),TG2(),DNA(),PROJ(),...CC(2)]},
- "we":{label:"Weekend",start:"09:00",tasks:()=>CC(12)}
+ "sob":{label:"Sobota",start:"10:45",tasks:()=>[...CC(4),T("Obiad / przerwa",60),...CC(4)]},
+ "nd":{label:"Niedziela",start:"10:45",tasks:()=>[...CC(4),T("Obiad / przerwa",60),...CC(4),T("Przerwa",30),...CC(4)]},
+ "we":{label:"Weekend",start:"10:45",tasks:()=>CC(12)}
 };
-const GOAL={pn:9,wt:7,"śr":9,czw:9,pt:5,we:12}; // cel w blokach po 30 min (rano 3 + praca 2 + dom 4)
-const dayKey=d=>{const w=new Date(d+"T12:00").getDay();return w===0||w===6?"we":DNI[w]};
+const GOAL={pn:9,wt:7,"śr":9,czw:9,pt:5,sob:8,nd:12,we:12}; // cel w blokach po 30 min (rano 3 + praca 2 + dom 4)
+const dayKey=d=>{const w=new Date(d+"T12:00").getDay();return w===6?"sob":w===0?"nd":DNI[w]};
 let S;const KEY=d=>"planer2-"+d;
 const fresh=k=>({v:3,start:TEMPLATES[k].start,tasks:TEMPLATES[k].tasks(),morning:0,hasMorning:!!TEMPLATES[k].morning});
 function load(d){const raw=localStorage.getItem(KEY(d));S=raw?JSON.parse(raw):fresh(dayKey(d));
