@@ -76,6 +76,10 @@ h2{font-size:13px;text-transform:uppercase;letter-spacing:.8px;color:var(--mut);
 .cIt{display:grid;grid-template-columns:24px 46px minmax(0,1fr) 70px 54px;gap:8px;align-items:center;padding:6px 12px;border-top:1px solid var(--line);font-size:13.5px;cursor:pointer}
 .cIt.on{opacity:.4}.cIt.on .ct{text-decoration:line-through}.cIt.next{background:rgba(52,211,153,.12);box-shadow:inset 3px 0 0 var(--ciia)}
 .cIt .cid{color:var(--mut);font-variant-numeric:tabular-nums}.cIt .cs,.cIt .cd{color:var(--mut);font-size:12px;text-align:right;font-variant-numeric:tabular-nums}
+.les{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.lz{display:inline-flex;align-items:center;gap:6px;padding:4px 8px;border-radius:8px;background:rgba(52,211,153,.08);border:1px solid rgba(52,211,153,.25);font-size:12.5px;color:var(--ink);cursor:pointer}
+.lz i{color:var(--mut);font-style:normal}
+#mornLs .les{justify-content:flex-end}
 .warn{color:var(--red);font-size:13px;margin:10px 2px 0}
 .pl{display:flex;flex-direction:column;gap:6px}
 .it{display:grid;grid-template-columns:106px minmax(0,1fr) auto;gap:10px;align-items:center;padding:10px 12px;border-radius:11px;background:var(--card2);border-left:4px solid var(--c,var(--dim))}
@@ -157,6 +161,7 @@ h2{font-size:13px;text-transform:uppercase;letter-spacing:.8px;color:var(--mut);
     <div id="list"></div>
     <div class="adds"><button class="addrow" id="add">+ Zadanie</button><button class="addrow c" id="addC">+ 30 min CIIA</button></div>
     <div class="morn" id="mornBox">CIIA rano <span id="morning"></span></div>
+    <div id="mornLs"></div>
   </section>
   <section class="card">
     <h2 id="dayTitle"></h2>
@@ -255,6 +260,12 @@ function render(){
    const e=r[i]+(+t.dur||0);
    if(isC(t)&&!t.at&&g&&g.c&&!g.fix){g.items.push(t);g.e=e}else groups.push({c:isC(t),fix:!!t.at,s:r[i],e,items:[t]})});
  const firstOpen=groups.findIndex(g=>g.items.some(t=>!t.done));
+ // przydział lekcji CIIA do bloków: kolejne nieodhaczone lekcje z 📚, ~30 min na blok, bez urywania lekcji
+ const cDone=JSON.parse(localStorage.getItem("planer-ciia")||"{}");const lq=[];
+ CIIA_DATA.forEach(ch=>ch.x.forEach(r=>{const k=ch.k+":"+r[0];if(!cDone[k])lq.push({k,id:r[0],t:r[3],d:r[2],ch:ch.s+" "+ch.n})}));
+ let lqi=0;const take=mins=>{const out=[];let acc=0;while(lqi<lq.length&&(acc===0||acc+lq[lqi].d/60<=mins+8)){acc+=lq[lqi].d/60;out.push(lq[lqi++]);if(acc>=mins-5)break}return out};
+ const lessonHTML=ls=>ls.length?`<div class="les">${ls.map(l=>`<span class="lz" data-k="${l.k}" title="${l.ch}"><span class="ck${cDone[l.k]?" on":""}" style="--c:var(--ciia);width:14px;height:14px;border-radius:4px"></span>${l.id} ${l.t} <i>${Math.max(1,Math.round(l.d/60))}′</i></span>`).join("")}</div>`:"";
+ const morningLs=(S.hasMorning&&S.morning<3)?take((3-S.morning)*30):[];
  groups.forEach((g,gi)=>{
    const all=g.items.every(t=>t.done);const el=document.createElement("div");
    el.className="it"+(g.c?" ciia":"")+(all?" done":"")+(gi===firstOpen?" now":"");
@@ -266,7 +277,9 @@ function render(){
      ctl=g.items.map(t=>`<span class="sq${t.done?" on":""}" data-id="${t.id}"></span>`).join("")}
    else ctl=`<span class="ck${all?" on":""}"></span>`;
    const inf=infoFor(g.items[0].name);const ik="p"+g.items[0].id;
-   el.innerHTML=`<span class="t">${g.fix?"":"~"}${toHM(g.s)}–${toHM(g.e)}</span><span class="n">${name}${tag}${inf?`<button class="ib" title="instrukcja">i</button>`:""}</span><span class="cx">${ctl}</span>`+(inf&&openInfo===ik?infoHTML(inf):"");
+   const ls=g.c&&!all?take(g.items.filter(t=>!t.done).length*30):[];
+   el.innerHTML=`<span class="t">${g.fix?"":"~"}${toHM(g.s)}–${toHM(g.e)}</span><span class="n">${name}${tag}${inf?`<button class="ib" title="instrukcja">i</button>`:""}</span><span class="cx">${ctl}</span>`+lessonHTML(ls)+(inf&&openInfo===ik?infoHTML(inf):"");
+   el.querySelectorAll(".lz").forEach(z=>z.onclick=e=>{e.stopPropagation();const d=JSON.parse(localStorage.getItem("planer-ciia")||"{}");d[z.dataset.k]=!d[z.dataset.k];localStorage.setItem("planer-ciia",JSON.stringify(d));render()});
    const ib=el.querySelector(".ib");if(ib)ib.onclick=e=>{e.stopPropagation();openInfo=openInfo===ik?null:ik;render()};
    el.querySelectorAll(".sq").forEach(q=>q.onclick=()=>{const t=S.tasks.find(x=>x.id===q.dataset.id);t.done=!t.done;save();render()});
    const ck=el.querySelector(".ck");if(ck)ck.onclick=()=>{g.items.forEach(t=>t.done=!all);save();render()};
@@ -274,7 +287,7 @@ function render(){
    const st=el.querySelector("[data-stop]");if(st)st.onclick=()=>{clearInterval(timer.iv);timer=null;document.title="Planer dnia";render()};
    P.appendChild(el);
  });
- const MB=$("#mornBox");MB.style.display=S.hasMorning?"":"none";const M=$("#morning");M.innerHTML="";
+ const MB=$("#mornBox");MB.style.display=S.hasMorning?"":"none";const mL=document.getElementById("mornLs");if(mL){mL.innerHTML=lessonHTML(morningLs);mL.querySelectorAll(".lz").forEach(z=>z.onclick=()=>{const d=JSON.parse(localStorage.getItem("planer-ciia")||"{}");d[z.dataset.k]=!d[z.dataset.k];localStorage.setItem("planer-ciia",JSON.stringify(d));render()})}const M=$("#morning");M.innerHTML="";
  for(let i=0;i<3;i++){const q=document.createElement("span");q.className="sq"+(i<S.morning?" on":"");q.onclick=()=>{S.morning=(S.morning===i+1)?i:i+1;save();render()};M.appendChild(q)}
  const goal=GOAL[dayKey($("#date").value)]; // stały cel w blokach
  const cs=S.tasks.filter(isC),cd=cs.filter(t=>t.done);const mins=a=>a.reduce((s,t)=>s+(+t.dur||0),0);
