@@ -65,6 +65,10 @@ h2{font-size:13px;text-transform:uppercase;letter-spacing:.8px;color:var(--mut);
 .anIt{display:flex;gap:10px;align-items:center;padding:7px 10px;border-radius:9px;background:var(--card2);margin:4px 0;cursor:pointer;font-size:14px}
 .anIt.on{opacity:.45;text-decoration:line-through}.anIt.next{outline:2px solid var(--acc)}
 .anIt .ck{flex:none}
+.ib{margin-left:8px;width:20px;height:20px;border-radius:50%;border:1.5px solid var(--acc);background:transparent;color:var(--acc);font:700 12px/1 Georgia,serif;cursor:pointer;vertical-align:middle;padding:0}
+.ib:hover{background:var(--acc);color:#0f1218}
+.info{grid-column:1/-1;margin-top:8px;padding:10px 12px;border-radius:9px;background:#141922;border:1px solid var(--line);font-size:13.5px;font-weight:400;line-height:1.5;color:var(--ink)}
+.info ol{margin:6px 0;padding-left:20px}
 .warn{color:var(--red);font-size:13px;margin:10px 2px 0}
 .pl{display:flex;flex-direction:column;gap:6px}
 .it{display:grid;grid-template-columns:106px minmax(0,1fr) auto;gap:10px;align-items:center;padding:10px 12px;border-radius:11px;background:var(--card2);border-left:4px solid var(--c,var(--dim))}
@@ -115,6 +119,7 @@ h2{font-size:13px;text-transform:uppercase;letter-spacing:.8px;color:var(--mut);
 <h3>Zasady</h3>
 <ul>
 <li><b>W trakcie punktu robisz tylko ten punkt.</b> Telegram tylko w punktach 2 i 6 i w krótkich checkach</li>
+<li><b>Nie wiesz, co zrobić w punkcie?</b> Kliknij <b>(i)</b>: cel, kroki i kiedy gotowe</li>
 <li><b>Check max 10 min:</b> tylko sprawdzasz i dajesz następne zadanie. Dłuższe rzeczy → do „Projekty”. Skończysz wcześniej → wracasz od razu</li>
 <li><b>Coś wpadło?</b> Zapisujesz jedno zdanie. Sprawa Pawła → PFM zadania, twój pomysł → Projekty. Wyjątek: Paweł na już</li>
 <li><b>Dzień się przeciąga?</b> Najpierw tniesz projekty, potem DNA</li>
@@ -247,7 +252,9 @@ function render(){
    if(g.c){
      ctl=g.items.map(t=>`<span class="sq${t.done?" on":""}" data-id="${t.id}"></span>`).join("")}
    else ctl=`<span class="ck${all?" on":""}"></span>`;
-   el.innerHTML=`<span class="t">${g.fix?"":"~"}${toHM(g.s)}–${toHM(g.e)}</span><span class="n">${name}${tag}</span><span class="cx">${ctl}</span>`;
+   const inf=infoFor(g.items[0].name);const ik="p"+g.items[0].id;
+   el.innerHTML=`<span class="t">${g.fix?"":"~"}${toHM(g.s)}–${toHM(g.e)}</span><span class="n">${name}${tag}${inf?`<button class="ib" title="instrukcja">i</button>`:""}</span><span class="cx">${ctl}</span>`+(inf&&openInfo===ik?infoHTML(inf):"");
+   const ib=el.querySelector(".ib");if(ib)ib.onclick=e=>{e.stopPropagation();openInfo=openInfo===ik?null:ik;render()};
    el.querySelectorAll(".sq").forEach(q=>q.onclick=()=>{const t=S.tasks.find(x=>x.id===q.dataset.id);t.done=!t.done;save();render()});
    const ck=el.querySelector(".ck");if(ck)ck.onclick=()=>{g.items.forEach(t=>t.done=!all);save();render()};
    const go=el.querySelector("[data-go]");if(go)go.onclick=()=>startTimer(g.items.find(t=>!t.done));
@@ -292,35 +299,94 @@ $("#add").onclick=()=>{S.tasks.push(T("",30));save();render();const ins=document
 $("#addC").onclick=()=>{S.tasks.push(C());save();render()};
 $("#date").onchange=()=>{load($("#date").value);$("#tpl").value=dayKey($("#date").value);render()};
 
+
+// --- misje: instrukcje (i) ---
+const I=(cel,kroki,gotowe)=>({cel,kroki,gotowe});
+const INFO=[
+ [/^brief/i,I("Zrozumieć, co się dzieje na rynku, zanim zaczniesz dzień.",["Telegram zostaje zamknięty","Otwórz poranny brief, czytaj sekcję „Dla Oskara”","Zapisz 3 zdania: co się stało → dlaczego → co to znaczy dla portfeli","Pojęcie, którego nie rozumiesz → zapisz na później (Winston/Grzesiu)"],"masz zapisane 3 zdania")],
+ [/^telegram: odpisa/i,I("Ruszyć agentów i ustalić studio, żeby pracowali, kiedy ty robisz swoje.",["Napisz do montażystki: studio na nagrania","Daj Winstonowi następny krok analizy spółki (zakładka 📊)","Daj zadania innym agentom, jeśli coś czeka","Odpisz na zaległe wiadomości, krótko"],"agenci mają zadania, studio zamówione")],
+ [/^telegram: wyniki/i,I("Sprawdzić, co zrobili agenci, i dać im następną robotę na popołudnie.",["Przejrzyj wyniki od Winstona i innych","Krótkie poprawki: od razu; dłuższe → do „Projekty”","Daj następne zlecenia"],"każdy agent ma co robić")],
+ [/^telegram . szybki/i,I("Krótki przerywnik między blokami, nie nowa praca.",["Sprawdź, czy agent skończył","Jak tak → daj następne zadanie jednym zdaniem","Coś wymaga myślenia → zapisz do „Projekty”","Skończyłeś przed 10 min → wracasz od razu"],"wróciłeś do następnego bloku w ≤10 min")],
+ [/^mentoring/i,I("Nagrać 2 lekcje mentoringu: to widzi Paweł.",["Sprawdź, czy studio gotowe (zajęte → idź dalej, wróć, jak się zwolni)","Weź lekcję od Winstona, przejrzyj raz slajdy","Nagraj lekcję 1 (~40–50 min)","Nagraj lekcję 2","Wyślij nagrania montażystce / zapisz, co gotowe"],"2 lekcje nagrane")],
+ [/^nauka bran/i,I("Codziennie trochę wiedzy o branży, żeby rozumieć spółki.",["Otwórz kolejną lekcję z serii branżowej","Obejrzyj/przeczytaj całą","Zapisz 1 rzecz, której się nauczyłeś, i 1 pytanie"],"lekcja odhaczona + 1 wniosek zapisany")],
+ [/^analiza sp/i,I("Zrobić jeden konkretny kawałek analizy.",["Otwórz zakładkę 📊 Analiza","Weź podświetlony kawałek (kliknij (i) przy nim)","Rób tylko ten kawałek, nic innego","Odhacz go w zakładce i tutaj"],"kawałek odhaczony w 📊 Analiza")],
+ [/^pfm zadania/i,I("Ogarnąć sprawy firmowe i zjeść.",["Jira i skrzynka: co nowego od Pawła","Rzeczy z listy „wpadło” (sprawy firmowe)","Freedom, konta, papiery, jeśli czekają","Zjedz"],"lista firmowa pusta albo zapisane, co czeka na kogoś")],
+ [/^dna/i,I("1 materiał dziennie z DNA Rynków.",["Wybierz 1 materiał (artykuł, webinar albo analiza)","Przeczytaj/obejrzyj","Zapisz 1 wniosek: co z tego wynika dla rynku albo dla spółki"],"1 wniosek zapisany")],
+ [/^projekty/i,I("Czas na twoje projekty, żeby nie wypełniały innych bloków.",["Weź pomysły z listy „wpadło”","Winston/YT/poprawki z Grzesiem: rób najważniejszą rzecz","Czas minął → zapisz, gdzie skończyłeś"],"30 min minęło, zapisane, gdzie skończyłeś")],
+ [/^raporty html/i,I("Cotygodniowe raporty HTML portfeli.",["Zaktualizuj dane portfeli","Wygeneruj raporty","Sprawdź liczby na oko i wyślij/opublikuj"],"raporty zaktualizowane")],
+ [/^przygotowanie do live/i,I("Być gotowym na wtorkowe live.",["Przejrzyj temat i slajdy","Sprawdź aktualne dane (rynek, portfele)","Zapisz 3 główne punkty, które chcesz powiedzieć"],"masz 3 punkty i wiesz, od czego zaczynasz")],
+ [/^live/i,I("Sesja live na YouTube.",["Odpal transmisję o 18:30","Po live: 1h CIIA w biurze"],"live zrobione")],
+ [/^powrót do domu/i,I("Przejście z pracy do nauki.",["Dojazd, zjedz","Przygotuj biurko i otwórz kurs w miejscu, gdzie skończyłeś"],"siedzisz przy kursie")],
+ [/^ciia/i,I("30 minut kursu CIIA.",["Otwórz kurs: „Wznowiono od…”","Oglądaj od miejsca, gdzie skończyłeś; teoria 1,25x, rozwiązania 1x","Dokończ bieżącą sekcję (nawet jak to +5–10 min), nie urywaj w połowie","Na koniec zapisz 1 rzecz, której nie rozumiesz (albo „wszystko jasne”)"],"30 min + sekcja dokończona")],
+];
+const infoFor=n=>{const x=INFO.find(([re])=>re.test((n||"").trim()));return x?x[1]:null};
+const infoHTML=i=>`<div class="info"><div><b>🎯 Cel:</b> ${i.cel}</div><ol>${i.kroki.map(k=>`<li>${k}</li>`).join("")}</ol><div><b>✅ Gotowe, gdy:</b> ${i.gotowe}</div></div>`;
+let openInfo=null;
+
 // --- analiza: kawałki po 30 min ---
+const X=(t,cel,kroki,gotowe)=>({t,i:I(cel,kroki,gotowe)});
+const TECZKA="Otwórz teczkę spółki na stronie analiza-akcji (krok od Winstona). Nie ma jeszcze kroku? Zleć go Winstonowi i weź następny kawałek, który się da";
 const AN_STEPS=[
- ["1. Pierwsze spojrzenie",["Przeczytaj kartę „Pierwsze spojrzenie” + szybki odwrócony DCF","Spór z rynkiem i 3 główne pytania: zapisz własnymi słowami, odpowiedz „dlaczego teraz ta spółka?”"]],
- ["2. Nauka branży",["Przeczytaj pozycję spółki w branży (łańcuch wartości, rynki, konkurenci)","3 pytania z wyborem + zapisz, czego nie rozumiesz"]],
- ["3. Dokumenty spółki",["Wskazane fragmenty 10-K: ryzyka i MD&A (część 1)","Wskazane fragmenty: konferencja wynikowa / transkrypcja (część 2)","Tabela obietnic zarządu vs wykonanie + ład korporacyjny","Odpowiedz: co cię zaskoczyło? której odpowiedzi zarządu nie wierzysz?"]],
- ["4A. Zyski i przepływy",["Pomost: raportowane → non-GAAP → oczyszczone (SBC jako koszt)","Jakość zysku: CFO/NI, FCF/NI, kapitał obrotowy","FCFF dwiema drogami + pytanie o dyskusyjną korektę"]],
- ["4B. Bilans i ryzyko",["Karta bilansu: gotówka, dług, leasingi, test przetrwania"]],
- ["5. Zwroty i przewaga",["ROIC (z/bez goodwill), DuPont, porównanie z konkurentami, WACC","Alokacja kapitału 10 lat + oceń trwałość przewagi, wskaż najsłabszy argument"]],
- ["6. Poza spółką i zarząd",["Klienci, dostawcy, konkurenci, KPI z 3 źródeł","Decyzje zarządu ocenione po czynach + twoja ocena zarządu"]],
- ["7. Model finansowy",["Przeczytaj model od czynników + tabelę założeń","Pobaw się suwakami: zmień 3 kluczowe założenia","Odpowiedz: które założenie najbardziej zmienia wartość i dlaczego"]],
- ["8. Wycena",["DCF + spójność wartości końcowej (g vs ROIC)","Mnożniki konkurentów, przedział wartości z kilku metod, wybór metody"]],
- ["9. Co jest w cenie",["Odwrócony DCF z ceny: co zakłada rynek","3 pytania z wyborem + twoje zdanie: gdzie się różnisz od rynku"]],
- ["10. Scenariusze",["Przeczytaj 3–5 scenariuszy i ich czynniki","Wpisz swoje szanse scenariuszy (suma 100%) + zdanie dlaczego"]],
- ["11. Teza",["Kalendarz katalizatorów + teza Winstona","Oceń tezę: najsłabszy filar, 1 przyczyna porażki, 1 próg"]],
- ["12. Obrona i werdykt (dzień po tezie)",["Karta ryzyka wejścia + najsilniejszy kontrargument","Twój werdykt: atrakcyjna / obserwuję / nie + 2–3 zdania"]],
- ["13. Monitorowanie",["Karta monitoringu + 3 prognozy na najbliższe wyniki"]]
+ ["1. Pierwsze spojrzenie",[
+  X("Przeczytaj kartę „Pierwsze spojrzenie” + szybki odwrócony DCF","Wiedzieć, czym jest spółka i co rynek dziś zakłada.",[TECZKA,"Przeczytaj kartę: biznes, historia, co jest w cenie","Spójrz na odwrócony DCF: jaki wzrost zakłada cena?","Zaznacz 2–3 rzeczy, które cię zdziwiły"],"umiesz w 2 zdaniach powiedzieć, czym zarabia spółka"),
+  X("Spór z rynkiem i 3 główne pytania + „dlaczego teraz ta spółka?”","Ustalić, o co toczy się gra.",["Przepisz spór z rynkiem własnymi słowami (1 zdanie)","Przeczytaj 3 główne pytania analizy","Wypełnij pole „Dlaczego teraz ta spółka?” i kliknij Oceń"],"pole wypełnione i ocenione")]],
+ ["2. Nauka branży",[
+  X("Pozycja spółki w branży","Zrozumieć, gdzie spółka stoi wobec konkurentów.",[TECZKA,"Przeczytaj: łańcuch wartości, rynki końcowe, konkurenci","Zapisz, kto jest największym rywalem i czym się różni"],"wiesz, z kim i o co konkuruje"),
+  X("3 pytania z wyborem + czego nie rozumiesz","Sprawdzić, czy zrozumiałeś branżę.",["Odpowiedz na 3 pytania z wyborem (z uzasadnieniem)","Wpisz w pole, czego nie rozumiesz","Przeczytaj ocenę Winstona"],"3 odpowiedzi zapisane")]],
+ ["3. Dokumenty spółki",[
+  X("Fragmenty 10-K: ryzyka i MD&A","Poznać spółkę z jej własnych słów.",[TECZKA,"Otwórz wskazane fragmenty (linki w teczce)","Czytaj tylko wskazane strony","Zapisz 2 ryzyka, które uważasz za najważniejsze"],"2 ryzyka zapisane"),
+  X("Fragmenty konferencji wynikowej","Usłyszeć, co mówi zarząd i o co pytają analitycy.",["Wskazane fragmenty transkrypcji","Zaznacz 1 pytanie analityka, które trafia w sedno"],"1 kluczowe pytanie zaznaczone"),
+  X("Obietnice zarządu vs wykonanie + ład","Ocenić, czy zarządowi można wierzyć.",["Tabela: co obiecywali vs co dowieźli","Karta ładu: wynagrodzenia, insiderzy","Zapisz ocenę: dowożą / tak sobie / nie"],"ocena zapisana"),
+  X("Co cię zaskoczyło? Której odpowiedzi nie wierzysz?","Wyciągnąć własne wnioski z dokumentów.",["Odpowiedz na oba pytania w teczce (po 2–3 zdania)"],"oba pola wypełnione")]],
+ ["4A. Zyski i przepływy",[
+  X("Pomost: raportowane → non-GAAP → oczyszczone","Wiedzieć, ile spółka naprawdę zarabia.",[TECZKA,"Przejdź tabelę pomostu pozycja po pozycji","Zwróć uwagę na SBC (wynagrodzenia w akcjach) jako koszt","Zapisz: o ile oczyszczony zysk różni się od raportowanego i dlaczego"],"umiesz wyjaśnić różnicę"),
+  X("Jakość zysku: CFO/NI, FCF/NI, kapitał obrotowy","Sprawdzić, czy zysk zamienia się w gotówkę.",["CFO/NI i FCF/NI: blisko 1 czy daleko?","Kapitał obrotowy: DSO, DIO, DPO","Zapisz 1 zdanie: zysk dobrej czy słabej jakości?"],"zdanie zapisane"),
+  X("FCFF dwiema drogami + dyskusyjna korekta","Zrozumieć wolne przepływy, z których liczy się wycena.",["Zobacz FCFF z obu dróg i różnicę","Odpowiedz na pytanie o dyskusyjną korektę"],"pytanie odpowiedziane")]],
+ ["4B. Bilans i ryzyko",[
+  X("Karta bilansu: gotówka, dług, leasingi, test przetrwania","Ocenić, czy spółce coś grozi finansowo.",[TECZKA,"Gotówka vs dług, zapadalność","Leasingi i rezerwy","Test przetrwania: co jeśli przychody spadną?"],"wiesz, czy bilans jest bezpieczny")]],
+ ["5. Zwroty i przewaga",[
+  X("ROIC, DuPont, porównanie, WACC","Sprawdzić, czy spółka tworzy wartość.",[TECZKA,"ROIC z goodwill i bez: ile i jak zmienia się w czasie","Porównanie z konkurentami","ROIC vs WACC: tworzy wartość czy nie?"],"umiesz powiedzieć, czy ROIC > WACC i o ile"),
+  X("Alokacja kapitału + ocena przewagi","Ocenić, jak trwała jest przewaga.",["Na co szła gotówka przez 10 lat (buyback, przejęcia, capex)","Oceń trwałość przewagi (4 opcje + zdanie)","Wskaż najsłabszy argument Winstona"],"ocena + najsłabszy argument zapisane")]],
+ ["6. Poza spółką i zarząd",[
+  X("Klienci, dostawcy, konkurenci, KPI","Zobaczyć spółkę z zewnątrz.",[TECZKA,"Przeczytaj opinie z kanałów zewnętrznych","KPI z 3 źródeł: które się zgadzają, które nie"],"wiesz, które KPI są pewne"),
+  X("Decyzje zarządu po czynach + twoja ocena","Ocenić zarząd po tym, co zrobił, nie co mówi.",["Tabela decyzji zarządu","Twoja ocena zarządu (pytanie z wyborem)"],"ocena zapisana")]],
+ ["7. Model finansowy",[
+  X("Model od czynników + tabela założeń","Zrozumieć, z czego bierze się prognoza.",[TECZKA,"Przeczytaj, z jakich czynników składa się przychód","Tabela założeń: wartość, uzasadnienie, źródło"],"umiesz wymienić 3 najważniejsze założenia"),
+  X("Suwaki: zmień 3 kluczowe założenia","Poczuć, jak założenia ruszają wartością.",["Zmień wzrost, marżę i trzecie założenie suwakami","Notuj, jak zmienia się wartość"],"masz zanotowane 3 zmiany"),
+  X("Które założenie najbardziej zmienia wartość?","Wiedzieć, na czym naprawdę stoi wycena.",["Odpowiedz w teczce + uzasadnienie"],"odpowiedź zapisana")]],
+ ["8. Wycena",[
+  X("DCF + wartość końcowa","Zrozumieć główną wycenę.",[TECZKA,"Przejdź DCF","Sprawdź spójność: wzrost g vs ROIC w wartości końcowej"],"wiesz, ile wychodzi z DCF i dlaczego"),
+  X("Mnożniki, przedział wartości, wybór metody","Mieć przedział wartości, a nie jedną liczbę.",["Mnożniki konkurentów","Przedział z kilku metod","Wybierz metodę (pytanie)"],"przedział i wybór zapisane")]],
+ ["9. Co jest w cenie",[
+  X("Odwrócony DCF: co zakłada rynek","Wiedzieć, co musiałoby się stać, żeby cena była uczciwa.",[TECZKA,"Odwrócony DCF z dzisiejszej ceny","Tabela „cena zakłada” dla 3–5 czynników"],"umiesz powiedzieć, co zakłada rynek"),
+  X("3 pytania + twoje zdanie o różnicy z rynkiem","Sformułować własne zdanie.",["Odpowiedz na 3 pytania z wyborem","Napisz zdanie: rynek zakłada X, ja zakładam Y, bo Z"],"twoje zdanie zapisane")]],
+ ["10. Scenariusze",[
+  X("Przeczytaj 3–5 scenariuszy","Zobaczyć możliwe przyszłości.",[TECZKA,"Każdy scenariusz: czynniki i wartość","Częstości bazowe: jak często takie rzeczy się zdarzają"],"rozumiesz każdy scenariusz"),
+  X("Wpisz szanse scenariuszy + dlaczego","Oszacować prawdopodobieństwa.",["Wpisz szanse (suma 100%)","1 zdanie dlaczego","Porównaj z szansami Winstona (odsłonią się)"],"szanse zapisane")]],
+ ["11. Teza",[
+  X("Katalizatory + teza Winstona","Poznać tezę i jej filary.",[TECZKA,"Kalendarz katalizatorów na 12 mies.","Teza Winstona: filary, progi, test wyjścia"],"wiesz, co musi się stać, żeby teza zadziałała"),
+  X("Oceń tezę: najsłabszy filar, przyczyna porażki, próg","Krytycznie ocenić tezę.",["Wskaż najsłabszy filar","Dopisz 1 przyczynę możliwej porażki","Zaproponuj 1 próg"],"formularz oceny wypełniony")]],
+ ["12. Obrona i werdykt (dzień po tezie)",[
+  X("Ryzyko wejścia + kontrargument","Sprawdzić timing i najmocniejszy argument przeciw.",[TECZKA,"Karta ryzyka wejścia","Najsilniejszy kontrargument"],"znasz najmocniejszy argument przeciw"),
+  X("Twój werdykt","Podjąć decyzję.",["Werdykt: atrakcyjna / obserwuję / nie","2–3 zdania uzasadnienia","Porównaj z werdyktem Winstona"],"werdykt zapisany")]],
+ ["13. Monitorowanie",[
+  X("Karta monitoringu + 3 prognozy","Ustawić, co śledzić dalej.",[TECZKA,"KPI do śledzenia i terminy","Wpisz 3 prognozy na najbliższe wyniki"],"prognozy zapisane, spółka zamknięta 🎉")]]
 ];
 const AK="planer-analiza";
 function anLoad(){return JSON.parse(localStorage.getItem(AK)||'{"co":"META","done":{}}')}
 function anSave(a){localStorage.setItem(AK,JSON.stringify(a))}
 function anRender(){const a=anLoad();$("#anCo").value=a.co;const L=$("#anList");L.innerHTML="";let total=0,dn=0,nextSet=false;
  AN_STEPS.forEach(([st,items],si)=>{const h=document.createElement("div");h.className="anStep";h.textContent=st;L.appendChild(h);
-  items.forEach((t,ii)=>{total++;const k=si+"."+ii,on=!!a.done[k];if(on)dn++;const el=document.createElement("div");
+  items.forEach((it,ii)=>{const t=it.t;total++;const k=si+"."+ii,on=!!a.done[k];if(on)dn++;const el=document.createElement("div");
    el.className="anIt"+(on?" on":"")+(!on&&!nextSet?" next":"");if(!on&&!nextSet)nextSet=true;
-   el.innerHTML=`<span class="ck${on?" on":""}" style="--c:var(--acc)"></span><span>${t}</span>`;
-   el.onclick=()=>{a.done[k]=!on;anSave(a);anRender()};L.appendChild(el)})});
+   const ik="a"+k;el.innerHTML=`<span class="ck${on?" on":""}" style="--c:var(--acc)"></span><span style="flex:1">${t}</span><button class="ib" title="instrukcja">i</button>`;
+   const box=document.createElement("div");if(openInfo===ik)box.innerHTML=infoHTML(it.i);
+   el.querySelector(".ib").onclick=e=>{e.stopPropagation();openInfo=openInfo===ik?null:ik;anRender()};
+   el.querySelector(".ck").onclick=()=>{a.done[k]=!on;anSave(a);anRender()};L.appendChild(el);if(box.innerHTML)L.appendChild(box)})});
  $("#anProg").textContent=`${dn} z ${total} kawałków · ok. ${String((total-dn)/2).replace(".",",")}h do końca`}
 $("#anCo").onchange=()=>{const a=anLoad();a.co=$("#anCo").value.trim()||"META";anSave(a)};
 $("#anReset").onclick=()=>{const co=prompt("Nazwa nowej spółki:","");if(!co)return;anSave({co,done:{}});anRender()};
+$("#anList").addEventListener('click',()=>{});
 $("#analBtn").onclick=()=>{const r=$("#anal");r.hidden=!r.hidden;if(!r.hidden)anRender()};
 $("#rulesBtn").onclick=()=>{const r=$("#rules");r.hidden=!r.hidden};
 $("#loadTpl").onclick=()=>{if(confirm("Wczytać szablon? Zadania tego dnia zostaną zastąpione.")){S=fresh($("#tpl").value);save();render()}};
