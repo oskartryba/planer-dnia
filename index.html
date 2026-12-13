@@ -80,6 +80,8 @@ h2{font-size:13px;text-transform:uppercase;letter-spacing:.8px;color:var(--mut);
 .lz{display:inline-flex;align-items:center;gap:6px;padding:4px 8px;border-radius:8px;background:rgba(52,211,153,.08);border:1px solid rgba(52,211,153,.25);font-size:12.5px;color:var(--ink);cursor:pointer}
 .lz i{color:var(--mut);font-style:normal}
 #mornLs .les{justify-content:flex-end}
+.startHere{display:none;margin-left:8px;font:inherit;font-size:11px;font-weight:700;padding:2px 7px;border-radius:7px;border:1px solid var(--ciia);background:transparent;color:var(--ciia);cursor:pointer}
+.cIt:hover .startHere{display:inline-block}
 .warn{color:var(--red);font-size:13px;margin:10px 2px 0}
 .pl{display:flex;flex-direction:column;gap:6px}
 .it{display:grid;grid-template-columns:106px minmax(0,1fr) auto;gap:10px;align-items:center;padding:10px 12px;border-radius:11px;background:var(--card2);border-left:4px solid var(--c,var(--dim))}
@@ -366,7 +368,9 @@ function cRender(){const done=JSON.parse(localStorage.getItem(CK)||"{}");const L
   det.innerHTML=`<summary><span>${ch.s} · Chapter ${ch.n}</span><span class="sub">${chDone}/${ch.x.length} · zostało ${String(Math.round(chLeft/360)/10).replace(".",",")}h</span></summary>`;
   ch.x.forEach(r=>{const k=ch.k+":"+r[0];const on=!!done[k];const el=document.createElement("div");
    el.className="cIt"+(on?" on":"")+(k===next?" next":"");
-   el.innerHTML=`<span class="ck${on?" on":""}" style="--c:var(--ciia)"></span><span class="cid">${r[0]}</span><span class="ct">${r[3]}</span><span class="cs">od ${hms(r[1])}</span><span class="cd">${mins(r[2])}</span>`;
+   el.innerHTML=`<span class="ck${on?" on":""}" style="--c:var(--ciia)"></span><span class="cid">${r[0]}</span><span class="ct">${r[3]} <button class="startHere" title="Zacznij od tej lekcji: wszystko wcześniej = zrobione, dalej = do zrobienia">▶ od tej</button></span><span class="cs">od ${hms(r[1])}</span><span class="cd">${mins(r[2])}</span>`;
+   el.querySelector(".startHere").onclick=e=>{e.stopPropagation();if(!confirm(`Zacząć od „${r[0]} ${r[3]}”? Wszystko wcześniej oznaczę jako zrobione.`))return;
+     const nd={};let before=true;CIIA_DATA.forEach(c=>c.x.forEach(q=>{const kk=c.k+":"+q[0];if(kk===k)before=false;if(before)nd[kk]=1}));localStorage.setItem(CK,JSON.stringify(nd));cRender()};
    el.onclick=()=>{done[k]=!on;localStorage.setItem(CK,JSON.stringify(done));cRender()};det.appendChild(el)});
   L.appendChild(det)});
  $("#cProg").textContent=`${dn} z ${tot} lekcji · zostało ok. ${Math.round(left/3600)}h wideo (1x)`;
