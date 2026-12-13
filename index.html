@@ -60,6 +60,11 @@ h2{font-size:13px;text-transform:uppercase;letter-spacing:.8px;color:var(--mut);
 .rcard{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 18px;font-size:14px;line-height:1.5}
 .rcard h3{margin:0 0 8px;font-size:13px;text-transform:uppercase;letter-spacing:.8px;color:var(--acc)}
 .rcard ol,.rcard ul{margin:0;padding-left:20px}.rcard li{margin:3px 0}.rcard p{color:var(--mut);font-size:13px;margin:10px 0 0}
+.anTop{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.anStep{margin:10px 0 4px;font-weight:700;font-size:13px;color:var(--mut)}
+.anIt{display:flex;gap:10px;align-items:center;padding:7px 10px;border-radius:9px;background:var(--card2);margin:4px 0;cursor:pointer;font-size:14px}
+.anIt.on{opacity:.45;text-decoration:line-through}.anIt.next{outline:2px solid var(--acc)}
+.anIt .ck{flex:none}
 .warn{color:var(--red);font-size:13px;margin:10px 2px 0}
 .pl{display:flex;flex-direction:column;gap:6px}
 .it{display:grid;grid-template-columns:106px minmax(0,1fr) auto;gap:10px;align-items:center;padding:10px 12px;border-radius:11px;background:var(--card2);border-left:4px solid var(--c,var(--dim))}
@@ -81,8 +86,14 @@ h2{font-size:13px;text-transform:uppercase;letter-spacing:.8px;color:var(--mut);
   <select class="ctl" id="tpl"></select>
   <button class="ctl" id="loadTpl">Wczytaj szablon</button>
   <span style="flex:1"></span>
+  <button class="ctl" id="analBtn">📊 Analiza</button>
   <button class="ctl" id="rulesBtn">📖 Zasady</button>
 </header>
+<div id="anal" class="rules" hidden><div class="rcard" style="grid-column:1/-1">
+<h3>Analiza spółki: kawałki po 30 min</h3>
+<div class="anTop"><label>Spółka <input class="ctl" id="anCo" style="width:110px"></label><span class="sub" id="anProg"></span><button class="ctl" id="anReset">Nowa spółka</button></div>
+<p class="sub" style="margin:6px 0 10px">Blok analizy = weź następny kawałek (podświetlony), zrób, odhacz. Teczkę kroku robi Winston: zleć mu następny krok w punkcie „Telegram”, zanim do niego dojdziesz.</p>
+<div id="anList"></div></div></div>
 <div id="rules" class="rules" hidden>
 <div class="rcard">
 <h3>Kolejka dnia</h3>
@@ -90,7 +101,7 @@ h2{font-size:13px;text-transform:uppercase;letter-spacing:.8px;color:var(--mut);
 <li><b>Brief</b> ~30 min, Telegram zamknięty</li>
 <li><b>Telegram</b> ~15 min: odpisać, zlecenia dla agentów, prośba o studio</li>
 <li><b>Mentoring, 2 lekcje</b> ~1h40. Studio zajęte → idziesz dalej, nagrywasz, jak się zwolni, i wracasz tam, gdzie skończyłeś</li>
-<li><b>Analiza spółki</b> 4× 30 min, codziennie. Między blokami max 10 min szybkiego checku Telegrama</li>
+<li><b>Analiza spółki</b> 4× 30 min, codziennie: <b>1. blok = lekcja branży</b>, 2–4 = kolejne kawałki z zakładki 📊 Analiza. Między blokami max 10 min checku Telegrama</li>
 <li><b>PFM zadania + jedzenie</b> ~50 min</li>
 <li><b>Telegram</b> ~15 min: wyniki agentów, nowe zlecenia</li>
 <li><b>DNA Rynków</b> 1 materiał ~30 min</li>
@@ -154,7 +165,7 @@ const CC=n=>Array.from({length:n},C);
 const START=()=>T("Brief (Telegram zamknięty)",30,"10:00");
 const TG=(n)=>T("Telegram: odpisać, zlecenia, prośba o studio",n||15);
 const CHK=()=>T("Telegram – szybki check (max 10 min)",10);
-const AN=()=>{const n=4,a=[];for(let k=1;k<=n;k++){a.push(T(`Analiza spółki (${k}/${n})`,30));if(k<n)a.push(CHK())}return a};
+const AN=()=>[T("Nauka branży – 1 lekcja",30),CHK(),T("Analiza spółki (1/3)",30),CHK(),T("Analiza spółki (2/3)",30),CHK(),T("Analiza spółki (3/3)",30)];
 const MENT=()=>T("Mentoring – 2 lekcje",100);
 const PFM=()=>T("PFM zadania + jedzenie",50);
 const TG2=()=>T("Telegram: wyniki agentów, nowe zlecenia",15);
@@ -280,6 +291,37 @@ function startDrag(e,row){
 $("#add").onclick=()=>{S.tasks.push(T("",30));save();render();const ins=document.querySelectorAll("#list .nm");ins[ins.length-1].focus()};
 $("#addC").onclick=()=>{S.tasks.push(C());save();render()};
 $("#date").onchange=()=>{load($("#date").value);$("#tpl").value=dayKey($("#date").value);render()};
+
+// --- analiza: kawałki po 30 min ---
+const AN_STEPS=[
+ ["1. Pierwsze spojrzenie",["Przeczytaj kartę „Pierwsze spojrzenie” + szybki odwrócony DCF","Spór z rynkiem i 3 główne pytania: zapisz własnymi słowami, odpowiedz „dlaczego teraz ta spółka?”"]],
+ ["2. Nauka branży",["Przeczytaj pozycję spółki w branży (łańcuch wartości, rynki, konkurenci)","3 pytania z wyborem + zapisz, czego nie rozumiesz"]],
+ ["3. Dokumenty spółki",["Wskazane fragmenty 10-K: ryzyka i MD&A (część 1)","Wskazane fragmenty: konferencja wynikowa / transkrypcja (część 2)","Tabela obietnic zarządu vs wykonanie + ład korporacyjny","Odpowiedz: co cię zaskoczyło? której odpowiedzi zarządu nie wierzysz?"]],
+ ["4A. Zyski i przepływy",["Pomost: raportowane → non-GAAP → oczyszczone (SBC jako koszt)","Jakość zysku: CFO/NI, FCF/NI, kapitał obrotowy","FCFF dwiema drogami + pytanie o dyskusyjną korektę"]],
+ ["4B. Bilans i ryzyko",["Karta bilansu: gotówka, dług, leasingi, test przetrwania"]],
+ ["5. Zwroty i przewaga",["ROIC (z/bez goodwill), DuPont, porównanie z konkurentami, WACC","Alokacja kapitału 10 lat + oceń trwałość przewagi, wskaż najsłabszy argument"]],
+ ["6. Poza spółką i zarząd",["Klienci, dostawcy, konkurenci, KPI z 3 źródeł","Decyzje zarządu ocenione po czynach + twoja ocena zarządu"]],
+ ["7. Model finansowy",["Przeczytaj model od czynników + tabelę założeń","Pobaw się suwakami: zmień 3 kluczowe założenia","Odpowiedz: które założenie najbardziej zmienia wartość i dlaczego"]],
+ ["8. Wycena",["DCF + spójność wartości końcowej (g vs ROIC)","Mnożniki konkurentów, przedział wartości z kilku metod, wybór metody"]],
+ ["9. Co jest w cenie",["Odwrócony DCF z ceny: co zakłada rynek","3 pytania z wyborem + twoje zdanie: gdzie się różnisz od rynku"]],
+ ["10. Scenariusze",["Przeczytaj 3–5 scenariuszy i ich czynniki","Wpisz swoje szanse scenariuszy (suma 100%) + zdanie dlaczego"]],
+ ["11. Teza",["Kalendarz katalizatorów + teza Winstona","Oceń tezę: najsłabszy filar, 1 przyczyna porażki, 1 próg"]],
+ ["12. Obrona i werdykt (dzień po tezie)",["Karta ryzyka wejścia + najsilniejszy kontrargument","Twój werdykt: atrakcyjna / obserwuję / nie + 2–3 zdania"]],
+ ["13. Monitorowanie",["Karta monitoringu + 3 prognozy na najbliższe wyniki"]]
+];
+const AK="planer-analiza";
+function anLoad(){return JSON.parse(localStorage.getItem(AK)||'{"co":"META","done":{}}')}
+function anSave(a){localStorage.setItem(AK,JSON.stringify(a))}
+function anRender(){const a=anLoad();$("#anCo").value=a.co;const L=$("#anList");L.innerHTML="";let total=0,dn=0,nextSet=false;
+ AN_STEPS.forEach(([st,items],si)=>{const h=document.createElement("div");h.className="anStep";h.textContent=st;L.appendChild(h);
+  items.forEach((t,ii)=>{total++;const k=si+"."+ii,on=!!a.done[k];if(on)dn++;const el=document.createElement("div");
+   el.className="anIt"+(on?" on":"")+(!on&&!nextSet?" next":"");if(!on&&!nextSet)nextSet=true;
+   el.innerHTML=`<span class="ck${on?" on":""}" style="--c:var(--acc)"></span><span>${t}</span>`;
+   el.onclick=()=>{a.done[k]=!on;anSave(a);anRender()};L.appendChild(el)})});
+ $("#anProg").textContent=`${dn} z ${total} kawałków · ok. ${String((total-dn)/2).replace(".",",")}h do końca`}
+$("#anCo").onchange=()=>{const a=anLoad();a.co=$("#anCo").value.trim()||"META";anSave(a)};
+$("#anReset").onclick=()=>{const co=prompt("Nazwa nowej spółki:","");if(!co)return;anSave({co,done:{}});anRender()};
+$("#analBtn").onclick=()=>{const r=$("#anal");r.hidden=!r.hidden;if(!r.hidden)anRender()};
 $("#rulesBtn").onclick=()=>{const r=$("#rules");r.hidden=!r.hidden};
 $("#loadTpl").onclick=()=>{if(confirm("Wczytać szablon? Zadania tego dnia zostaną zastąpione.")){S=fresh($("#tpl").value);save();render()}};
 Object.entries(TEMPLATES).forEach(([k,v])=>{const o=document.createElement("option");o.value=k;o.textContent=v.label;$("#tpl").appendChild(o)});
