@@ -283,12 +283,12 @@ function render(){
      ctl=g.items.map(t=>`<span class="sq${t.done?" on":""}" data-id="${t.id}"></span>`).join("")}
    else ctl=`<span class="ck${all?" on":""}"></span>`;
    const inf=infoFor(g.items[0].name);const ik="p"+g.items[0].id;
-   const ls=g.c&&!all?take(g.items.filter(t=>!t.done).length*30):[];
+   const ls=g.c?take(g.items.length*30):[];
    el.innerHTML=`<span class="t">${g.fix?"":"~"}${toHM(g.s)}–${toHM(g.e)}</span><span class="n">${name}${tag}${inf?`<button class="ib" title="instrukcja">i</button>`:""}</span><span class="cx">${ctl}</span>`+lessonHTML(ls)+(inf&&openInfo===ik?infoHTML(inf):"");
    el.querySelectorAll(".lz").forEach(z=>z.onclick=e=>{e.stopPropagation();const d=JSON.parse(localStorage.getItem("planer-ciia")||"{}");d[z.dataset.k]=d[z.dataset.k]?0:$("#date").value;localStorage.setItem("planer-ciia",JSON.stringify(d));render()});
    const ib=el.querySelector(".ib");if(ib)ib.onclick=e=>{e.stopPropagation();openInfo=openInfo===ik?null:ik;render()};
    el.querySelectorAll(".sq").forEach(q=>q.onclick=()=>{const t=S.tasks.find(x=>x.id===q.dataset.id);t.done=!t.done;save();render()});
-   const ck=el.querySelector(".ck");if(ck)ck.onclick=()=>{g.items.forEach(t=>t.done=!all);save();render()};
+   const ck=el.querySelector(".cx > .ck");if(ck)ck.onclick=()=>{g.items.forEach(t=>t.done=!all);save();render()};
    const go=el.querySelector("[data-go]");if(go)go.onclick=()=>startTimer(g.items.find(t=>!t.done));
    const st=el.querySelector("[data-stop]");if(st)st.onclick=()=>{clearInterval(timer.iv);timer=null;document.title="Planer dnia";render()};
    P.appendChild(el);
@@ -368,8 +368,8 @@ const CIIA_DATA=[{"k":"econ1","s":"Economics","n":1,"x":[["1",0,406,"Wprowadzeni
 ;
 const CK="planer-ciia";
 // start CIIA ustalony 13.12: Economics ch1 3.2.2 (jednorazowo ustawia postęp)
-if(localStorage.getItem("planer-ciia-start")!=="econ1:3.2.2b"){const nd={};let b=true;CIIA_DATA.forEach(c=>c.x.forEach(q=>{const kk=c.k+":"+q[0];if(kk==="econ1:3.2.2")b=false;if(b)nd[kk]=1}));
- localStorage.setItem(CK,JSON.stringify(nd));localStorage.setItem("planer-ciia-start","econ1:3.2.2b")}
+if(localStorage.getItem("planer-ciia-start")!=="econ1:3.2.2c"){const nd={};let b=true;CIIA_DATA.forEach(c=>c.x.forEach(q=>{const kk=c.k+":"+q[0];if(kk==="econ1:3.2.2")b=false;if(b)nd[kk]=1}));
+ localStorage.setItem(CK,JSON.stringify(nd));localStorage.setItem("planer-ciia-start","econ1:3.2.2c")}
 const hms=t=>{t=Math.round(t);const h=Math.floor(t/3600),m=Math.floor(t%3600/60),s=t%60;return(h?h+":"+String(m).padStart(2,"0"):m)+":"+String(s).padStart(2,"0")};
 const mins=t=>Math.max(1,Math.round(t/60))+" min";
 function cRender(){const done=JSON.parse(localStorage.getItem(CK)||"{}");const L=$("#cList");L.innerHTML="";
