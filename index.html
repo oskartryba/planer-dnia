@@ -198,13 +198,13 @@ const MENT=()=>T("Mentoring – 2 lekcje",100);
 const PFM=()=>T("PFM zadania + jedzenie",50);
 const TG2=()=>T("Telegram: wyniki agentów, nowe zlecenia",15);
 const DNA=()=>T("DNA Rynków – 1 materiał",30);
-const MORN=n=>[...CC(n),T("Telegram: wyniki z nocy, zlecenia (max 10 min)",10),T("Spakowanie + dojazd",45)];
+const MORN=(n,korki)=>[...CC(n),...(korki?[T("Korki – angielski",60,"08:15")]:[]),T("Telegram: wyniki z nocy, zlecenia (max 10 min)",10),T("Spakowanie + dojazd",45)];
 const EVE=()=>[T("Powrót do domu",30),T("Kolacja + Telegram (projekty, YT)",25),T("3 min oddechu, telefon schowany",5),...CC(4),T("Telegram: co się zmieniło (max 10 min)",10),T("Przygotowanie na jutro (ubrania, torba)",20)];
 const KORKI=()=>new Date()<new Date("2027-01-01")?2:3; // pn: korki ang. 8:15 do końca 2026
 const PROJ=()=>T("Projekty (Winston, YT, poprawki, pomysły)",30);
 // SEKCJE: 🌅 rano (do „Brief” o 10:00) · 💼 praca · 🌙 wieczór (od „Powrót do domu”)
 const TEMPLATES={
- "pn":{label:"Poniedziałek",start:"07:15",tasks:()=>[...MORN(KORKI()),START(),TG(),MENT(),...AN(),PFM(),TG2(),T("Raporty HTML portfeli",60),...CC(2),...EVE()]},
+ "pn":{label:"Poniedziałek",start:"07:15",tasks:()=>[...MORN(KORKI(),KORKI()===2),START(),TG(),MENT(),...AN(),PFM(),TG2(),T("Raporty HTML portfeli",60),...CC(2),...EVE()]},
  "wt":{label:"Wtorek (live)",start:"07:15",tasks:()=>[...MORN(3),START(),TG(),MENT(),...AN(),PFM(),TG2(),DNA(),T("Przygotowanie do live",30),...CC(2),T("LIVE",75,"18:30"),T("Telegram: projekty, YT, agenci (przed wyjściem)",15),T("Powrót do domu",30),T("Szybka kolacja",15),...CC(2),T("Przygotowanie na jutro (ubrania, torba)",20)]},
  "śr":{label:"Środa",start:"07:15",tasks:()=>[...MORN(3),START(),TG(),MENT(),...AN(),PFM(),TG2(),DNA(),PROJ(),...CC(2),...EVE()]},
  "czw":{label:"Czwartek",start:"07:15",tasks:()=>[...MORN(3),START(),TG(),MENT(),...AN(),PFM(),TG2(),DNA(),PROJ(),...CC(2),...EVE()]},
@@ -356,6 +356,7 @@ const INFO=[
  [/^raporty html/i,I("Cotygodniowe raporty HTML portfeli.",["Zaktualizuj dane portfeli","Wygeneruj raporty","Sprawdź liczby na oko i wyślij/opublikuj"],"raporty zaktualizowane")],
  [/^przygotowanie do live/i,I("Być gotowym na wtorkowe live.",["Przejrzyj temat i slajdy","Sprawdź aktualne dane (rynek, portfele)","Zapisz 3 główne punkty, które chcesz powiedzieć"],"masz 3 punkty i wiesz, od czego zaczynasz")],
  [/^live/i,I("Sesja live na YouTube.",["Odpal transmisję o 18:30","Po live: 1h CIIA w biurze"],"live zrobione")],
+ [/^korki/i,I("Angielski (do końca 2026).",["8:15–9:15"],"korki zrobione")],
  [/^powrót do domu/i,I("Dojazd do domu.",["Podcast albo muzyka w aucie"],"jesteś w domu")],
  [/^kolacja \+ telegram/i,I("Zjeść i ruszyć projekty, zanim siądziesz do nauki.",["Kolacja","Telegram: projekty, YouTube, agenci","Max ~25 min"],"agenci mają zadania na wieczór")],
  [/^szybka kolacja/i,I("Zjeść po live.",["Szybko, bez Telegrama (ogarnięty w pracy)"],"zjedzone")],
