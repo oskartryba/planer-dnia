@@ -132,7 +132,7 @@ h2{font-size:13px;text-transform:uppercase;letter-spacing:.8px;color:var(--mut);
 <li><b>CIIA 1h</b> na koniec dnia</li>
 <li><b>Dom: CIIA 2h</b></li>
 </ol>
-<p><b>Pn:</b> raporty HTML zamiast DNA i projektów · <b>Wt:</b> przygotowanie do live zamiast projektów, live 18:30, po live do domu i 1h CIIA w domu (koniec ~21:30) · <b>Pt:</b> wieczór wolny</p>
+<p><b>Pn:</b> raporty HTML zamiast DNA i projektów · <b>Wt:</b> przygotowanie do live zamiast projektów, live 18:30, po live Telegram do 20:00 (10h w pracy), dom ~20:30, szybka kolacja, 1h CIIA (koniec ~21:45) · <b>Pt:</b> wieczór wolny</p>
 </div>
 <div class="rcard">
 <h3>Zasady</h3>
@@ -201,7 +201,7 @@ const PROJ=()=>T("Projekty (Winston, YT, poprawki, pomysły)",30);
 // KOLEJKA (Oskar 13.12): brief → Telegram → mentoring → analiza (bloki 30 min + 10 min check) → PFM → Telegram → DNA → projekty → CIIA 1h → dom CIIA 2h.
 const TEMPLATES={
  "pn":{label:"Poniedziałek",start:"10:00",morning:true,tasks:()=>[START(),TG(),MENT(),...AN(),PFM(),TG2(),T("Raporty HTML portfeli",60),...CC(2),HOME(),...CC(4)]},
- "wt":{label:"Wtorek (live)",start:"10:00",morning:true,tasks:()=>[START(),TG(),MENT(),...AN(),PFM(),TG2(),DNA(),T("Przygotowanie do live",30),...CC(2),T("LIVE",60,"18:30"),T("Powrót do domu + kolacja",45),...CC(2)]},
+ "wt":{label:"Wtorek (live)",start:"10:00",morning:true,tasks:()=>[START(),TG(),MENT(),...AN(),PFM(),TG2(),DNA(),T("Przygotowanie do live",30),...CC(2),T("LIVE",75,"18:30"),T("Telegram: projekty, YT, agenci (przed wyjściem)",15),T("Powrót do domu + szybka kolacja",45),...CC(2)]},
  "śr":{label:"Środa",start:"10:00",morning:true,tasks:()=>[START(),TG(),MENT(),...AN(),PFM(),TG2(),DNA(),PROJ(),...CC(2),HOME(),...CC(4)]},
  "czw":{label:"Czwartek",start:"10:00",morning:true,tasks:()=>[START(),TG(),MENT(),...AN(),PFM(),TG2(),DNA(),PROJ(),...CC(2),HOME(),...CC(4)]},
  "pt":{label:"Piątek",start:"10:00",morning:true,tasks:()=>[START(),TG(),MENT(),...AN(),PFM(),TG2(),DNA(),PROJ(),...CC(2)]},
