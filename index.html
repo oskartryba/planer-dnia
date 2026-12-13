@@ -55,6 +55,11 @@ h2{font-size:13px;text-transform:uppercase;letter-spacing:.8px;color:var(--mut);
 .addrow{flex:1;padding:10px;border:1px dashed var(--line);border-radius:11px;background:transparent;color:var(--mut);font:inherit;font-size:14px;font-weight:600;cursor:pointer}
 .addrow:hover{border-color:var(--acc);color:var(--ink)}.addrow.c{color:var(--ciia)}
 #morning{display:inline-flex;gap:5px}.morn{display:flex;align-items:center;justify-content:flex-end;gap:8px;margin-top:12px;font-size:13px;color:var(--mut)}
+.rules{max-width:1240px;margin:16px auto 0;padding:0 18px;display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px}
+.rules[hidden]{display:none}
+.rcard{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 18px;font-size:14px;line-height:1.5}
+.rcard h3{margin:0 0 8px;font-size:13px;text-transform:uppercase;letter-spacing:.8px;color:var(--acc)}
+.rcard ol,.rcard ul{margin:0;padding-left:20px}.rcard li{margin:3px 0}.rcard p{color:var(--mut);font-size:13px;margin:10px 0 0}
 .warn{color:var(--red);font-size:13px;margin:10px 2px 0}
 .pl{display:flex;flex-direction:column;gap:6px}
 .it{display:grid;grid-template-columns:106px minmax(0,1fr) auto;gap:10px;align-items:center;padding:10px 12px;border-radius:11px;background:var(--card2);border-left:4px solid var(--c,var(--dim))}
@@ -75,7 +80,48 @@ h2{font-size:13px;text-transform:uppercase;letter-spacing:.8px;color:var(--mut);
   <input class="ctl" type="date" id="date">
   <select class="ctl" id="tpl"></select>
   <button class="ctl" id="loadTpl">Wczytaj szablon</button>
+  <span style="flex:1"></span>
+  <button class="ctl" id="rulesBtn">📖 Zasady</button>
 </header>
+<div id="rules" class="rules" hidden>
+<div class="rcard">
+<h3>Kolejka dnia</h3>
+<ol>
+<li><b>Brief</b> ~30 min, Telegram zamknięty</li>
+<li><b>Telegram</b> ~15 min: odpisać, zlecenia dla agentów, prośba o studio</li>
+<li><b>Mentoring, 2 lekcje</b> ~1h40. Studio zajęte → idziesz dalej, nagrywasz, jak się zwolni, i wracasz tam, gdzie skończyłeś</li>
+<li><b>Analiza spółki</b> 4× 30 min, codziennie. Między blokami max 10 min szybkiego checku Telegrama</li>
+<li><b>PFM zadania + jedzenie</b> ~50 min</li>
+<li><b>Telegram</b> ~15 min: wyniki agentów, nowe zlecenia</li>
+<li><b>DNA Rynków</b> 1 materiał ~30 min</li>
+<li><b>Projekty</b> ~30 min: Winston, YT, poprawki z Grzesiem, nowe pomysły</li>
+<li><b>CIIA 1h</b> na koniec dnia</li>
+<li><b>Dom: CIIA 2h</b></li>
+</ol>
+<p><b>Pn:</b> raporty HTML zamiast DNA i projektów · <b>Wt:</b> przygotowanie do live zamiast projektów, live 18:30, po live 1h CIIA w biurze, w domu bez nauki · <b>Pt:</b> wieczór wolny</p>
+</div>
+<div class="rcard">
+<h3>Zasady</h3>
+<ul>
+<li><b>W trakcie punktu robisz tylko ten punkt.</b> Telegram tylko w punktach 2 i 6 i w krótkich checkach</li>
+<li><b>Check max 10 min:</b> tylko sprawdzasz i dajesz następne zadanie. Dłuższe rzeczy → do „Projekty”. Skończysz wcześniej → wracasz od razu</li>
+<li><b>Coś wpadło?</b> Zapisujesz jedno zdanie. Sprawa Pawła → PFM zadania, twój pomysł → Projekty. Wyjątek: Paweł na już</li>
+<li><b>Dzień się przeciąga?</b> Najpierw tniesz projekty, potem DNA</li>
+<li><b>CIIA w pracy tylko 1h.</b> Reszta w domu</li>
+<li><b>Zawsze zostają:</b> poranek 1,5h, mentoring, analiza, 1h CIIA</li>
+</ul>
+</div>
+<div class="rcard">
+<h3>CIIA</h3>
+<ul>
+<li>Rano 1,5h: <b>MUST HAVE</b> (kratki na dole listy)</li>
+<li>pn, śr, czw 4,5h · wt 3,5h · pt 2,5h · weekend 6h</li>
+<li>Weekend: sobota popołudniu w biurze (brat), niedziela rano w domu</li>
+<li>Sen: ekrany off 22:30, łóżko 22:45</li>
+</ul>
+</div>
+</div>
+
 <main>
   <section class="card">
     <h2>Zadania</h2>
@@ -105,23 +151,26 @@ const T=(n,d,at)=>({id:uid(),name:n,dur:d,at:at||"",done:false});
 const C=()=>T("CIIA",30);
 const CR=()=>({...T("CIIA",30),done:true}); // poranne 1,5h – domyślnie zaliczone
 const CC=n=>Array.from({length:n},C);
-const START=()=>T("Start: studio, kawa, brief, zlecenia",60,"10:00");
-// PLAN OSTATECZNY (Oskar 10.12): rano 1,5h MUST (kratki na dole), 1h CIIA w pracy (najlepiej pod koniec dnia),
-// 2h po pracy w domu. pn/śr/czw 4,5h · wt 3,5h (1h po live) · pt 3h · weekend 6h.
+const START=()=>T("Brief (Telegram zamknięty)",30,"10:00");
+const TG=(n)=>T("Telegram: odpisać, zlecenia, prośba o studio",n||15);
+const CHK=()=>T("Telegram – szybki check (max 10 min)",10);
+const AN=()=>{const n=4,a=[];for(let k=1;k<=n;k++){a.push(T(`Analiza spółki (${k}/${n})`,30));if(k<n)a.push(CHK())}return a};
+const MENT=()=>T("Mentoring – 2 lekcje",100);
+const PFM=()=>T("PFM zadania + jedzenie",50);
+const TG2=()=>T("Telegram: wyniki agentów, nowe zlecenia",15);
+const DNA=()=>T("DNA Rynków – 1 materiał",30);
+const HOME=()=>T("Powrót do domu + jedzenie",60);
+const PROJ=()=>T("Projekty (Winston, YT, poprawki, pomysły)",30);
+// KOLEJKA (Oskar 13.12): brief → Telegram → mentoring → analiza (bloki 30 min + 10 min check) → PFM → Telegram → DNA → projekty → CIIA 1h → dom CIIA 2h.
 const TEMPLATES={
- "pn":{label:"Poniedziałek",start:"10:00",morning:true,tasks:()=>[START(),T("Mentoring – 2 lekcje",100),T("PFM zadania",50),
-   T("Analiza spółki",120),T("Raporty HTML portfeli",60),...CC(2),...CC(4)]},
- "wt":{label:"Wtorek",start:"10:00",morning:true,tasks:()=>[START(),T("Mentoring – 2 lekcje",100),T("PFM zadania",50),
-   T("Przygotowanie do live",30),T("Portfele + DNA",30),...CC(2),T("LIVE",60,"18:30"),...CC(2)]},
- "śr":{label:"Środa",start:"10:00",morning:true,tasks:()=>[START(),T("Mentoring – 2 lekcje",100),T("PFM zadania",50),
-   T("Analiza spółki",120),T("Portfele + DNA",60),...CC(2),...CC(4)]},
- "czw":{label:"Czwartek",start:"10:00",morning:true,tasks:()=>[START(),T("Mentoring – 2 lekcje",100),T("PFM zadania",50),
-   T("Analiza spółki",120),T("Portfele + DNA",60),...CC(2),...CC(4)]},
- "pt":{label:"Piątek",start:"10:00",morning:true,tasks:()=>[START(),T("Mentoring – 2 lekcje",100),T("PFM zadania",50),
-   T("Portfele + DNA",60),...CC(3)]},
+ "pn":{label:"Poniedziałek",start:"10:00",morning:true,tasks:()=>[START(),TG(),MENT(),...AN(),PFM(),TG2(),T("Raporty HTML portfeli",60),...CC(2),HOME(),...CC(4)]},
+ "wt":{label:"Wtorek (live)",start:"10:00",morning:true,tasks:()=>[START(),TG(),MENT(),...AN(),PFM(),TG2(),DNA(),T("Przygotowanie do live",30),...CC(2),T("LIVE",60,"18:30"),...CC(2)]},
+ "śr":{label:"Środa",start:"10:00",morning:true,tasks:()=>[START(),TG(),MENT(),...AN(),PFM(),TG2(),DNA(),PROJ(),...CC(2),HOME(),...CC(4)]},
+ "czw":{label:"Czwartek",start:"10:00",morning:true,tasks:()=>[START(),TG(),MENT(),...AN(),PFM(),TG2(),DNA(),PROJ(),...CC(2),HOME(),...CC(4)]},
+ "pt":{label:"Piątek",start:"10:00",morning:true,tasks:()=>[START(),TG(),MENT(),...AN(),PFM(),TG2(),DNA(),PROJ(),...CC(2)]},
  "we":{label:"Weekend",start:"09:00",tasks:()=>CC(12)}
 };
-const GOAL={pn:9,wt:7,"śr":9,czw:9,pt:6,we:12}; // cel w blokach po 30 min
+const GOAL={pn:9,wt:7,"śr":9,czw:9,pt:5,we:12}; // cel w blokach po 30 min (rano 3 + praca 2 + dom 4)
 const dayKey=d=>{const w=new Date(d+"T12:00").getDay();return w===0||w===6?"we":DNI[w]};
 let S;const KEY=d=>"planer2-"+d;
 const fresh=k=>({v:3,start:TEMPLATES[k].start,tasks:TEMPLATES[k].tasks(),morning:0,hasMorning:!!TEMPLATES[k].morning});
@@ -231,6 +280,7 @@ function startDrag(e,row){
 $("#add").onclick=()=>{S.tasks.push(T("",30));save();render();const ins=document.querySelectorAll("#list .nm");ins[ins.length-1].focus()};
 $("#addC").onclick=()=>{S.tasks.push(C());save();render()};
 $("#date").onchange=()=>{load($("#date").value);$("#tpl").value=dayKey($("#date").value);render()};
+$("#rulesBtn").onclick=()=>{const r=$("#rules");r.hidden=!r.hidden};
 $("#loadTpl").onclick=()=>{if(confirm("Wczytać szablon? Zadania tego dnia zostaną zastąpione.")){S=fresh($("#tpl").value);save();render()}};
 Object.entries(TEMPLATES).forEach(([k,v])=>{const o=document.createElement("option");o.value=k;o.textContent=v.label;$("#tpl").appendChild(o)});
 const now=new Date();const iso=new Date(now-now.getTimezoneOffset()*60000).toISOString().slice(0,10);
