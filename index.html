@@ -104,6 +104,8 @@ h2{font-size:13px;text-transform:uppercase;letter-spacing:.8px;color:var(--mut);
   <input class="ctl" type="date" id="date">
   <select class="ctl" id="tpl"></select>
   <button class="ctl" id="loadTpl">Wczytaj szablon</button>
+  <button class="ctl" id="undoB" title="Cofnij (Ctrl+Z)">←</button>
+  <button class="ctl" id="redoB" title="Ponów (Ctrl+Y)">→</button>
   <span style="flex:1"></span>
   <button class="ctl" id="ciiaBtn">📚 CIIA</button>
   <button class="ctl" id="analBtn">📊 Analiza</button>
@@ -235,6 +237,13 @@ function startTimer(task){if(timer)clearInterval(timer.iv);const end=Date.now()+
    if(timer.left<=0){clearInterval(timer.iv);const t=S.tasks.find(x=>x.id===timer.id);if(t)t.done=true;timer=null;save();beep();document.title="Planer dnia";render();return}
    const el=document.querySelector(".tm");if(el)el.textContent=toMS(timer.left);document.title=toMS(timer.left)+" · CIIA"},1000)};render()}
 
+// --- cofnij / ponów ---
+let H=[],HI=-1,HDATE=null,restoring=false;
+function snapState(){return JSON.stringify({S,c:localStorage.getItem("planer-ciia")||"{}"})}
+function histPush(){if(restoring)return;const d=$("#date").value;if(HDATE!==d){H=[];HI=-1;HDATE=d}
+ const st=snapState();if(HI>=0&&H[HI]===st)return;H=H.slice(0,HI+1);H.push(st);if(H.length>100)H.shift();HI=H.length-1;histBtns()}
+function histBtns(){const u=$("#undoB"),r=$("#redoB");if(!u)return;u.disabled=HI<=0;r.disabled=HI>=H.length-1;u.style.opacity=u.disabled?.4:1;r.style.opacity=r.disabled?.4:1}
+function histGo(i){if(i<0||i>=H.length)return;HI=i;const o=JSON.parse(H[i]);S=o.S;localStorage.setItem("planer-ciia",o.c);restoring=true;save();render();restoring=false;histBtns()}
 function render(){
  const L=$("#list");L.innerHTML="";const {r,warns}=times();
  S.tasks.forEach((t,i)=>{
@@ -302,6 +311,7 @@ function render(){
  $("#warn").innerHTML=warns.map(w=>`<p class="warn">⚠ ${w}</p>`).join("");
  const d=new Date($("#date").value+"T12:00");
  $("#dayTitle").textContent=["niedziela","poniedziałek","wtorek","środa","czwartek","piątek","sobota"][d.getDay()]+" · "+d.toLocaleDateString("pl-PL");
+ histPush();
 }
 
 let splitOpen=null;
@@ -456,6 +466,8 @@ $("#anReset").onclick=()=>{const co=prompt("Nazwa nowej spółki:","");if(!co)re
 $("#anList").addEventListener('click',()=>{});
 $("#analBtn").onclick=()=>{const r=$("#anal");r.hidden=!r.hidden;if(!r.hidden)anRender()};
 $("#rulesBtn").onclick=()=>{const r=$("#rules");r.hidden=!r.hidden};
+$("#undoB").onclick=()=>histGo(HI-1);$("#redoB").onclick=()=>histGo(HI+1);
+document.addEventListener("keydown",e=>{if(e.target.tagName==="INPUT")return;if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==="z"&&!e.shiftKey){e.preventDefault();histGo(HI-1)}else if((e.ctrlKey||e.metaKey)&&(e.key.toLowerCase()==="y"||(e.shiftKey&&e.key.toLowerCase()==="z"))){e.preventDefault();histGo(HI+1)}});
 $("#loadTpl").onclick=()=>{if(confirm("Wczytać szablon? Zadania tego dnia zostaną zastąpione.")){S=fresh($("#tpl").value);save();render()}};
 Object.entries(TEMPLATES).forEach(([k,v])=>{const o=document.createElement("option");o.value=k;o.textContent=v.label;$("#tpl").appendChild(o)});
 const now=new Date();const iso=new Date(now-now.getTimezoneOffset()*60000).toISOString().slice(0,10);
