@@ -82,6 +82,8 @@ h2{font-size:13px;text-transform:uppercase;letter-spacing:.8px;color:var(--mut);
 #mornLs .les{justify-content:flex-end}
 .startHere{display:none;margin-left:8px;font:inherit;font-size:11px;font-weight:700;padding:2px 7px;border-radius:7px;border:1px solid var(--ciia);background:transparent;color:var(--ciia);cursor:pointer}
 .cIt:hover .startHere{display:inline-block}
+.secH{margin:14px 2px 4px;font-size:12px;font-weight:800;letter-spacing:.8px;text-transform:uppercase;color:var(--mut)}
+.secH:first-child{margin-top:0}
 .warn{color:var(--red);font-size:13px;margin:10px 2px 0}
 .pl{display:flex;flex-direction:column;gap:6px}
 .it{display:grid;grid-template-columns:106px minmax(0,1fr) auto;gap:10px;align-items:center;padding:10px 12px;border-radius:11px;background:var(--card2);border-left:4px solid var(--c,var(--dim))}
@@ -163,8 +165,6 @@ h2{font-size:13px;text-transform:uppercase;letter-spacing:.8px;color:var(--mut);
     <h2>Zadania</h2>
     <div id="list"></div>
     <div class="adds"><button class="addrow" id="add">+ Zadanie</button><button class="addrow c" id="addC">+ 30 min CIIA</button></div>
-    <div class="morn" id="mornBox">CIIA rano <span id="morning"></span></div>
-    <div id="mornLs"></div>
   </section>
   <section class="card">
     <h2 id="dayTitle"></h2>
@@ -196,27 +196,25 @@ const MENT=()=>T("Mentoring – 2 lekcje",100);
 const PFM=()=>T("PFM zadania + jedzenie",50);
 const TG2=()=>T("Telegram: wyniki agentów, nowe zlecenia",15);
 const DNA=()=>T("DNA Rynków – 1 materiał",30);
-const HOME=()=>T("Powrót do domu + jedzenie",60);
+const MORN=n=>[...CC(n),T("Telegram: wyniki z nocy, zlecenia (max 10 min)",10),T("Spakowanie + dojazd",45)];
+const EVE=()=>[T("Powrót do domu",30),T("Kolacja + Telegram (projekty, YT)",25),T("3 min oddechu, telefon schowany",5),...CC(4),T("Telegram: co się zmieniło (max 10 min)",10),T("Przygotowanie na jutro (ubrania, torba)",20)];
+const KORKI=()=>new Date()<new Date("2027-01-01")?2:3; // pn: korki ang. 8:15 do końca 2026
 const PROJ=()=>T("Projekty (Winston, YT, poprawki, pomysły)",30);
-// KOLEJKA (Oskar 13.12): brief → Telegram → mentoring → analiza (bloki 30 min + 10 min check) → PFM → Telegram → DNA → projekty → CIIA 1h → dom CIIA 2h.
+// SEKCJE: 🌅 rano (do „Brief” o 10:00) · 💼 praca · 🌙 wieczór (od „Powrót do domu”)
 const TEMPLATES={
- "pn":{label:"Poniedziałek",start:"10:00",morning:true,tasks:()=>[START(),TG(),MENT(),...AN(),PFM(),TG2(),T("Raporty HTML portfeli",60),...CC(2),HOME(),...CC(4)]},
- "wt":{label:"Wtorek (live)",start:"10:00",morning:true,tasks:()=>[START(),TG(),MENT(),...AN(),PFM(),TG2(),DNA(),T("Przygotowanie do live",30),...CC(2),T("LIVE",75,"18:30"),T("Telegram: projekty, YT, agenci (przed wyjściem)",15),T("Powrót do domu + szybka kolacja",45),...CC(2)]},
- "śr":{label:"Środa",start:"10:00",morning:true,tasks:()=>[START(),TG(),MENT(),...AN(),PFM(),TG2(),DNA(),PROJ(),...CC(2),HOME(),...CC(4)]},
- "czw":{label:"Czwartek",start:"10:00",morning:true,tasks:()=>[START(),TG(),MENT(),...AN(),PFM(),TG2(),DNA(),PROJ(),...CC(2),HOME(),...CC(4)]},
- "pt":{label:"Piątek",start:"10:00",morning:true,tasks:()=>[START(),TG(),MENT(),...AN(),PFM(),TG2(),DNA(),PROJ(),...CC(2)]},
- "sob":{label:"Sobota",start:"10:45",tasks:()=>[...CC(4),T("Obiad / przerwa",60),...CC(4)]},
- "nd":{label:"Niedziela",start:"10:45",tasks:()=>[...CC(4),T("Obiad / przerwa",60),...CC(4),T("Przerwa",30),...CC(4)]},
- "we":{label:"Weekend",start:"10:45",tasks:()=>CC(12)}
+ "pn":{label:"Poniedziałek",start:"07:15",tasks:()=>[...MORN(KORKI()),START(),TG(),MENT(),...AN(),PFM(),TG2(),T("Raporty HTML portfeli",60),...CC(2),...EVE()]},
+ "wt":{label:"Wtorek (live)",start:"07:15",tasks:()=>[...MORN(3),START(),TG(),MENT(),...AN(),PFM(),TG2(),DNA(),T("Przygotowanie do live",30),...CC(2),T("LIVE",75,"18:30"),T("Telegram: projekty, YT, agenci (przed wyjściem)",15),T("Powrót do domu",30),T("Szybka kolacja",15),...CC(2),T("Przygotowanie na jutro (ubrania, torba)",20)]},
+ "śr":{label:"Środa",start:"07:15",tasks:()=>[...MORN(3),START(),TG(),MENT(),...AN(),PFM(),TG2(),DNA(),PROJ(),...CC(2),...EVE()]},
+ "czw":{label:"Czwartek",start:"07:15",tasks:()=>[...MORN(3),START(),TG(),MENT(),...AN(),PFM(),TG2(),DNA(),PROJ(),...CC(2),...EVE()]},
+ "pt":{label:"Piątek",start:"07:15",tasks:()=>[...MORN(3),START(),TG(),MENT(),...AN(),PFM(),TG2(),DNA(),PROJ(),...CC(2),T("Powrót do domu",30),T("Wieczór wolny 🎉",60)]},
+ "sob":{label:"Sobota",start:"10:00",tasks:()=>[T("Poranna rutyna (jak w tygodniu)",45),...CC(4),T("Obiad / przerwa",60),...CC(4),T("Wolne 🎉",60)]},
+ "nd":{label:"Niedziela",start:"10:00",tasks:()=>[T("Poranna rutyna (jak w tygodniu)",45),...CC(4),T("Obiad / przerwa",60),...CC(4),T("Przerwa",30),...CC(4),T("Finanse",45,"20:00"),T("Plan tygodnia z Grzesiem",45,"20:45")]},
+ "we":{label:"Weekend",start:"10:00",tasks:()=>CC(12)}
 };
-const GOAL={pn:9,wt:7,"śr":9,czw:9,pt:5,sob:8,nd:12,we:12}; // cel w blokach po 30 min (rano 3 + praca 2 + dom 4)
 const dayKey=d=>{const w=new Date(d+"T12:00").getDay();return w===6?"sob":w===0?"nd":DNI[w]};
-let S;const KEY=d=>"planer2-"+d;
-const fresh=k=>({v:3,start:TEMPLATES[k].start,tasks:TEMPLATES[k].tasks(),morning:0,hasMorning:!!TEMPLATES[k].morning});
-function load(d){const raw=localStorage.getItem(KEY(d));S=raw?JSON.parse(raw):fresh(dayKey(d));
- if((S.v||0)<3){const wk=dayKey(d)!=="we";let m=0;
-   if(wk){while(S.tasks.length&&isC(S.tasks[0])&&m<3){if(S.tasks[0].done)m++;S.tasks.shift()}}
-   S.morning=m;S.hasMorning=wk;S.start=wk?"10:00":S.start;S.v=3;save()}}
+let S;const KEY=d=>"planer4-"+d;
+const fresh=k=>({v:4,start:TEMPLATES[k].start,tasks:TEMPLATES[k].tasks()});
+function load(d){const raw=localStorage.getItem(KEY(d));S=raw?JSON.parse(raw):fresh(dayKey(d))}
 function save(){localStorage.setItem(KEY($("#date").value),JSON.stringify(S))}
 
 function colorOf(name){const n=(name||"").replace(/\s*\(\d+\/\d+\)$/,"").trim().toLowerCase();if(/^ciia/.test(n))return"#34d399";
@@ -270,8 +268,11 @@ function render(){
  CIIA_DATA.forEach(ch=>ch.x.forEach(r=>{const k=ch.k+":"+r[0];if(!cDone[k])lq.push({k,id:r[0],t:r[3],d:r[2],ch:ch.s+" "+ch.n})}));
  let lqi=0;const take=mins=>{const out=[];let acc=0;while(lqi<lq.length&&(acc===0||acc+lq[lqi].d/60<=mins+8)){acc+=lq[lqi].d/60;out.push(lq[lqi++]);if(acc>=mins-5)break}return out};
  const lessonHTML=ls=>ls.length?`<div class="les">${ls.map(l=>`<span class="lz" data-k="${l.k}" title="${l.ch}"><span class="ck${cDone[l.k]?" on":""}" style="--c:var(--ciia);width:14px;height:14px;border-radius:4px"></span>${l.id} ${l.t} <i>${Math.max(1,Math.round(l.d/60))}′</i></span>`).join("")}</div>`:"";
- const morningLs=(S.hasMorning&&S.morning<3)?take((3-S.morning)*30):[];
+ let sec="rano";const secOf=g=>{const n=(g.items[0].name||"").toLowerCase();if(/^brief/.test(n))return"praca";if(/^powrót do domu/.test(n))return"dom";return null};
+ const SECN={rano:"🌅 Rano",praca:"💼 Praca",dom:"🌙 Wieczór"};let lastSec=null;
  groups.forEach((g,gi)=>{
+   const ns=secOf(g);if(ns)sec=ns;
+   if(S.tasks.some(t=>/^brief/i.test(t.name))&&sec!==lastSec){const h=document.createElement("div");h.className="secH";h.textContent=SECN[sec];P.appendChild(h);lastSec=sec}
    const all=g.items.every(t=>t.done);const el=document.createElement("div");
    el.className="it"+(g.c?" ciia":"")+(all?" done":"")+(gi===firstOpen?" now":"");
    if(!g.c)el.style.setProperty("--c",colorOf(g.items[0].name));
@@ -292,13 +293,11 @@ function render(){
    const st=el.querySelector("[data-stop]");if(st)st.onclick=()=>{clearInterval(timer.iv);timer=null;document.title="Planer dnia";render()};
    P.appendChild(el);
  });
- const MB=$("#mornBox");MB.style.display=S.hasMorning?"":"none";const mL=document.getElementById("mornLs");if(mL){mL.innerHTML=lessonHTML(morningLs);mL.querySelectorAll(".lz").forEach(z=>z.onclick=()=>{const d=JSON.parse(localStorage.getItem("planer-ciia")||"{}");d[z.dataset.k]=!d[z.dataset.k];localStorage.setItem("planer-ciia",JSON.stringify(d));render()})}const M=$("#morning");M.innerHTML="";
- for(let i=0;i<3;i++){const q=document.createElement("span");q.className="sq"+(i<S.morning?" on":"");q.onclick=()=>{S.morning=(S.morning===i+1)?i:i+1;save();render()};M.appendChild(q)}
- const goal=GOAL[dayKey($("#date").value)]; // stały cel w blokach
+ const goal=S.tasks.filter(isC).length; // cel = bloki CIIA w planie dnia
  const cs=S.tasks.filter(isC),cd=cs.filter(t=>t.done);const mins=a=>a.reduce((s,t)=>s+(+t.dur||0),0);
  const f=x=>String(Math.round(x/30)/2).replace(".",",");
- $("#big").textContent=`CIIA ${f(mins(cd)+S.morning*30)}h / ${f(goal*30)}h`;
- const D=cd.length+S.morning,A=goal;$("#sub").textContent=D>=A&&A?"cel zrobiony 💪":`${D} z ${A} bloków`;
+ $("#big").textContent=`CIIA ${f(mins(cd))}h / ${f(goal*30)}h`;
+ const D=cd.length,A=goal;$("#sub").textContent=D>=A&&A?"cel zrobiony 💪":`${D} z ${A} bloków`;
  $("#bar").style.width=(A?D/A*100:0)+"%";
  $("#warn").innerHTML=warns.map(w=>`<p class="warn">⚠ ${w}</p>`).join("");
  const d=new Date($("#date").value+"T12:00");
@@ -347,7 +346,16 @@ const INFO=[
  [/^raporty html/i,I("Cotygodniowe raporty HTML portfeli.",["Zaktualizuj dane portfeli","Wygeneruj raporty","Sprawdź liczby na oko i wyślij/opublikuj"],"raporty zaktualizowane")],
  [/^przygotowanie do live/i,I("Być gotowym na wtorkowe live.",["Przejrzyj temat i slajdy","Sprawdź aktualne dane (rynek, portfele)","Zapisz 3 główne punkty, które chcesz powiedzieć"],"masz 3 punkty i wiesz, od czego zaczynasz")],
  [/^live/i,I("Sesja live na YouTube.",["Odpal transmisję o 18:30","Po live: 1h CIIA w biurze"],"live zrobione")],
- [/^powrót do domu/i,I("Przejście z pracy do nauki.",["Dojazd, zjedz","Przygotuj biurko i otwórz kurs w miejscu, gdzie skończyłeś"],"siedzisz przy kursie")],
+ [/^powrót do domu/i,I("Dojazd do domu.",["Podcast albo muzyka w aucie"],"jesteś w domu")],
+ [/^kolacja \+ telegram/i,I("Zjeść i ruszyć projekty, zanim siądziesz do nauki.",["Kolacja","Telegram: projekty, YouTube, agenci","Max ~25 min"],"agenci mają zadania na wieczór")],
+ [/^szybka kolacja/i,I("Zjeść po live.",["Szybko, bez Telegrama (ogarnięty w pracy)"],"zjedzone")],
+ [/^3 min oddechu/i,I("Przejście z trybu pracy w tryb nauki.",["Telefon do innego pokoju","3 min spokojnego oddechu, dłuższy wydech"],"siedzisz przy kursie, telefon daleko")],
+ [/^telegram: co się/i,I("Sprawdzić, co zrobili agenci podczas nauki.",["Max 10 min","Tylko sprawdzić + krótkie zlecenia na noc"],"agenci mają zadania na noc")],
+ [/^przygotowanie na jutro/i,I("Rano zero szukania.",["Ubrania na jutro (wyprasowane)","Torba: ładowarka, rzeczy do pracy","Alarmy 6:30 ustawione"],"wszystko leży gotowe")],
+ [/^telegram: wyniki z nocy/i,I("Ruszyć agentów przed wyjazdem.",["Dopiero PO nauce","Sprawdź wyniki z nocy, daj nowe zlecenia","Max 10 min"],"agenci mają zadania")],
+ [/^spakowanie/i,I("Wyjść spokojnie.",["Laptop + jedzenie do torby","Dojazd ~30 min"],"jesteś w pracy ok. 10:00")],
+ [/^poranna rutyna/i,I("Dać weekendowi start.",["Ta sama rutyna co w tygodniu (kartka 🌅)","Od razu po niej nauka: najpierw nauka, potem wolne"],"siedzisz przy pierwszym bloku")],
+ [/^wieczór wolny|^wolne/i,I("Odpoczynek.",["Bez nauki, bez wyrzutów sumienia 🙂"],"odpocząłeś")],
  [/^ciia/i,I("30 minut kursu CIIA.",["Otwórz zakładkę 📚 CIIA: podświetlona lekcja = następna misja (widzisz, od której minuty i ile trwa)","Oglądaj w kursie od tego miejsca; teoria 1,25x, rozwiązania 1x","Skończona lekcja → odhacz w 📚 CIIA. Krótka? Weź następną, aż minie ok. 30 min","Nie urywaj w połowie lekcji (+5–10 min jest okej)"],"ok. 30 min, lekcje odhaczone")],
 ];
 const infoFor=n=>{const x=INFO.find(([re])=>re.test((n||"").trim()));return x?x[1]:null};
