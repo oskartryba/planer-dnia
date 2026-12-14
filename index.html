@@ -157,7 +157,6 @@ h2{font-size:13px;text-transform:uppercase;letter-spacing:.8px;color:var(--mut);
   <button class="ctl" id="redoB" title="Ponów (Ctrl+Y)">→</button>
   <span style="flex:1"></span>
   <button class="ctl" id="ciiaBtn">📚 CIIA</button>
-  <button class="ctl" id="analBtn">📊 Analiza</button>
   <button class="ctl" id="rulesBtn">📖 Zasady</button>
 </header>
 <div id="ciiaTab" class="rules" hidden><div class="rcard" style="grid-column:1/-1">
@@ -165,18 +164,13 @@ h2{font-size:13px;text-transform:uppercase;letter-spacing:.8px;color:var(--mut);
 <div class="anTop"><span class="sub" id="cProg"></span></div>
 <p class="sub" style="margin:6px 0 10px">Każda lekcja = jedna sekcja filmu. „od 45:27” to miejsce w filmie chaptera (klik w sekcję na stronie kursu albo przewiń). Odhaczasz po skończeniu. „Z.” = rozwiązania zadań. Czasy przy 1x.</p>
 <div id="cList"></div></div></div>
-<div id="anal" class="rules" hidden><div class="rcard" style="grid-column:1/-1">
-<h3>Analiza spółki: kawałki po 30 min</h3>
-<div class="anTop"><label>Spółka <input class="ctl" id="anCo" style="width:110px"></label><span class="sub" id="anProg"></span><button class="ctl" id="anReset">Nowa spółka</button></div>
-<p class="sub" style="margin:6px 0 10px">Blok analizy = weź następny kawałek (podświetlony), zrób, odhacz. Teczkę kroku robi Winston: zleć mu następny krok w punkcie „Telegram”, zanim do niego dojdziesz.</p>
-<div id="anList"></div></div></div>
 <div id="rules" class="rules" hidden>
 <div class="rcard">
 <h3>Kolejka dnia</h3>
 <ol>
 <li><b>Start</b> 10:00–11:15: brief (Telegram zamknięty) + śniadanie, potem Telegram: zlecenia agentom, studio</li>
 <li><b>Mentoring, 2 lekcje</b> ~1h40. Studio odpada → przycisk 🎬, czas idzie na Projekty</li>
-<li><b>Analiza spółki</b> ~2,5h, codziennie: lekcja branży + 3 kawałki z 📊 Analiza. Między kawałkami max 10 min Telegrama</li>
+<li><b>Analiza spółki</b> ~2,5h, codziennie: lekcja branży + 3 kolejne etapy analizy (do odhaczenia w planie, szczegóły pod (i)). Między kawałkami max 10 min Telegrama</li>
 <li><b>PFM zadania + Telegram</b> ~50 min (wyniki agentów, jedzenie)</li>
 <li><b>DNA Rynków</b> 1 materiał ~30 min</li>
 <li><b>Projekty</b>: Winston, YT, poprawki z Grzesiem, nowe pomysły</li>
@@ -361,7 +355,7 @@ const esc=s=>String(s||"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/"
 const todayISO=()=>{const n=new Date();return new Date(n-n.getTimezoneOffset()*60000).toISOString().slice(0,10)};
 const nowMin=()=>{const n=new Date();return n.getHours()*60+n.getMinutes()};
 function anFlat(){const o=[];AN_STEPS.forEach(([st,items],si)=>items.forEach((it,ii)=>o.push({k:si+"."+ii,t:it.t,i:it.i})));return o}
-// zadania z krokami (odhaczasz krok po kroku); analiza: kroki 2–4 = kolejne kawałki z 📊 Analiza
+// zadania z krokami (odhaczasz krok po kroku); analiza: kroki 2–4 = kolejne etapy analizy (lista AN_STEPS)
 function stepsOf(t){const n=(t.name||"").trim();
  if(/^start: brief/i.test(n))return[{l:"Brief: czytaj „Dla Oskara”, zapisz 3 zdania (Telegram zamknięty) + śniadanie"},{l:"Telegram: odpisz, daj zlecenia agentom, poproś o studio"}];
  if(/^mentoring/i.test(n))return[{l:"Nagraj lekcję 1"},{l:"Nagraj lekcję 2"}];
@@ -441,12 +435,13 @@ function render(){
    const tag=(g.fix&&!g.c?'<span class="tag">stałe</span>':"")+(sk?'<span class="tag">pominięte</span>':"");
    const st=g.c?null:stepsOf(t0);const ctl=g.c?"":`<span class="ck${all?" on":""}"></span>`;
    const inf=infoFor(t0.name),ik="p"+t0.id,J=jInfo(g);
-   const chips=g.c?lessonHTML(ls,cDone):st?`<div class="les">${st.map((x,j)=>`<span class="lz st" data-j="${j}"><span class="ck${(t0.sd||[])[j]?" on":""}" style="--c:var(--acc);width:14px;height:14px;border-radius:4px"></span>${esc(x.l)}</span>`).join("")}</div>`:"";
+   const chips=g.c?lessonHTML(ls,cDone):st?`<div class="les">${st.map((x,j)=>`<span class="lz st" data-j="${j}"><span class="ck${(t0.sd||[])[j]?" on":""}" style="--c:var(--acc);width:14px;height:14px;border-radius:4px"></span>${esc(x.l)}${x.i?`<button class="ib" data-i="${x.k}" title="co dokładnie zrobić">i</button>`:""}</span>${x.i&&openInfo==="s"+x.k?infoHTML(x.i):""}`).join("")}</div>`:"";
    el.innerHTML=`<span class="t">${g.fix?"":"~"}${toHM(g.s)}–${toHM(g.e)}</span><span class="n">${name}${tag}${inf?`<button class="ib" title="instrukcja">i</button>`:""}${J.jkey}</span><span class="cx">${J.jb}${ctl}</span>`+(J.jm&&gi!==cur?`<span class="jmsg${J.jm.err?" err":""}">${J.jm.t}</span>`:"")+chips+(inf&&openInfo===ik?infoHTML(inf):"");
    jBind(el,J,ik);
    el.querySelectorAll(".lz[data-k]").forEach(z=>z.onclick=e=>{e.stopPropagation();lesToggle(z.dataset.k);render()});
    el.querySelectorAll(".lz[data-j]").forEach(z=>z.onclick=e=>{e.stopPropagation();const j=+z.dataset.j;stepSet(t0,j,!(t0.sd||[])[j]);save();render()});
-   const ib=el.querySelector(".ib");if(ib)ib.onclick=e=>{e.stopPropagation();openInfo=openInfo===ik?null:ik;render()};
+   const ib=el.querySelector(".n .ib");if(ib)ib.onclick=e=>{e.stopPropagation();openInfo=openInfo===ik?null:ik;render()};
+   el.querySelectorAll(".lz .ib[data-i]").forEach(b=>b.onclick=e=>{e.stopPropagation();const k="s"+b.dataset.i;openInfo=openInfo===k?null:k;render()});
    const ck=el.querySelector(".cx > .ck");if(ck)ck.onclick=()=>{g.items.forEach(t=>{const s2=stepsOf(t);if(s2)s2.forEach((_,j)=>stepSet(t,j,!all));t.done=!all;if(all)t.skip=false});save();render()};
    P.appendChild(el);
    if(pickOpen===ik&&gi!==cur)P.appendChild(jPicker(J.gn));
@@ -581,14 +576,14 @@ const I=(cel,kroki,gotowe)=>({cel,kroki,gotowe});
 const INFO=[
  [/^start: brief/i,I("Wejść w dzień: brief, potem agenci.",["Brief (Telegram zamknięty) + śniadanie","Telegram: odpisać, zlecenia agentom, prośba o studio","O ~11:15 mentoring"],"agenci mają zadania, studio zamówione")],
  [/^⚡/,I("Sprawa od Pawła na już.",["Rób tylko to","Skończone → ✓ i wracasz do planu"],"sprawa załatwiona albo wiesz, na kogo czeka")],
- [/^analiza spółki:/i,I("Codziennie: 1 lekcja branży + 3 kawałki analizy, po ok. 30 min.",["Krok 1: lekcja z serii branżowej, zapisz 1 wniosek","Kroki 2–4: kolejne kawałki z 📊 Analiza ((i) przy kawałku = co dokładnie zrobić)","Między kawałkami max 10 min Telegrama: tylko sprawdzić agentów i dać następne zadanie","Brak teczki do kawałka? Zleć krok Winstonowi i weź następny, który się da"],"4 kroki odhaczone")],
+ [/^analiza spółki:/i,I("Codziennie: 1 lekcja branży + 3 kawałki analizy, po ok. 30 min.",["Krok 1: lekcja z serii branżowej, zapisz 1 wniosek","Kroki 2–4: kolejne etapy analizy, odhaczasz w planie. Co dokładnie zrobić → (i) przy etapie","Między kawałkami max 10 min Telegrama: tylko sprawdzić agentów i dać następne zadanie","Brak teczki do kawałka? Zleć krok Winstonowi i weź następny, który się da"],"4 kroki odhaczone")],
  [/^brief/i,I("Zrozumieć, co się dzieje na rynku, zanim zaczniesz dzień.",["Telegram zostaje zamknięty","Otwórz poranny brief, czytaj sekcję „Dla Oskara”","Zapisz 3 zdania: co się stało → dlaczego → co to znaczy dla portfeli","Pojęcie, którego nie rozumiesz → zapisz na później (Winston/Grzesiu)"],"masz zapisane 3 zdania")],
  [/^telegram: odpisa/i,I("Ruszyć agentów i ustalić studio, żeby pracowali, kiedy ty robisz swoje.",["Napisz do montażystki: studio na nagrania","Daj Winstonowi następny krok analizy spółki (zakładka 📊)","Daj zadania innym agentom, jeśli coś czeka","Odpisz na zaległe wiadomości, krótko"],"agenci mają zadania, studio zamówione")],
  [/^telegram: wyniki/i,I("Sprawdzić, co zrobili agenci, i dać im następną robotę na popołudnie.",["Przejrzyj wyniki od Winstona i innych","Krótkie poprawki: od razu; dłuższe → do „Projekty”","Daj następne zlecenia"],"każdy agent ma co robić")],
  [/^telegram . szybki/i,I("Krótki przerywnik między blokami, nie nowa praca.",["Sprawdź, czy agent skończył","Jak tak → daj następne zadanie jednym zdaniem","Coś wymaga myślenia → zapisz do „Projekty”","Skończyłeś przed 10 min → wracasz od razu"],"wróciłeś do następnego bloku w ≤10 min")],
  [/^mentoring/i,I("Nagrać 2 lekcje mentoringu: to widzi Paweł.",["Sprawdź, czy studio gotowe (zajęte → idź dalej, wróć, jak się zwolni)","Weź lekcję od Winstona, przejrzyj raz slajdy","Nagraj lekcję 1 (~40–50 min)","Nagraj lekcję 2","Wyślij nagrania montażystce / zapisz, co gotowe"],"2 lekcje nagrane")],
  [/^nauka bran/i,I("Codziennie trochę wiedzy o branży, żeby rozumieć spółki.",["Otwórz kolejną lekcję z serii branżowej","Obejrzyj/przeczytaj całą","Zapisz 1 rzecz, której się nauczyłeś, i 1 pytanie"],"lekcja odhaczona + 1 wniosek zapisany")],
- [/^analiza sp/i,I("Zrobić jeden konkretny kawałek analizy.",["Otwórz zakładkę 📊 Analiza","Weź podświetlony kawałek (kliknij (i) przy nim)","Rób tylko ten kawałek, nic innego","Odhacz go w zakładce i tutaj"],"kawałek odhaczony w 📊 Analiza")],
+ [/^analiza sp/i,I("Zrobić jeden konkretny kawałek analizy.",["Weź następny etap z planu (kliknij (i) przy nim)","Rób tylko ten etap, nic innego","Odhacz go w planie"],"etap odhaczony")],
  [/^kawa, papieros/i,I("Wejść w dzień spokojnie.",["Kawa, papieros","Nic więcej, za chwilę mentoring"],"siedzisz gotowy do nagrań ok. 11:15")],
  [/^pfm zadania/i,I("Ogarnąć sprawy firmowe i zjeść.",["Jira i skrzynka: co nowego od Pawła","Rzeczy z listy „wpadło” (sprawy firmowe)","Freedom, konta, papiery, jeśli czekają","Zjedz"],"lista firmowa pusta albo zapisane, co czeka na kogoś")],
  [/^dna/i,I("1 materiał dziennie z DNA Rynków.",["Wybierz 1 materiał (artykuł, webinar albo analiza)","Przeczytaj/obejrzyj","Zapisz 1 wniosek: co z tego wynika dla rynku albo dla spółki"],"1 wniosek zapisany")],
@@ -702,10 +697,10 @@ function anRender(){const a=anLoad();$("#anCo").value=a.co;const L=$("#anList");
    el.querySelector(".ib").onclick=e=>{e.stopPropagation();openInfo=openInfo===ik?null:ik;anRender()};
    el.querySelector(".ck").onclick=()=>{a.done[k]=!on;anSave(a);anRender()};L.appendChild(el);if(box.innerHTML)L.appendChild(box)})});
  $("#anProg").textContent=`${dn} z ${total} kawałków · ok. ${String((total-dn)/2).replace(".",",")}h do końca`}
-$("#anCo").onchange=()=>{const a=anLoad();a.co=$("#anCo").value.trim()||"META";anSave(a)};
-$("#anReset").onclick=()=>{const co=prompt("Nazwa nowej spółki:","");if(!co)return;anSave({co,done:{}});anRender()};
-$("#anList").addEventListener('click',()=>{});
-$("#analBtn").onclick=()=>{const r=$("#anal");r.hidden=!r.hidden;if(!r.hidden)anRender()};
+if($("#anCo"))$("#anCo").onchange=()=>{const a=anLoad();a.co=$("#anCo").value.trim()||"META";anSave(a)};
+if($("#anReset"))$("#anReset").onclick=()=>{const co=prompt("Nazwa nowej spółki:","");if(!co)return;anSave({co,done:{}});anRender()};
+
+
 $("#rulesBtn").onclick=()=>{const r=$("#rules");r.hidden=!r.hidden};
 $("#undoB").onclick=()=>histGo(HI-1);$("#redoB").onclick=()=>histGo(HI+1);
 document.addEventListener("keydown",e=>{if(e.target.tagName==="INPUT")return;if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==="z"&&!e.shiftKey){e.preventDefault();histGo(HI-1)}else if((e.ctrlKey||e.metaKey)&&(e.key.toLowerCase()==="y"||(e.shiftKey&&e.key.toLowerCase()==="z"))){e.preventDefault();histGo(HI+1)}});
