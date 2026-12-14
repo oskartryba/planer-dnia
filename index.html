@@ -346,12 +346,18 @@ function stLink(t,x,j){if(!LK)return null;
 // ▶ przy kroku nauki branży: podzadanie Jiry na konkretny temat (karta TRAD-1237, 160 podzadań, Oskar 14.12)
 const NAUKA_KEYS=[1238,1239,1240,1241,1242,1243,1244,1245,1246,1247,1248,1249,1250,1251,1252,1253,1254,1255,1256,1257,1258,1259,1261,1262,1263,1264,1265,1266,1267,1268,1269,1270,1271,1272,1273,1274,1275,1276,1277,1278,1279,1280,1281,1282,1283,1284,1285,1286,1287,1288,1289,1290,1291,1292,1293,1294,1295,1296,1297,1298,1299,1300,1301,1302,1303,1304,1305,1306,1307,1308,1309,1310,1311,1312,1313,1314,1315,1316,1317,1318,1319,1320,1321,1322,1323,1324,1325,1326,1327,1328,1329,1330,1331,1332,1333,1334,1335,1336,1337,1338,1339,1340,1341,1342,1343,1344,1345,1346,1347,1348,1349,1350,1351,1352,1353,1354,1355,1356,1357,1358,1359,1360,1361,1362,1363,1364,1365,1366,1367,1368,1369,1370,1371,1372,1373,1374,1375,1376,1377,1378,1379,1380,1381,1382,1383,1384,1385,1386,1387,1388,1389,1390,1391,1392,1393,1394,1395,1396,1397,1398]; // Temat 1–160 → numery TRAD
 const NAUKA_KEY=n=>n>=1&&n<=NAUKA_KEYS.length?"TRAD-"+NAUKA_KEYS[n-1]:null;
-function stKey(t,x){if(!x.br)return null;const b=brGet(),n=(b.d===$("#date").value?b.n:b.n+1)||1;return NAUKA_KEY(n)}
-const stOnKey=k=>!!(ACT&&!ACT.series&&ACT.key===k);
-const kpA=k=>k?`<button class="jp sm${stOnKey(k)?" on":""}" data-key="${k}" title="${stOnKey(k)?"zatrzymaj timer TMetric":"włącz "+k+": Jira „W trakcie” + timer TMetric"}">${stOnKey(k)?"■":"▶"}</button>`:"";
-async function jStartKey(k){try{const o=await jApi("/api/start",{key:k});ACT=o.active}catch(e){alert(jErr(e))}render()}
+// cel ▶ dla podpunktu: lekcja → podzadanie tematu, krok analizy → podzadanie spółki, brief → przegląd dnia, Telegram → koordynacja, inne → karta wiersza
+function stKey(t,x){const l=jNorm(x.l||"");
+ if(x.br){const b=brGet(),n=(b.d===$("#date").value?b.n:b.n+1)||1;const k=NAUKA_KEY(n);return k?{key:k}:null}
+ if(x.ak)return ANALIZA[AN_CO]?{key:ANALIZA[AN_CO]}:null;
+ if(/^brief/.test(l))return{series:"przeglad"};
+ if(/^telegram/.test(l))return{key:KOORD};
+ const j=jFor(t.name);return j&&j!=="-"?j:null}
+const stOnKey=j=>!!(ACT&&j&&(j.series?ACT.series===j.series:(!ACT.series&&ACT.key===j.key)));
+const kpA=j=>j?`<button class="jp sm${stOnKey(j)?" on":""}" data-j='${JSON.stringify(j)}' title="${stOnKey(j)?"zatrzymaj timer TMetric":"włącz "+(j.key||"przegląd dnia")+": Jira „W trakcie” + timer TMetric"}">${stOnKey(j)?"■":"▶"}</button>`:"";
+async function jStartKey(j){try{const o=await jApi("/api/start",j);ACT=o.active}catch(e){alert(jErr(e))}render()}
 async function jStopKey(){try{await jApi("/api/stop",{});ACT=null}catch(e){alert(jErr(e))}render()}
-function kpBind(root){root.querySelectorAll(".jp.sm").forEach(b=>b.onclick=e=>{e.stopPropagation();const k=b.dataset.key;stOnKey(k)?jStopKey():jStartKey(k)})}
+function kpBind(root){root.querySelectorAll(".jp.sm").forEach(b=>b.onclick=e=>{e.stopPropagation();const j=JSON.parse(b.dataset.j);stOnKey(j)?jStopKey():jStartKey(j)})}
 const lkA=u=>u?`<a class="lk" href="${u}" target="_blank" rel="noopener" title="otwórz materiał">🔗</a>`:"";
 async function jStart(name){const j=jFor(name);if(!j||j==="-")return;const nk=jNorm(name);JMSG[nk]={t:"włączam…"};render();
  let wait=8000;try{const o=await jApi("/api/start",j);ACT=o.active;const u=(o.uwaga||[]).join("; ");if(u)wait=20000;
