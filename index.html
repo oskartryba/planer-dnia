@@ -695,6 +695,10 @@ $("#loadTpl").onclick=()=>{if(confirm("Wczytać szablon? Zadania tego dnia zosta
 Object.entries(TEMPLATES).forEach(([k,v])=>{const o=document.createElement("option");o.value=k;o.textContent=v.label;$("#tpl").appendChild(o)});
 const now=new Date();const iso=new Date(now-now.getTimezoneOffset()*60000).toISOString().slice(0,10);
 $("#date").value=iso;$("#tpl").value=dayKey(iso);load(iso);render();jLoad();
+// ■ zgodny z TMetric: co minutę i po powrocie do karty pytamy serwis, co naprawdę liczy (stop w TMetric gasi ■ tutaj)
+async function jSync(){try{const o=await jApi("/api/issues");const was=JSON.stringify(ACT);ACT=o.active;JL=o.issues;if(JSON.stringify(ACT)!==was)render()}catch(e){}}
+setInterval(()=>{if(!document.hidden)jSync()},60000);
+document.addEventListener("visibilitychange",()=>{if(!document.hidden)jSync()});window.addEventListener("focus",jSync);
 $("#chStudio").onclick=chStudio;$("#chLate").onclick=chLate;$("#chPawel").onclick=chPawel;$("#chLeave").onclick=chLeave;
 setInterval(()=>{const a=document.activeElement;if(a&&a.closest&&a.closest("#list"))return;if(draggingNow)return;render()},60000);
 </script>
