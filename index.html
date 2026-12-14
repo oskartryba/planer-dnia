@@ -39,6 +39,7 @@ main>.card,main>details{margin-bottom:16px}
 .chOn{display:inline-flex;align-items:center;gap:8px;padding:6px 6px 6px 12px;border-radius:20px;background:rgba(251,191,36,.12);border:1px solid var(--fix);font-size:13px;font-weight:600}
 .chOn button{border:0;background:rgba(0,0,0,.25);color:var(--ink);border-radius:50%;width:24px;height:24px;cursor:pointer;font-size:12px}.chOn button:hover{background:var(--red);color:#0b0e13}
 .chg button.act{border-color:var(--fix);background:rgba(251,191,36,.15)}
+.undoB{font:inherit;font-size:13px;font-weight:700;margin-left:10px;padding:4px 10px;border-radius:8px;border:1px solid var(--acc);background:transparent;color:var(--acc);cursor:pointer}.undoB:hover{background:var(--acc);color:#0b0e13}
 #msg{margin:-6px 0 16px;padding:10px 14px;border-radius:10px;background:rgba(124,140,255,.12);border:1px solid var(--acc);font-size:14px}#msg[hidden]{display:none}
 .secP{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 10px}.secP span{font-size:12.5px;font-weight:600;padding:4px 10px;border-radius:20px;background:var(--card2);color:var(--mut)}.secP span.ok{color:var(--ciia)}
 .tl{position:relative;height:12px;border-radius:6px;overflow:hidden;background:var(--card2);margin:4px 0 3px}
@@ -537,11 +538,12 @@ function renderNow(groups,cur,today,nm,cDone){const N=$("#nowCard");
  N.querySelectorAll(".stp[data-j]").forEach(z=>z.onclick=()=>{const j=+z.dataset.j;stepSet(t0,j,!stOn(t0,st[j],j));save();render()});
  N.querySelectorAll(".ib[data-i]").forEach(b=>b.onclick=e=>{e.stopPropagation();const k="s"+b.dataset.i;openInfo=openInfo===k?null:k;render()});
  N.querySelector(".goBtn").onclick=()=>{
+   const what=g.c?(g.ls.find(l=>!cDone[l.k])||{}).t:st?(st.find((x,j)=>!stOn(t0,x,j))||{}).l:t0.name;
    if(g.c){const l=g.ls.find(l=>!cDone[l.k]);if(l)lesToggle(l.k);else g.items.forEach(t=>t.done=true)}
    else if(st){const j=st.findIndex((x,j)=>!stOn(t0,x,j));if(j>=0)stepSet(t0,j,true);else t0.done=true}
    else g.items.forEach(t=>t.done=true);
-   save();render()};
- N.querySelector(".skipBtn").onclick=()=>{g.items.forEach(t=>{t.done=true;t.skip=true});save();render();say(`⏭ Pominięte: ${nm2(g)}. Nie nadrabiamy, jutro dalej od miejsca. Cofnij: ←`)};
+   save();render();say(`✓ Odhaczone${what?": "+esc(what):""}`,1)};
+ N.querySelector(".skipBtn").onclick=()=>{g.items.forEach(t=>{t.done=true;t.skip=true});save();render();say(`⏭ Pominięte: ${nm2(g)}. Nie nadrabiamy, jutro dalej od miejsca.`,1)};
 }
 
 function renderBar(groups,cur,today,nm){const B=$("#tl");if(!groups.length){B.innerHTML="";$("#tlL").innerHTML="";return}
@@ -550,7 +552,8 @@ function renderBar(groups,cur,today,nm){const B=$("#tl");if(!groups.length){B.in
  $("#tlL").innerHTML=`<span>${toHM(ds)}</span>${inR?`<span style="color:var(--red)">teraz ${toHM(nm)}</span>`:""}<span>${toHM(de)}</span>`}
 
 // --- „coś się zmieniło?” ---
-function say(h){const m=$("#msg");m.innerHTML=h;m.hidden=false;clearTimeout(say.t);say.t=setTimeout(()=>m.hidden=true,20000)}
+function say(h,undo){const m=$("#msg");m.innerHTML=h+(undo?` <button class="undoB">↩ Cofnij</button>`:"");m.hidden=false;clearTimeout(say.t);say.t=setTimeout(()=>m.hidden=true,20000);
+ const b=m.querySelector(".undoB");if(b)b.onclick=()=>{histGo(HI-1);m.hidden=true}}
 const shortN=n=>(n||"").split(" (")[0].split(" –")[0].split(":")[0];
 // tniemy od najmniej ważnych (zasada: najpierw projekty, potem DNA); tylko nieodhaczone. Zadania z 0 min zostają ukryte, żeby dało się cofnąć
 function cutMin(m){const out=[],cuts=[];let left=m;
