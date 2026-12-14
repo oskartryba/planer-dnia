@@ -33,6 +33,10 @@ main>.card,main>details{margin-bottom:16px}
 .nextL{margin-top:14px;padding-top:10px;border-top:1px solid var(--line);font-size:13.5px;color:var(--mut)}.nextL b{color:var(--ink)}
 .chg{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:0 0 16px}.chg>span{font-size:12px;font-weight:800;letter-spacing:.6px;text-transform:uppercase;color:var(--mut);margin-right:4px}
 .chg button{font:inherit;font-size:13.5px;font-weight:600;padding:8px 12px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}.chg button:hover{border-color:var(--acc)}.chg button[hidden]{display:none}
+#chgOn{display:flex;gap:8px;flex-wrap:wrap;margin:-6px 0 14px}#chgOn:empty{display:none}
+.chOn{display:inline-flex;align-items:center;gap:8px;padding:6px 6px 6px 12px;border-radius:20px;background:rgba(251,191,36,.12);border:1px solid var(--fix);font-size:13px;font-weight:600}
+.chOn button{border:0;background:rgba(0,0,0,.25);color:var(--ink);border-radius:50%;width:24px;height:24px;cursor:pointer;font-size:12px}.chOn button:hover{background:var(--red);color:#0b0e13}
+.chg button.act{border-color:var(--fix);background:rgba(251,191,36,.15)}
 #msg{margin:-6px 0 16px;padding:10px 14px;border-radius:10px;background:rgba(124,140,255,.12);border:1px solid var(--acc);font-size:14px}#msg[hidden]{display:none}
 .secP{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 10px}.secP span{font-size:12.5px;font-weight:600;padding:4px 10px;border-radius:20px;background:var(--card2);color:var(--mut)}.secP span.ok{color:var(--ciia)}
 .tl{position:relative;height:12px;border-radius:6px;overflow:hidden;background:var(--card2);margin:4px 0 3px}
@@ -206,6 +210,7 @@ h2{font-size:13px;text-transform:uppercase;letter-spacing:.8px;color:var(--mut);
 <main>
   <section class="card" id="nowCard"></section>
   <div class="chg"><span>Coś się zmieniło?</span><button id="chStudio">🎬 Studio odpada</button><button id="chLate">⏰ Jestem w tyle</button><button id="chPawel">⚡ Paweł na już</button><button id="chLeave">🏃 Wychodzę wcześniej</button></div>
+  <div id="chgOn"></div>
   <div id="msg" hidden></div>
   <section class="card">
     <div class="top"><h2 id="dayTitle" style="margin:0"></h2><span class="big" id="big"></span><span class="sub" id="sub"></span></div>
@@ -395,7 +400,7 @@ function render(){
  });
  // grupy: kolejne bloki CIIA bez godziny łączone w jeden punkt
  const SEC=secList();const P=$("#plan");P.innerHTML="";const groups=[];
- S.tasks.forEach((t,i)=>{const g=groups[groups.length-1];const e=r[i]+effDur(t);
+ S.tasks.forEach((t,i)=>{if(t.cutz&&+t.dur<=0)return;const g=groups[groups.length-1];const e=r[i]+effDur(t);
    if(isC(t)&&!t.at&&g&&g.c&&g.sec===SEC[i]){g.items.push(t);g.e=e}else groups.push({c:isC(t),fix:!!t.at,s:r[i],e,items:[t],i0:i,sec:SEC[i]})});
  const cDone=JSON.parse(localStorage.getItem("planer-ciia")||"{}");
  groups.forEach(g=>{g.ls=g.c?g.items.flatMap(t=>LES[t.id]||[]):[];g.done=g.items.every(t=>t.done)||(g.c&&g.ls.length>0&&g.ls.every(l=>cDone[l.k]))});
@@ -430,7 +435,10 @@ function render(){
    if(pickOpen===ik&&gi!==cur)P.appendChild(jPicker(J.gn));
  });
  if(!nowDrawn&&groups.length)nowLine();
- const hasW=SEC.includes("praca");["chStudio","chPawel","chLeave"].forEach(id=>$("#"+id).hidden=!hasW);
+ const hasW=SEC.includes("praca");
+ $("#chgOn").innerHTML=(S.chg||[]).map(c=>`<span class="chOn">${esc(c.lab)}<button data-k="${c.k}" title="cofnij tę zmianę">✕</button></span>`).join("");
+ $("#chgOn").querySelectorAll("button").forEach(b=>b.onclick=()=>chUndo(b.dataset.k));
+ $("#chStudio").classList.toggle("act",(S.chg||[]).some(x=>x.ty==="studio"));["chStudio","chPawel","chLeave"].forEach(id=>$("#"+id).hidden=!hasW);
  // licznik: lekcje CIIA zaplanowane na dziś
  const pd=planL.filter(l=>cDone[l.k]);const mm=a=>Math.round(a.reduce((x,l)=>x+l.d,0)/60);
  const A=planL.length,D=pd.length;const hh=m=>Math.floor(m/60)+"h"+String(m%60).padStart(2,"0");
@@ -484,29 +492,38 @@ function renderBar(groups,cur,today,nm){const B=$("#tl");if(!groups.length){B.in
 // --- „coś się zmieniło?” ---
 function say(h){const m=$("#msg");m.innerHTML=h;m.hidden=false;clearTimeout(say.t);say.t=setTimeout(()=>m.hidden=true,20000)}
 const shortN=n=>(n||"").split(" (")[0].split(" –")[0].split(":")[0];
-// tniemy od najmniej ważnych (zasada: najpierw projekty, potem DNA); tylko nieodhaczone
-function cutMin(m){const out=[];let left=m;
- for(const re of [/^projekty/i,/^dna/i])for(const t of S.tasks){if(left<=0)break;if(t.done||!re.test(t.name||""))continue;const c=Math.min(left,+t.dur||0);if(!c)continue;t.dur-=c;left-=c;out.push(`${shortN(t.name)} −${c} min`)}
- S.tasks=S.tasks.filter(t=>isC(t)||t.done||+t.dur>0);return{out,left}}
-function insertNow(p){const i=CUR?CUR.i0:S.tasks.length;const c0=CUR&&CUR.items[0];if(c0&&c0.at){p.at=c0.at;c0.at=""}S.tasks.splice(i,0,p)}
-function chStudio(){const t=S.tasks.find(t=>!t.done&&/^mentoring/i.test(t.name||""));if(!t)return say("Nie ma dziś nieodhaczonego mentoringu.");
- const d=t.dur;t.name="Projekty (Winston, YT, poprawki, pomysły)";t.sd=[];save();render();say(`🎬 Mentoring → Projekty (${d} min). Studio się zwolni? Kliknij ← (cofnij).`)}
+// tniemy od najmniej ważnych (zasada: najpierw projekty, potem DNA); tylko nieodhaczone. Zadania z 0 min zostają ukryte, żeby dało się cofnąć
+function cutMin(m){const out=[],cuts=[];let left=m;
+ for(const re of [/^projekty/i,/^dna/i])for(const t of S.tasks){if(left<=0)break;if(t.done||t.fromS||!re.test(t.name||""))continue;const c=Math.min(left,+t.dur||0);if(!c)continue;t.dur-=c;t.cutz=true;left-=c;cuts.push({id:t.id,c});out.push(`${shortN(t.name)} −${c} min`)}
+ return{out,left,cuts}}
+function insertNow(p){const i=CUR?CUR.i0:S.tasks.length;const c0=CUR&&CUR.items[0];let at=null;if(c0&&c0.at){p.at=c0.at;c0.at="";at=c0.id}S.tasks.splice(i,0,p);return at}
+function chAdd(c){S.chg=(S.chg||[]).concat({k:uid(),...c})}
+function chUndo(k){const c=(S.chg||[]).find(x=>x.k===k);if(!c)return;
+ if(c.ins){const i=S.tasks.findIndex(t=>t.id===c.ins);if(i>=0){const p=S.tasks[i];if(c.at){const t=S.tasks.find(t=>t.id===c.at);if(t)t.at=p.at}S.tasks.splice(i,1)}}
+ (c.cuts||[]).forEach(x=>{const t=S.tasks.find(t=>t.id===x.id);if(t)t.dur=(+t.dur||0)+x.c});
+ if(c.ren){const t=S.tasks.find(t=>t.id===c.ren.id);if(t){t.name=c.ren.name;t.sd=c.ren.sd||[];delete t.fromS}}
+ S.chg=S.chg.filter(x=>x!==c);save();render();say("↩ Cofnięte: "+c.lab+". Plan wrócił do poprzedniego.")}
+function chStudio(){const on=(S.chg||[]).find(x=>x.ty==="studio");if(on)return chUndo(on.k);
+ const t=S.tasks.find(t=>!t.done&&/^mentoring/i.test(t.name||""));if(!t)return say("Nie ma dziś nieodhaczonego mentoringu.");
+ chAdd({ty:"studio",lab:"🎬 Studio odpada",ren:{id:t.id,name:t.name,sd:t.sd||[]}});const d=t.dur;t.name="Projekty (Winston, YT, poprawki, pomysły)";t.sd=[];t.fromS=true;save();render();
+ say(`🎬 Mentoring → Projekty (${d} min). Studio się zwolni? Kliknij ✕ przy „🎬 Studio odpada”.`)}
 function chLate(){let m=30;if($("#date").value===todayISO()&&CUR){const l=nowMin()-CUR.e;if(l>=10)m=Math.round(l/5)*5}
  const v=prompt("Ile minut jesteś w tyle?",m);if(v===null)return;m=parseInt(v)||0;if(m<=0)return;
- const p=T("⏱ Poślizg",m);p.done=true;insertNow(p);const {out,left}=cutMin(m);save();render();
- say(`⏰ Plan przesunięty o ${m} min. `+(out.length?`Wyciąłem: ${out.join(", ")}. `:"")+(left>0?`${left} min nie było z czego wyciąć, koniec dnia przesuwa się o tyle. `:"Koniec dnia bez zmian. ")+"Cofnij: ←")}
+ const p=T("⏱ Poślizg",m);p.done=true;const at=insertNow(p);const {out,left,cuts}=cutMin(m);chAdd({ty:"late",lab:`⏰ Poślizg ${m} min`,ins:p.id,at,cuts});save();render();
+ say(`⏰ Plan przesunięty o ${m} min. `+(out.length?`Wyciąłem: ${out.join(", ")}. `:"")+(left>0?`${left} min nie było z czego wyciąć, koniec dnia przesuwa się o tyle. `:"Koniec dnia bez zmian. "))}
 function chPawel(){const v=prompt("Co od Pawła? (krótko)","");if(v===null)return;
- const p=T("⚡ "+(v.trim()||"Pilne od Pawła"),30);insertNow(p);const {out,left}=cutMin(30);save();render();
- say(`⚡ Dodane jako TERAZ (30 min, zmienisz w ✏️). `+(out.length?`Żeby dzień się nie wydłużył, wyciąłem: ${out.join(", ")}. `:"")+(left>0?`Dzień dłuższy o ~${left} min. `:"")+"Cofnij: ←")}
+ const p=T("⚡ "+(v.trim()||"Pilne od Pawła"),30);const at=insertNow(p);const {out,left,cuts}=cutMin(30);chAdd({ty:"pawel",lab:p.name,ins:p.id,at,cuts});save();render();
+ say(`⚡ Dodane jako TERAZ (30 min). `+(out.length?`Żeby dzień się nie wydłużył, wyciąłem: ${out.join(", ")}. `:"")+(left>0?`Dzień dłuższy o ~${left} min. `:""))}
 function chLeave(){const v=prompt("O której wychodzisz z pracy? (np. 16:30)","");if(!v)return;const lv=toMin(v.trim().replace(".",":"));if(lv===null||isNaN(lv))return say("Nie rozumiem godziny. Wpisz np. 16:30.");
  const {r}=times();const SEC=secList();let we=-1;S.tasks.forEach((t,i)=>{if(SEC[i]==="praca")we=r[i]+effDur(t)});
  if(we<0)return say("Dziś nie ma części „Praca”.");
  const over=we-lv;if(over<=0)return say(`🏃 Mieścisz się: praca kończy się ~${toHM(we)}.`);
- const {out,left}=cutMin(over);let rest=left;
- if(rest>0){const S2=secList();const ev=S.tasks.find((x,i)=>S2[i]==="dom"&&isC(x));
-   S.tasks.filter((t,i)=>S2[i]==="praca"&&isC(t)&&!t.done&&!t.at).forEach(t=>{if(rest<=0)return;const c=Math.min(rest,+t.dur||0);t.dur-=c;rest-=c;if(ev){ev.dur+=c;out.push(`CIIA ${c} min → wieczór`)}else out.push(`CIIA −${c} min`)});
-   S.tasks=S.tasks.filter(t=>t.done||+t.dur>0)}
- save();render();say(`🏃 Wyjście ${toHM(lv)}. `+(out.length?`Zmiany: ${out.join(", ")}. `:"")+(rest>0?`Dalej ~${rest} min za dużo: wybierz w ✏️ Edytuj dzień, co wypada. `:"")+"Cofnij: ←")}
+ const {out,left,cuts}=cutMin(over);let rest=left;
+ if(rest>0){const ev=S.tasks.find((x,i)=>SEC[i]==="dom"&&isC(x));
+   S.tasks.filter((t,i)=>SEC[i]==="praca"&&isC(t)&&!t.done&&!t.at).forEach(t=>{if(rest<=0)return;const c=Math.min(rest,+t.dur||0);if(!c)return;t.dur-=c;t.cutz=true;rest-=c;cuts.push({id:t.id,c});
+     if(ev){ev.dur+=c;cuts.push({id:ev.id,c:-c});out.push(`CIIA ${c} min → wieczór`)}else out.push(`CIIA −${c} min`)})}
+ chAdd({ty:"leave",lab:`🏃 Wyjście ${toHM(lv)}`,cuts});save();render();
+ say(`🏃 Wyjście ${toHM(lv)}. `+(out.length?`Zmiany: ${out.join(", ")}. `:"")+(rest>0?`Dalej ~${rest} min za dużo: wybierz w ✏️ Edytuj dzień, co wypada. `:""))}
 // stare dni: „Nauka branży + 3× check + 3× analiza” → jeden punkt z 4 krokami
 function migrate(){if((S.v||4)>=5)return;const i=S.tasks.findIndex(t=>/^nauka bran/i.test(t.name||""));
  if(i>=0){let j=i+1;while(j<S.tasks.length&&/^(telegram . szybki|analiza spółki \(\d\/3\))/i.test(S.tasks[j].name||""))j++;
