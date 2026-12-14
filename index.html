@@ -47,6 +47,16 @@ main>.card,main>details{margin-bottom:16px}
 details.edit summary{cursor:pointer;font-weight:700;font-size:15px;list-style:none}details.edit summary::-webkit-details-marker{display:none}
 details.edit summary .sub{font-weight:400;margin-left:6px}details.edit[open] summary{margin-bottom:12px}
 .edTop{display:flex;gap:8px;margin-bottom:10px}
+/* zadania główne wyraźnie większe niż podpunkty */
+.pl{gap:12px!important}
+.it{grid-template-columns:128px minmax(0,1fr) auto!important;padding:14px 16px!important;border-left-width:6px!important}
+.it .n{font-size:19px!important;font-weight:800!important;line-height:1.25}
+.it .t{font-size:16px!important;font-weight:700;color:var(--ink)!important}
+.it.done .t{color:var(--mut)!important}
+.it .les{margin-left:4px;padding-left:12px;border-left:2px solid var(--line)}
+.les .lz{font-size:13px!important;padding:5px 10px!important;background:transparent!important;border-color:var(--line)!important;color:var(--mut)!important}
+.secH{font-size:14px!important;margin-top:22px!important;color:var(--ink)!important}
+@media(max-width:860px){.it{grid-template-columns:76px minmax(0,1fr) auto!important;padding:11px 12px!important}.it .n{font-size:17px!important}.it .t{font-size:13.5px!important}}
 .lz.st{background:rgba(124,140,255,.08);border-color:rgba(124,140,255,.25)}
 .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px}
 h2{font-size:13px;text-transform:uppercase;letter-spacing:.8px;color:var(--mut);margin:0 0 12px}
