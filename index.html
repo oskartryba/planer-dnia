@@ -93,6 +93,11 @@ h2{font-size:13px;text-transform:uppercase;letter-spacing:.8px;color:var(--mut);
 .it.ciia{background:var(--ciiab);--c:var(--ciia)}.it.ciia .n{color:var(--ciia)}
 .it.done{opacity:.45}.it.done .n{text-decoration:line-through}
 .it.now{outline:2px solid var(--acc);outline-offset:-2px}.it.now .t{color:var(--acc);font-weight:700}
+.pl{margin-left:8px;min-width:24px;height:22px;border-radius:7px;border:1.5px solid var(--ciia);background:transparent;color:var(--ciia);font:700 11px/1 inherit;cursor:pointer;vertical-align:middle;padding:0 5px}
+.pl:hover{background:var(--ciiab)}.pl.on{background:var(--ciia);color:#0b0e13}.pl.busy{opacity:.5;cursor:wait}
+.jk{margin-left:6px;font-size:11px;font-weight:600;color:var(--dim);cursor:pointer;border-bottom:1px dotted var(--dim)}.jk:hover{color:var(--acc)}
+.jmsg{grid-column:1/-1;font-size:12.5px;color:var(--mut);margin-top:2px}.jmsg.err{color:var(--red)}
+.pick{margin:-2px 0 4px 0}.pick button{text-align:left}
 .tag{font-size:10px;padding:2px 7px;border-radius:10px;margin-left:8px;font-weight:700;background:rgba(251,191,36,.15);color:var(--fix)}
 .sq{display:inline-block;width:20px;height:20px;border:2px solid var(--ciia);border-radius:6px;cursor:pointer}.sq.on{background:var(--ciia)}
 @media(max-width:860px){main{grid-template-columns:minmax(0,1fr);padding:10px;gap:12px}main .card:last-child{order:-1}.card{padding:12px}
@@ -248,6 +253,37 @@ function histPush(){if(restoring)return;const d=$("#date").value;if(HDATE!==d){H
  const st=snapState();if(HI>=0&&H[HI]===st)return;H=H.slice(0,HI+1);H.push(st);if(H.length>100)H.shift();HI=H.length-1;histBtns()}
 function histBtns(){const u=$("#undoB"),r=$("#redoB");if(!u)return;u.disabled=HI<=0;r.disabled=HI>=H.length-1;u.style.opacity=u.disabled?.4:1;r.style.opacity=r.disabled?.4:1}
 function histGo(i){if(i<0||i>=H.length)return;HI=i;const o=JSON.parse(H[i]);S=o.S;localStorage.setItem("planer-ciia",o.c);restoring=true;save();render();restoring=false;histBtns()}
+// --- ▶ start zadania: Jira „W trakcie” + timer TMetric (serwis Winstona przez tunel na PC, klucze zostają na serwerze) ---
+const API="http://127.0.0.1:18795";
+let JL=null,ACT=null,pickOpen=null,JMSG={};
+const jNorm=n=>(n||"").replace(/\s*\(\d+\/\d+\)$/,"").trim().toLowerCase();
+const jMap=()=>JSON.parse(localStorage.getItem("planer-jira")||"{}");
+const jSet=(n,v)=>{const m=jMap();if(v===null)delete m[jNorm(n)];else m[jNorm(n)]=v;localStorage.setItem("planer-jira",JSON.stringify(m))};
+// karty powtarzalne: serwer sam bierze kartę na dziś / ten tydzień
+const jSeries=n=>/^brief/i.test(jNorm(n))?"przeglad":/raport\w* html portfel|raport\w* portfel/i.test(jNorm(n))?"portfele":null;
+const jFor=n=>{const s=jSeries(n);if(s)return{series:s};const k=jMap()[jNorm(n)];if(!k&&/^(kawa|obiad|przerwa|szybka kolacja)/.test(jNorm(n)))return"-";return k==="-"?"-":k?{key:k}:null};
+const jOn=n=>{if(!ACT)return false;const j=jFor(n);if(!j||j==="-")return false;return j.series?ACT.series===j.series:(!ACT.series&&ACT.key===j.key)};
+async function jApi(path,body){const r=await fetch(API+path,body===undefined?{}:{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)});
+ const o=await r.json().catch(()=>({ok:false,error:"zła odpowiedź serwera"}));if(!r.ok||o.ok===false)throw new Error(o.error||("błąd "+r.status));return o}
+const jErr=e=>/fetch|network|load failed/i.test(e.message)?"Brak połączenia z serwerem Winstona. Jeśli Chrome pyta o dostęp do aplikacji na tym urządzeniu, kliknij „Zezwól”. Jeśli nie pyta, napisz Winstonowi.":e.message;
+async function jLoad(){try{const o=await jApi("/api/issues");JL=o.issues;ACT=o.active;render()}catch(e){JL=null}}
+async function jStart(name){const j=jFor(name);if(!j||j==="-")return;const nk=jNorm(name);JMSG[nk]={t:"włączam…"};render();
+ let wait=8000;try{const o=await jApi("/api/start",j);ACT=o.active;const u=(o.uwaga||[]).join("; ");if(u)wait=20000;
+  JMSG[nk]={t:`● ${o.active.key} w trakcie, TMetric liczy od ${o.active.since}`+(u?` · ⚠ ${u}`:"")}}catch(e){JMSG[nk]={t:jErr(e),err:1};wait=20000}
+ render();setTimeout(()=>{delete JMSG[nk];render()},wait)}
+async function jStop(name){const nk=jNorm(name);JMSG[nk]={t:"zatrzymuję…"};render();
+ try{await jApi("/api/stop",{});ACT=null;JMSG[nk]={t:"timer zatrzymany"}}catch(e){JMSG[nk]={t:jErr(e),err:1}}
+ render();setTimeout(()=>{delete JMSG[nk];render()},6000)}
+function jPicker(name){const sb=document.createElement("div");sb.className="splitbar pick";
+ const list=JL||[];sb.innerHTML=`<span>„${(name||"").replace(/</g,"&lt;")}” = które zadanie w Jirze?</span>`+
+  (list.length?list.map((x,k)=>`<button data-k="${k}">${x.key} · ${x.summary.replace(/</g,"&lt;")}</button>`).join(""):"<span>(brak listy — tunel nie działa)</span>")+
+  `<button data-r="1">↻ odśwież listę</button><button data-n="1">bez Jiry (ukryj ▶)</button>${jMap()[jNorm(name)]?'<button data-c="1">wyczyść</button>':""}<button class="x">anuluj</button>`;
+ sb.querySelectorAll("[data-k]").forEach(b=>b.onclick=()=>{jSet(name,list[+b.dataset.k].key);pickOpen=null;jStart(name)});
+ sb.querySelector("[data-r]").onclick=async()=>{try{const o=await jApi("/api/refresh",{});JL=o.issues;ACT=o.active}catch(e){alert(jErr(e))}render()};
+ sb.querySelector("[data-n]").onclick=()=>{jSet(name,"-");pickOpen=null;render()};
+ const c=sb.querySelector("[data-c]");if(c)c.onclick=()=>{jSet(name,null);pickOpen=null;render()};
+ sb.querySelector(".x").onclick=()=>{pickOpen=null;render()};return sb}
+
 function render(){
  const L=$("#list");L.innerHTML="";const {r,warns}=times();
  S.tasks.forEach((t,i)=>{
@@ -308,7 +344,13 @@ function render(){
      ctl=""}
    else ctl=`<span class="ck${all?" on":""}"></span>`;
    const inf=infoFor(g.items[0].name);const ik="p"+g.items[0].id;
-   el.innerHTML=`<span class="t">${g.fix?"":"~"}${toHM(g.s)}–${toHM(g.e)}</span><span class="n">${name}${tag}${inf?`<button class="ib" title="instrukcja">i</button>`:""}</span><span class="cx">${ctl}</span>`+lessonHTML(ls)+(inf&&openInfo===ik?infoHTML(inf):"");
+   // ▶ tylko w części „Praca” (od Briefu do powrotu do domu), poza CIIA i wierszami oznaczonymi „bez Jiry”
+   const gn=g.items[0].name,jf=!g.c&&sec==="praca"?jFor(gn):"-",on=jOn(gn),jm=JMSG[jNorm(gn)];
+   const jb=jf==="-"?"":`<button class="pl${on?" on":""}" title="${on?"zatrzymaj timer TMetric":"włącz: Jira „W trakcie” + timer TMetric"}">${on?"■":"▶"}</button>`+
+     (jf&&jf.key?`<span class="jk" title="zmień kartę w Jirze">${jf.key}</span>`:jf&&jf.series?"":`<span class="jk" title="przypisz kartę z Jiry">wybierz kartę</span>`);
+   el.innerHTML=`<span class="t">${g.fix?"":"~"}${toHM(g.s)}–${toHM(g.e)}</span><span class="n">${name}${tag}${inf?`<button class="ib" title="instrukcja">i</button>`:""}${jb}</span><span class="cx">${ctl}</span>`+(jm?`<span class="jmsg${jm.err?" err":""}">${jm.t}</span>`:"")+lessonHTML(ls)+(inf&&openInfo===ik?infoHTML(inf):"");
+   const pl=el.querySelector(".pl");if(pl)pl.onclick=e=>{e.stopPropagation();if(on)return jStop(gn);if(jf)return jStart(gn);if(JL===null)jLoad();pickOpen=pickOpen===ik?null:ik;render()};
+   const jk=el.querySelector(".jk");if(jk)jk.onclick=e=>{e.stopPropagation();if(JL===null)jLoad();pickOpen=pickOpen===ik?null:ik;render()};
    el.querySelectorAll(".lz").forEach(z=>z.onclick=e=>{e.stopPropagation();const d=JSON.parse(localStorage.getItem("planer-ciia")||"{}");d[z.dataset.k]=d[z.dataset.k]?0:$("#date").value;localStorage.setItem("planer-ciia",JSON.stringify(d));render()});
    const ib=el.querySelector(".ib");if(ib)ib.onclick=e=>{e.stopPropagation();openInfo=openInfo===ik?null:ik;render()};
    el.querySelectorAll(".sq").forEach(q=>q.onclick=()=>{const t=S.tasks.find(x=>x.id===q.dataset.id);t.done=!t.done;save();render()});
@@ -316,6 +358,7 @@ function render(){
    const go=el.querySelector("[data-go]");if(go)go.onclick=()=>startTimer(g.items.find(t=>!t.done));
    const st=el.querySelector("[data-stop]");if(st)st.onclick=()=>{clearInterval(timer.iv);timer=null;document.title="Planer dnia";render()};
    P.appendChild(el);
+   if(pickOpen===ik)P.appendChild(jPicker(gn));
  });
  // licznik: lekcje CIIA zaplanowane na dziś (postęp = lekcje, czas tylko orientacyjnie)
  const pd=planL.filter(l=>cDone[l.k]);const mm=a=>Math.round(a.reduce((x,l)=>x+l.d,0)/60);
@@ -488,7 +531,7 @@ document.addEventListener("keydown",e=>{if(e.target.tagName==="INPUT")return;if(
 $("#loadTpl").onclick=()=>{if(confirm("Wczytać szablon? Zadania tego dnia zostaną zastąpione.")){S=fresh($("#tpl").value);save();render()}};
 Object.entries(TEMPLATES).forEach(([k,v])=>{const o=document.createElement("option");o.value=k;o.textContent=v.label;$("#tpl").appendChild(o)});
 const now=new Date();const iso=new Date(now-now.getTimezoneOffset()*60000).toISOString().slice(0,10);
-$("#date").value=iso;$("#tpl").value=dayKey(iso);load(iso);render();
+$("#date").value=iso;$("#tpl").value=dayKey(iso);load(iso);render();jLoad();
 </script>
 </body>
 </html>
