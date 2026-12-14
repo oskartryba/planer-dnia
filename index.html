@@ -333,9 +333,10 @@ const jOn=n=>{if(!ACT)return false;const j=jFor(n);if(!j||j==="-")return false;r
 async function jApi(path,body){const r=await fetch(API+path,body===undefined?{}:{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)});
  const o=await r.json().catch(()=>({ok:false,error:"zła odpowiedź serwera"}));if(!r.ok||o.ok===false)throw new Error(o.error||("błąd "+r.status));return o}
 const jErr=e=>/fetch|network|load failed/i.test(e.message)?"Brak połączenia z serwerem Winstona. Jeśli Chrome pyta o dostęp do aplikacji na tym urządzeniu, kliknij „Zezwól”. Jeśli nie pyta, napisz Winstonowi.":e.message;
-async function jLoad(){try{LK=await jApi("/api/links")}catch(e){}try{const o=await jApi("/api/issues");JL=o.issues;ACT=o.active}catch(e){JL=null}render()}
+async function jLoad(){try{LK=Object.assign(LK,await jApi("/api/links"))}catch(e){}try{const o=await jApi("/api/issues");JL=o.issues;ACT=o.active}catch(e){JL=null}render()}
 // 🔗 bezpośrednie linki do materiału (adresy z serwisu Winstona: brief na dziś, krok w teczce, lekcja branży)
-let LK=null;
+// domyślne adresy działają bez serwisu (gdy Chrome jeszcze nie pozwolił na połączenie); serwis je tylko odświeża
+let LK={brief:"http://100.101.14.59:8447/"+new Date().toLocaleDateString("sv-SE",{timeZone:"Europe/Warsaw"})+".html",nauka:[],analiza_wzor:"http://100.101.14.59:8450/teczka-{co}.html",teczki:[]};
 function stLink(t,x,j){if(!LK)return null;
  if(x.ak){const m=(x.krok||(x.i&&x.i.krok)||"").match(/^(\d+)/)||String(x.ak).match(/(\d+)/);return m?LK.analiza_wzor.replace("{co}",AN_CO.toLowerCase())+"#krok-"+m[1]:null}
  if(x.br){const b=brGet(),n=(b.d===$("#date").value?b.n:b.n+1)||1;const l=LK.nauka[n-1];return l?l.url:null}
@@ -456,8 +457,9 @@ function render(){
    const tag=(g.fix&&!g.c?'<span class="tag">stałe</span>':"")+(sk?'<span class="tag">pominięte</span>':"");
    const st=g.c?null:stepsOf(t0);const ctl=g.c?"":`<span class="ck${all?" on":""}"></span>`;
    const inf=infoFor(t0.name),ik="p"+t0.id,J=jInfo(g);
-   const chips=g.c?lessonHTML(ls,cDone):st?`<div class="les">${st.map((x,j)=>`${x.h?`<div class="anH">${esc(x.h)}</div>`:""}<span class="lz st${x.ak||x.br?" nonum":""}" data-j="${j}"><span class="ck${stOn(t0,x,j)?" on":""}" style="--c:var(--acc);width:14px;height:14px;border-radius:4px"></span>${esc(x.l)}${x.i?`<button class="ib" data-i="${x.k}" title="co dokładnie zrobić">i</button>`:""}</span>${x.i&&openInfo==="s"+x.k?infoHTML(x.i):""}`).join("")}</div>`:"";
+   const chips=g.c?lessonHTML(ls,cDone):st?`<div class="les">${st.map((x,j)=>`${x.h?`<div class="anH">${esc(x.h)}</div>`:""}<span class="lz st${x.ak||x.br?" nonum":""}" data-j="${j}"><span class="ck${stOn(t0,x,j)?" on":""}" style="--c:var(--acc);width:14px;height:14px;border-radius:4px"></span>${esc(x.l)}${lkA(stLink(t0,x,j))}${x.i?`<button class="ib" data-i="${x.k}" title="co dokładnie zrobić">i</button>`:""}</span>${x.i&&openInfo==="s"+x.k?infoHTML(x.i):""}`).join("")}</div>`:"";
    el.innerHTML=`<span class="t">${g.fix?"":"~"}${toHM(g.s)}–${toHM(g.e)}</span><span class="n">${name}${tag}${inf?`<button class="ib" title="instrukcja">i</button>`:""}${/^start: brief/i.test(t0.name||"")&&LK?lkA(LK.brief):""}${J.jkey}</span><span class="cx">${J.jb}${ctl}</span>`+(J.jm&&gi!==cur?`<span class="jmsg${J.jm.err?" err":""}">${J.jm.t}</span>`:"")+chips+(inf&&openInfo===ik?infoHTML(inf):"");
+   el.querySelectorAll(".lk").forEach(a=>a.onclick=e=>e.stopPropagation());
    jBind(el,J,ik);
    el.querySelectorAll(".lz[data-k]").forEach(z=>z.onclick=e=>{e.stopPropagation();lesToggle(z.dataset.k);render()});
    el.querySelectorAll(".lz[data-j]").forEach(z=>z.onclick=e=>{e.stopPropagation();const j=+z.dataset.j;stepSet(t0,j,!stOn(t0,st[j],j));save();render()});
