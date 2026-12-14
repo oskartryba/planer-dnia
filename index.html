@@ -261,7 +261,7 @@ const PFM=()=>T("PFM zadania + Telegram (wyniki agentów)",50);
 const TG2=()=>T("Telegram: wyniki agentów, nowe zlecenia",15);
 const DNA=()=>T("DNA Rynków – 1 materiał",30);
 const MORN=(n,korki)=>[...CC(n),...(korki?[T("Korki – angielski",60,"08:15")]:[])];
-const EVE=()=>{const a=CC(4);a[0].at="19:00";return a};
+const EVE=()=>{const a=CC(4);a[0].at="19:30";return a}; // ~19:00 kolacja + Telegram, 3 min oddechu, 19:30 CIIA
 const KORKI=()=>new Date()<new Date("2027-01-01")?2:3; // pn: korki ang. 8:15 do końca 2026
 const PROJ=()=>T("Projekty (Winston, YT, poprawki, pomysły)",15);
 // SEKCJE: 🌅 rano (do „Brief” o 10:00) · 💼 praca · 🌙 wieczór (od „Powrót do domu”)
@@ -279,7 +279,8 @@ const OVERRIDE={"2026-12-15":"śr","2026-12-16":"wt"}; // W51: live w środę za
 const dayKey=d=>{if(OVERRIDE[d])return OVERRIDE[d];const w=new Date(d+"T12:00").getDay();return w===6?"sob":w===0?"nd":DNI[w]};
 let S;const KEY=d=>"planer4-"+d;
 const fresh=k=>({v:5,start:TEMPLATES[k].start,tasks:TEMPLATES[k].tasks()});
-function load(d){const raw=localStorage.getItem(KEY(d));S=raw?JSON.parse(raw):fresh(dayKey(d));migrate();fixAnName();fixStudio()}
+function load(d){const raw=localStorage.getItem(KEY(d));S=raw?JSON.parse(raw):fresh(dayKey(d));migrate();fixAnName();fixStudio();fixEve()}
+function fixEve(){let ch=false;S.tasks.forEach(t=>{if(isC(t)&&t.at==="19:00"){t.at="19:30";ch=true}});if(ch)save()}
 function fixAnName(){let ch=false;S.tasks.forEach(t=>{if(t.name==="Analiza spółki: branża + 3 kawałki"){t.name="Analiza spółki: nauka branży + META";t.sd=[];ch=true}});
  try{const m=jMap(),o=m["analiza spółki: branża + 3 kawałki"]||m["analiza spółki"];if(o&&!m["analiza spółki: nauka branży + meta"])jSet("Analiza spółki: nauka branży + META",o)}catch(e){}if(ch)save()}
 function fixStudio(){if((S.chg||[]).some(x=>x.ty==="studio")||S.tasks.some(t=>/^mentoring/i.test(t.name||"")))return;
