@@ -143,6 +143,7 @@ h2{font-size:13px;text-transform:uppercase;letter-spacing:.8px;color:var(--mut);
 .jp{width:26px;height:24px;border-radius:7px;border:1.5px solid var(--ciia);background:transparent;color:var(--ciia);font-size:11px;font-weight:700;cursor:pointer;padding:0;opacity:.55}
 .jp:hover,.it.now .jp{opacity:1}.jp:hover{background:var(--ciiab)}.jp.on{opacity:1;background:var(--ciia);color:#0b0e13}
 .jk{margin-left:6px;font-size:11px;font-weight:600;color:var(--dim);cursor:pointer;border-bottom:1px dotted var(--dim)}.jk:hover{color:var(--acc)}
+.lk{margin-left:8px;font-size:14px;text-decoration:none;vertical-align:middle;opacity:.85;flex:none}.lk:hover{opacity:1}
 .jmsg{grid-column:1/-1;font-size:12.5px;color:var(--mut);margin-top:2px}.jmsg.err{color:var(--red)}
 .pick{margin:-2px 0 4px 0}.pick button{text-align:left}
 .tag{font-size:10px;padding:2px 7px;border-radius:10px;margin-left:8px;font-weight:700;background:rgba(251,191,36,.15);color:var(--fix)}
@@ -332,7 +333,14 @@ const jOn=n=>{if(!ACT)return false;const j=jFor(n);if(!j||j==="-")return false;r
 async function jApi(path,body){const r=await fetch(API+path,body===undefined?{}:{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)});
  const o=await r.json().catch(()=>({ok:false,error:"zła odpowiedź serwera"}));if(!r.ok||o.ok===false)throw new Error(o.error||("błąd "+r.status));return o}
 const jErr=e=>/fetch|network|load failed/i.test(e.message)?"Brak połączenia z serwerem Winstona. Jeśli Chrome pyta o dostęp do aplikacji na tym urządzeniu, kliknij „Zezwól”. Jeśli nie pyta, napisz Winstonowi.":e.message;
-async function jLoad(){try{const o=await jApi("/api/issues");JL=o.issues;ACT=o.active;render()}catch(e){JL=null}}
+async function jLoad(){try{LK=await jApi("/api/links")}catch(e){}try{const o=await jApi("/api/issues");JL=o.issues;ACT=o.active}catch(e){JL=null}render()}
+// 🔗 bezpośrednie linki do materiału (adresy z serwisu Winstona: brief na dziś, krok w teczce, lekcja branży)
+let LK=null;
+function stLink(t,x,j){if(!LK)return null;
+ if(x.ak){const m=(x.krok||(x.i&&x.i.krok)||"").match(/^(\d+)/)||String(x.ak).match(/(\d+)/);return m?LK.analiza_wzor.replace("{co}",AN_CO.toLowerCase())+"#krok-"+m[1]:null}
+ if(x.br){const b=brGet(),n=(b.d===$("#date").value?b.n:b.n+1)||1;const l=LK.nauka[n-1];return l?l.url:null}
+ if(/^start: brief/i.test(t.name||"")&&j===0)return LK.brief;return null}
+const lkA=u=>u?`<a class="lk" href="${u}" target="_blank" rel="noopener" title="otwórz materiał">🔗</a>`:"";
 async function jStart(name){const j=jFor(name);if(!j||j==="-")return;const nk=jNorm(name);JMSG[nk]={t:"włączam…"};render();
  let wait=8000;try{const o=await jApi("/api/start",j);ACT=o.active;const u=(o.uwaga||[]).join("; ");if(u)wait=20000;
   JMSG[nk]={t:`● ${o.active.key} w trakcie, TMetric liczy od ${o.active.since}`+(u?` · ⚠ ${u}`:"")}}catch(e){JMSG[nk]={t:jErr(e),err:1};wait=20000}
@@ -449,7 +457,7 @@ function render(){
    const st=g.c?null:stepsOf(t0);const ctl=g.c?"":`<span class="ck${all?" on":""}"></span>`;
    const inf=infoFor(t0.name),ik="p"+t0.id,J=jInfo(g);
    const chips=g.c?lessonHTML(ls,cDone):st?`<div class="les">${st.map((x,j)=>`${x.h?`<div class="anH">${esc(x.h)}</div>`:""}<span class="lz st${x.ak||x.br?" nonum":""}" data-j="${j}"><span class="ck${stOn(t0,x,j)?" on":""}" style="--c:var(--acc);width:14px;height:14px;border-radius:4px"></span>${esc(x.l)}${x.i?`<button class="ib" data-i="${x.k}" title="co dokładnie zrobić">i</button>`:""}</span>${x.i&&openInfo==="s"+x.k?infoHTML(x.i):""}`).join("")}</div>`:"";
-   el.innerHTML=`<span class="t">${g.fix?"":"~"}${toHM(g.s)}–${toHM(g.e)}</span><span class="n">${name}${tag}${inf?`<button class="ib" title="instrukcja">i</button>`:""}${J.jkey}</span><span class="cx">${J.jb}${ctl}</span>`+(J.jm&&gi!==cur?`<span class="jmsg${J.jm.err?" err":""}">${J.jm.t}</span>`:"")+chips+(inf&&openInfo===ik?infoHTML(inf):"");
+   el.innerHTML=`<span class="t">${g.fix?"":"~"}${toHM(g.s)}–${toHM(g.e)}</span><span class="n">${name}${tag}${inf?`<button class="ib" title="instrukcja">i</button>`:""}${/^start: brief/i.test(t0.name||"")&&LK?lkA(LK.brief):""}${J.jkey}</span><span class="cx">${J.jb}${ctl}</span>`+(J.jm&&gi!==cur?`<span class="jmsg${J.jm.err?" err":""}">${J.jm.t}</span>`:"")+chips+(inf&&openInfo===ik?infoHTML(inf):"");
    jBind(el,J,ik);
    el.querySelectorAll(".lz[data-k]").forEach(z=>z.onclick=e=>{e.stopPropagation();lesToggle(z.dataset.k);render()});
    el.querySelectorAll(".lz[data-j]").forEach(z=>z.onclick=e=>{e.stopPropagation();const j=+z.dataset.j;stepSet(t0,j,!stOn(t0,st[j],j));save();render()});
@@ -486,7 +494,7 @@ function renderNow(groups,cur,today,nm,cDone){const N=$("#nowCard");
  if(g.c){const nx=g.ls.findIndex(l=>!cDone[l.k]);if(nx>=0)goL="✓ Lekcja zrobiona";
    rows=g.ls.map((l,j)=>`<div class="stp${cDone[l.k]?" on":""}${j===nx?" nx":""}" data-k="${l.k}"><span class="ck${cDone[l.k]?" on":""}" style="--c:var(--ciia)"></span><span>${l.id} ${esc(l.t)}</span><i>${esc(l.ch)} · od ${hms(l.s)} · ${Math.max(1,Math.round(l.d/60))} min</i></div>`).join("")}
  else if(st){const sd=st.map((x,j)=>stOn(t0,x,j));const nx=sd.findIndex(v=>!v);if(nx>=0)goL="✓ Krok zrobiony";
-   rows=st.map((x,j)=>`${x.h?`<div class="anH">${esc(x.h)}</div>`:""}<div class="stp${sd[j]?" on":""}${j===nx?" nx":""}" data-j="${j}"><span class="ck${sd[j]?" on":""}" style="--c:var(--acc)"></span><span>${x.ak||x.br?"":(j+1)+". "}${esc(x.l)}</span>${x.i?`<button class="ib" data-i="${x.k}" title="co dokładnie zrobić">i</button>`:""}</div>${x.i&&openInfo==="s"+x.k?infoHTML(x.i):""}`).join("")}
+   rows=st.map((x,j)=>`${x.h?`<div class="anH">${esc(x.h)}</div>`:""}<div class="stp${sd[j]?" on":""}${j===nx?" nx":""}" data-j="${j}"><span class="ck${sd[j]?" on":""}" style="--c:var(--acc)"></span><span>${x.ak||x.br?"":(j+1)+". "}${esc(x.l)}</span>${lkA(stLink(t0,x,j))}${x.i?`<button class="ib" data-i="${x.k}" title="co dokładnie zrobić">i</button>`:""}</div>${x.i&&openInfo==="s"+x.k?infoHTML(x.i):""}`).join("")}
  const infoB=inf?`<div class="nowInfo"><div>🎯 ${inf.cel}</div>${(g.c||st)?"":`<ol>${inf.kroki.map(k=>`<li>${k}</li>`).join("")}</ol>`}<div class="sub">✅ Gotowe, gdy: ${inf.gotowe}</div></div>`:"";
  const nx1=groups.slice(cur+1).filter(x=>!x.done).slice(0,2);
  const nm2=x=>x.c?`CIIA (${lek(x.ls.length)})`:esc(x.items[0].name);
@@ -499,6 +507,7 @@ function renderNow(groups,cur,today,nm,cDone){const N=$("#nowCard");
  jBind(N,J,ik);
  if(pickOpen===ik)N.appendChild(jPicker(J.gn));
  N.querySelectorAll(".stp[data-k]").forEach(z=>z.onclick=()=>{lesToggle(z.dataset.k);render()});
+ N.querySelectorAll(".stp .lk").forEach(a=>a.onclick=e=>e.stopPropagation());
  N.querySelectorAll(".stp[data-j]").forEach(z=>z.onclick=()=>{const j=+z.dataset.j;stepSet(t0,j,!stOn(t0,st[j],j));save();render()});
  N.querySelectorAll(".ib[data-i]").forEach(b=>b.onclick=e=>{e.stopPropagation();const k="s"+b.dataset.i;openInfo=openInfo===k?null:k;render()});
  N.querySelector(".goBtn").onclick=()=>{
