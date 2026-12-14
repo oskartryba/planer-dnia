@@ -268,7 +268,10 @@ const OVERRIDE={"2026-12-15":"śr","2026-12-16":"wt"}; // W51: live w środę za
 const dayKey=d=>{if(OVERRIDE[d])return OVERRIDE[d];const w=new Date(d+"T12:00").getDay();return w===6?"sob":w===0?"nd":DNI[w]};
 let S;const KEY=d=>"planer4-"+d;
 const fresh=k=>({v:5,start:TEMPLATES[k].start,tasks:TEMPLATES[k].tasks()});
-function load(d){const raw=localStorage.getItem(KEY(d));S=raw?JSON.parse(raw):fresh(dayKey(d));migrate()}
+function load(d){const raw=localStorage.getItem(KEY(d));S=raw?JSON.parse(raw):fresh(dayKey(d));migrate();fixStudio()}
+function fixStudio(){if((S.chg||[]).some(x=>x.ty==="studio")||S.tasks.some(t=>/^mentoring/i.test(t.name||"")))return;
+ const i=S.tasks.findIndex(t=>/^start: brief/i.test(t.name||""));const t=i>=0&&S.tasks[i+1];
+ if(t&&/^projekty/i.test(t.name||"")){t.fromS=true;S.chg=(S.chg||[]).concat({k:uid(),ty:"studio",lab:"🎬 Studio odpada",ren:{id:t.id,name:"Mentoring – 2 lekcje",sd:[]}});save()}}
 function save(){localStorage.setItem(KEY($("#date").value),JSON.stringify(S))}
 
 function colorOf(name){const n=(name||"").replace(/\s*\(\d+\/\d+\)$/,"").trim().toLowerCase();if(/^ciia/.test(n))return"#34d399";
