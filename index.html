@@ -196,7 +196,7 @@ const isC=t=>/^ciia/i.test((t.name||"").trim());
 const T=(n,d,at)=>({id:uid(),name:n,dur:d,at:at||"",done:false});
 const C=()=>T("CIIA",30);
 const CR=()=>({...T("CIIA",30),done:true}); // poranne 1,5h – domyślnie zaliczone
-const CC=n=>Array.from({length:n},C);
+const CC=n=>[T("CIIA",n*30)]; // jedna sesja CIIA; minuty = cel, lekcje dobierane w całości
 const START=()=>T("Start: brief, Telegram, zlecenia",75,"10:00");
 const OGARN=()=>T("Kawa, papieros, ogarnięcie się",25);
 const TG=(n)=>T("Telegram: odpisać, zlecenia, prośba o studio",n||20);
@@ -233,9 +233,16 @@ function colorOf(name){const n=(name||"").replace(/\s*\(\d+\/\d+\)$/,"").trim().
  const i=names.indexOf(n);return PAL[(i<0?0:i)%PAL.length]}
 
 // godziny poglądowe: po kolei według listy; zadanie z godziną startuje o tej godzinie
-function times(){let t=toMin(S.start)||0;const warns=[];
+let LES={};
+function assignLessons(){LES={};const cDone=JSON.parse(localStorage.getItem("planer-ciia")||"{}");const dDay=$("#date").value;const q=[];
+ CIIA_DATA.forEach(ch=>ch.x.forEach(r=>{const k=ch.k+":"+r[0];if(!cDone[k]||cDone[k]===dDay)q.push({k,id:r[0],t:r[3],d:r[2],ch:ch.s+" "+ch.n})}));
+ let qi=0;S.tasks.forEach(t=>{if(!isC(t))return;const mins=+t.dur||0;const out=[];let acc=0;
+   while(qi<q.length&&(acc===0||Math.abs(acc+q[qi].d/60-mins)<Math.abs(acc-mins))){acc+=q[qi].d/60;out.push(q[qi++])}
+   LES[t.id]=out});}
+const effDur=x=>isC(x)&&LES[x.id]&&LES[x.id].length?Math.round(LES[x.id].reduce((a,l)=>a+l.d,0)/60):(+x.dur||0);
+function times(){assignLessons();let t=toMin(S.start)||0;const warns=[];
  const r=S.tasks.map(x=>{const a=toMin(x.at);if(a!==null){if(t>a)warns.push(`„${x.name}” o ${x.at} – wcześniejsze zadania się nie mieszczą (wychodzi ~${toHM(t)}).`);t=Math.max(t,a)}
-   const s=t;t+=+x.dur||0;return s});
+   const s=t;t+=effDur(x);return s});
  return{r,warns}}
 
 let timer=null;
@@ -291,7 +298,7 @@ function render(){
    row.className="row"+(c?" ciia":"");if(!c)row.style.setProperty("--c",colorOf(t.name));
    row.innerHTML=`<div class="grip" title="przeciągnij">⠿</div>
    <input class="nm" value="${(t.name||"").replace(/"/g,"&quot;")}" placeholder="nazwa zadania">
-   <input type="number" min="5" step="5" value="${t.dur}" title="minuty">
+   <input type="number" min="5" step="5" value="${t.dur}" title="${c?"cel w minutach: lekcje dobierane w całości, najbliżej tego czasu":"minuty"}">
    <input type="time" value="${t.at||""}" title="godzina na sztywno (zostaw puste)">
    <span class="tools"><button class="swap" title="zamień na inne zadanie (plan B)">⇄</button>${c?"":'<button class="cut" title="podziel na części">✂</button>'}</span>
    <button class="del" title="usuń">✕</button>`;
@@ -317,7 +324,7 @@ function render(){
  // plan dnia (prawa strona): kolejne bloki CIIA łączone w jeden wiersz z kratkami
  const P=$("#plan");P.innerHTML="";const groups=[];
  S.tasks.forEach((t,i)=>{const g=groups[groups.length-1];
-   const e=r[i]+(+t.dur||0);
+   const e=r[i]+effDur(t);
    if(isC(t)&&!t.at&&g&&g.c){g.items.push(t);g.e=e}else groups.push({c:isC(t),fix:!!t.at,s:r[i],e,items:[t]})});
  const firstOpen=groups.findIndex(g=>g.items.some(t=>!t.done));
  // przydział lekcji CIIA do bloków: kolejne nieodhaczone lekcje z 📚, ~30 min na blok, bez urywania lekcji
@@ -327,7 +334,7 @@ function render(){
  const lessonHTML=ls=>ls.length?`<div class="les">${ls.map(l=>`<span class="lz" data-k="${l.k}" title="${l.ch}"><span class="ck${cDone[l.k]?" on":""}" style="--c:var(--ciia);width:14px;height:14px;border-radius:4px"></span>${l.id} ${l.t} <i>${Math.max(1,Math.round(l.d/60))}′</i></span>`).join("")}</div>`:"";
  let sec="rano";const secOf=g=>{const t0=g.items[0],n=(t0.name||"").toLowerCase();if(/^(brief|start: brief)/.test(n))return"praca";if(isC(t0)&&toMin(t0.at)!==null&&toMin(t0.at)>=18*60+30)return"dom";return null};
  const SECN={rano:"🌅 Rano",praca:"💼 Praca",dom:"🌙 Wieczór"};let lastSec=null;
- const planL=[];groups.forEach(g=>{g.ls=g.c?take(g.items.length*30):[];planL.push(...g.ls)});
+ const planL=[];groups.forEach(g=>{g.ls=g.c?g.items.flatMap(t=>LES[t.id]||[]):[];planL.push(...g.ls)});
  const gDone=g=>g.c?(g.ls.length>0&&g.ls.every(l=>cDone[l.k])):g.items.every(t=>t.done);
  const firstOpen2=groups.findIndex(g=>!gDone(g));
  groups.forEach((g,gi)=>{
