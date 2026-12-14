@@ -109,7 +109,8 @@ h2{font-size:13px;text-transform:uppercase;letter-spacing:.8px;color:var(--mut);
 .cIt{display:grid;grid-template-columns:24px 46px minmax(0,1fr) 70px 54px;gap:8px;align-items:center;padding:6px 12px;border-top:1px solid var(--line);font-size:13.5px;cursor:pointer}
 .cIt.on{opacity:.4}.cIt.on .ct{text-decoration:line-through}.cIt.next{background:rgba(52,211,153,.12);box-shadow:inset 3px 0 0 var(--ciia)}
 .cIt .cid{color:var(--mut);font-variant-numeric:tabular-nums}.cIt .cs,.cIt .cd{color:var(--mut);font-size:12px;text-align:right;font-variant-numeric:tabular-nums}
-.les{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.les{grid-column:1/-1;display:flex;flex-direction:column;align-items:stretch;gap:5px;margin-top:8px;counter-reset:lz}
+.les .lz{display:flex;width:100%;padding:7px 10px;font-size:13.5px;counter-increment:lz}.les .lz:before{content:counter(lz) ".";color:var(--mut);min-width:16px}.les .lz i{margin-left:auto}
 .lz{display:inline-flex;align-items:center;gap:6px;padding:4px 8px;border-radius:8px;background:rgba(52,211,153,.08);border:1px solid rgba(52,211,153,.25);font-size:12.5px;color:var(--ink);cursor:pointer}
 .lz i{color:var(--mut);font-style:normal}
 #mornLs .les{justify-content:flex-end}
