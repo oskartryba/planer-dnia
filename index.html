@@ -93,8 +93,8 @@ h2{font-size:13px;text-transform:uppercase;letter-spacing:.8px;color:var(--mut);
 .it.ciia{background:var(--ciiab);--c:var(--ciia)}.it.ciia .n{color:var(--ciia)}
 .it.done{opacity:.45}.it.done .n{text-decoration:line-through}
 .it.now{outline:2px solid var(--acc);outline-offset:-2px}.it.now .t{color:var(--acc);font-weight:700}
-.pl{margin-left:8px;min-width:24px;height:22px;border-radius:7px;border:1.5px solid var(--ciia);background:transparent;color:var(--ciia);font:700 11px/1 inherit;cursor:pointer;vertical-align:middle;padding:0 5px}
-.pl:hover{background:var(--ciiab)}.pl.on{background:var(--ciia);color:#0b0e13}.pl.busy{opacity:.5;cursor:wait}
+.jp{width:26px;height:24px;border-radius:7px;border:1.5px solid var(--ciia);background:transparent;color:var(--ciia);font-size:11px;font-weight:700;cursor:pointer;padding:0;opacity:.55}
+.jp:hover,.it.now .jp{opacity:1}.jp:hover{background:var(--ciiab)}.jp.on{opacity:1;background:var(--ciia);color:#0b0e13}
 .jk{margin-left:6px;font-size:11px;font-weight:600;color:var(--dim);cursor:pointer;border-bottom:1px dotted var(--dim)}.jk:hover{color:var(--acc)}
 .jmsg{grid-column:1/-1;font-size:12.5px;color:var(--mut);margin-top:2px}.jmsg.err{color:var(--red)}
 .pick{margin:-2px 0 4px 0}.pick button{text-align:left}
@@ -346,10 +346,10 @@ function render(){
    const inf=infoFor(g.items[0].name);const ik="p"+g.items[0].id;
    // ▶ tylko w części „Praca” (od Briefu do powrotu do domu), poza CIIA i wierszami oznaczonymi „bez Jiry”
    const gn=g.items[0].name,jf=!g.c&&sec==="praca"?jFor(gn):"-",on=jOn(gn),jm=JMSG[jNorm(gn)];
-   const jb=jf==="-"?"":`<button class="pl${on?" on":""}" title="${on?"zatrzymaj timer TMetric":"włącz: Jira „W trakcie” + timer TMetric"}">${on?"■":"▶"}</button>`+
-     (jf&&jf.key?`<span class="jk" title="zmień kartę w Jirze">${jf.key}</span>`:jf&&jf.series?"":`<span class="jk" title="przypisz kartę z Jiry">wybierz kartę</span>`);
-   el.innerHTML=`<span class="t">${g.fix?"":"~"}${toHM(g.s)}–${toHM(g.e)}</span><span class="n">${name}${tag}${inf?`<button class="ib" title="instrukcja">i</button>`:""}${jb}</span><span class="cx">${ctl}</span>`+(jm?`<span class="jmsg${jm.err?" err":""}">${jm.t}</span>`:"")+lessonHTML(ls)+(inf&&openInfo===ik?infoHTML(inf):"");
-   const pl=el.querySelector(".pl");if(pl)pl.onclick=e=>{e.stopPropagation();if(on)return jStop(gn);if(jf)return jStart(gn);if(JL===null)jLoad();pickOpen=pickOpen===ik?null:ik;render()};
+   const jb=jf==="-"?"":`<button class="jp${on?" on":""}" title="${on?"zatrzymaj timer TMetric":jf?"włącz: Jira „W trakcie” + timer TMetric":"wybierz kartę z Jiry i włącz"}">${on?"■":"▶"}</button>`;
+   const jkey=jf&&jf!=="-"&&jf.key?`<span class="jk" title="zmień kartę w Jirze">${jf.key}</span>`:"";
+   el.innerHTML=`<span class="t">${g.fix?"":"~"}${toHM(g.s)}–${toHM(g.e)}</span><span class="n">${name}${tag}${inf?`<button class="ib" title="instrukcja">i</button>`:""}${jkey}</span><span class="cx">${jb}${ctl}</span>`+(jm?`<span class="jmsg${jm.err?" err":""}">${jm.t}</span>`:"")+lessonHTML(ls)+(inf&&openInfo===ik?infoHTML(inf):"");
+   const jpb=el.querySelector(".jp");if(jpb)jpb.onclick=e=>{e.stopPropagation();if(on)return jStop(gn);if(jf)return jStart(gn);if(JL===null)jLoad();pickOpen=pickOpen===ik?null:ik;render()};
    const jk=el.querySelector(".jk");if(jk)jk.onclick=e=>{e.stopPropagation();if(JL===null)jLoad();pickOpen=pickOpen===ik?null:ik;render()};
    el.querySelectorAll(".lz").forEach(z=>z.onclick=e=>{e.stopPropagation();const d=JSON.parse(localStorage.getItem("planer-ciia")||"{}");d[z.dataset.k]=d[z.dataset.k]?0:$("#date").value;localStorage.setItem("planer-ciia",JSON.stringify(d));render()});
    const ib=el.querySelector(".ib");if(ib)ib.onclick=e=>{e.stopPropagation();openInfo=openInfo===ik?null:ik;render()};
