@@ -326,7 +326,8 @@ const jMap=()=>JSON.parse(localStorage.getItem("planer-jira")||"{}");
 const jSet=(n,v)=>{const m=jMap();if(v===null)delete m[jNorm(n)];else m[jNorm(n)]=v;localStorage.setItem("planer-jira",JSON.stringify(m))};
 // karty powtarzalne: serwer sam bierze kartę na dziś / ten tydzień
 const jSeries=n=>/^brief/i.test(jNorm(n))?"przeglad":/raport\w* html portfel|raport\w* portfel/i.test(jNorm(n))?"portfele":null;
-const jFor=n=>{const s=jSeries(n);if(s)return{series:s};const k=jMap()[jNorm(n)];if(!k&&/^(kawa|obiad|przerwa|szybka kolacja)/.test(jNorm(n)))return"-";return k==="-"?"-":k?{key:k}:null};
+const KOORD="TRAD-1236"; // Zarządzanie portfelem projektów — wiersze „Telegram…” (Oskar 14.12)
+const jFor=n=>{const s=jSeries(n);if(s)return{series:s};if(/^telegram/.test(jNorm(n)))return{key:KOORD};const k=jMap()[jNorm(n)];if(!k&&/^(kawa|obiad|przerwa|szybka kolacja)/.test(jNorm(n)))return"-";return k==="-"?"-":k?{key:k}:null};
 const jOn=n=>{if(!ACT)return false;const j=jFor(n);if(!j||j==="-")return false;return j.series?ACT.series===j.series:(!ACT.series&&ACT.key===j.key)};
 async function jApi(path,body){const r=await fetch(API+path,body===undefined?{}:{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)});
  const o=await r.json().catch(()=>({ok:false,error:"zła odpowiedź serwera"}));if(!r.ok||o.ok===false)throw new Error(o.error||("błąd "+r.status));return o}
