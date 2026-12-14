@@ -336,7 +336,7 @@ const jErr=e=>/fetch|network|load failed/i.test(e.message)?"Brak połączenia z 
 async function jLoad(){try{LK=Object.assign(LK,await jApi("/api/links"))}catch(e){}try{const o=await jApi("/api/issues");JL=o.issues;ACT=o.active}catch(e){JL=null}render()}
 // 🔗 bezpośrednie linki do materiału (adresy z serwisu Winstona: brief na dziś, krok w teczce, lekcja branży)
 // domyślne adresy działają bez serwisu (gdy Chrome jeszcze nie pozwolił na połączenie); serwis je tylko odświeża
-let LK={brief:"http://100.101.14.59:8447/"+new Date().toLocaleDateString("sv-SE",{timeZone:"Europe/Warsaw"})+".html",nauka:[],analiza_wzor:"http://100.101.14.59:8450/teczka-{co}.html",teczki:[]};
+let LK={brief:"http://100.101.14.59:8447/"+new Date().toLocaleDateString("sv-SE",{timeZone:"Europe/Warsaw"})+".html",nauka:Array.from({length:16},(_,i)=>({t:"Półprzewodniki od podstaw — Temat "+(i+1),url:"http://100.101.14.59:8450/seria-polprzewodniki-t"+String(i+1).padStart(2,"0")+".html"})),analiza_wzor:"http://100.101.14.59:8450/teczka-{co}.html",teczki:[]};
 function stLink(t,x,j){if(!LK)return null;
  if(x.ak){const m=(x.krok||(x.i&&x.i.krok)||"").match(/^(\d+)/)||String(x.ak).match(/(\d+)/);return m?LK.analiza_wzor.replace("{co}",AN_CO.toLowerCase())+"#krok-"+m[1]:null}
  if(x.br){const b=brGet(),n=(b.d===$("#date").value?b.n:b.n+1)||1;const l=LK.nauka[n-1];return l?l.url:null}
