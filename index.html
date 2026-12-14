@@ -205,7 +205,7 @@ const PROJ=()=>T("Projekty (Winston, YT, poprawki, pomysły)",30);
 // SEKCJE: 🌅 rano (do „Brief” o 10:00) · 💼 praca · 🌙 wieczór (od „Powrót do domu”)
 const TEMPLATES={
  "pn":{label:"Poniedziałek",start:"07:15",tasks:()=>[...MORN(KORKI(),KORKI()===2),START(),TG(),MENT(),...AN(),PFM(),TG2(),T("Raporty HTML portfeli",60),...CC(2),...EVE()]},
- "wt":{label:"Wtorek (live)",start:"07:15",tasks:()=>[...MORN(3),START(),TG(),MENT(),...AN(),PFM(),TG2(),DNA(),T("Przygotowanie do live",30),...CC(2),T("LIVE",75,"18:30"),T("Telegram: projekty, YT, agenci (przed wyjściem)",15),T("Powrót do domu",30),T("Szybka kolacja",15),...CC(2),T("Przygotowanie na jutro (ubrania, torba)",20)]},
+ "wt":{label:"Dzień z live",start:"07:15",tasks:()=>[...MORN(3),START(),TG(),MENT(),...AN(),PFM(),TG2(),DNA(),T("Przygotowanie do live",30),...CC(2),T("LIVE",75,"18:30"),T("Telegram: projekty, YT, agenci (przed wyjściem)",15),T("Powrót do domu",30),T("Szybka kolacja",15),...CC(2),T("Przygotowanie na jutro (ubrania, torba)",20)]},
  "śr":{label:"Środa",start:"07:15",tasks:()=>[...MORN(3),START(),TG(),MENT(),...AN(),PFM(),TG2(),DNA(),PROJ(),...CC(2),...EVE()]},
  "czw":{label:"Czwartek",start:"07:15",tasks:()=>[...MORN(3),START(),TG(),MENT(),...AN(),PFM(),TG2(),DNA(),PROJ(),...CC(2),...EVE()]},
  "pt":{label:"Piątek",start:"07:15",tasks:()=>[...MORN(3),START(),TG(),MENT(),...AN(),PFM(),TG2(),DNA(),PROJ(),...CC(2),T("Powrót do domu",30),T("Wieczór wolny 🎉",60)]},
@@ -213,7 +213,8 @@ const TEMPLATES={
  "nd":{label:"Niedziela",start:"10:00",tasks:()=>[T("Poranna rutyna (jak w tygodniu)",45),...CC(4),T("Obiad / przerwa",60),...CC(4),T("Przerwa",30),...CC(4),T("Finanse",45,"20:00"),T("Plan tygodnia z Grzesiem",45,"20:45")]},
  "we":{label:"Weekend",start:"10:00",tasks:()=>CC(12)}
 };
-const dayKey=d=>{const w=new Date(d+"T12:00").getDay();return w===6?"sob":w===0?"nd":DNI[w]};
+const OVERRIDE={"2026-12-15":"śr","2026-12-16":"wt"}; // W51: live w środę zamiast wtorku
+const dayKey=d=>{if(OVERRIDE[d])return OVERRIDE[d];const w=new Date(d+"T12:00").getDay();return w===6?"sob":w===0?"nd":DNI[w]};
 let S;const KEY=d=>"planer4-"+d;
 const fresh=k=>({v:4,start:TEMPLATES[k].start,tasks:TEMPLATES[k].tasks()});
 function load(d){const raw=localStorage.getItem(KEY(d));S=raw?JSON.parse(raw):fresh(dayKey(d))}
