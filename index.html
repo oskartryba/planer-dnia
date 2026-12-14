@@ -15,7 +15,35 @@ header h1{font-size:17px;margin:0 8px 0 0}
 .ctl{font:inherit;font-size:14px;padding:7px 10px;border-radius:9px;border:1px solid var(--line);background:var(--card2);color:var(--ink)}
 .ctl::-webkit-calendar-picker-indicator{filter:invert(.8)}
 button.ctl{cursor:pointer}button.ctl:hover{border-color:var(--acc)}
-main{display:grid;grid-template-columns:minmax(340px,460px) 1fr;gap:18px;padding:18px;max-width:1240px;margin:auto}
+main{display:block;padding:18px;max-width:860px;margin:auto}
+main>.card,main>details{margin-bottom:16px}
+#nowCard{border:2px solid var(--acc);background:linear-gradient(180deg,#1c2133,#171b23);padding:18px 20px}
+.nowLbl{display:flex;justify-content:space-between;gap:8px;font-size:12px;font-weight:800;letter-spacing:1px;text-transform:uppercase;color:var(--acc)}
+.nowT{font-size:27px;font-weight:800;margin:8px 0 2px;line-height:1.2;overflow-wrap:anywhere}
+.nowTime{color:var(--mut);font-size:14px;font-variant-numeric:tabular-nums}.late{color:var(--fix);font-weight:700}
+.nowInfo{margin-top:12px;font-size:14.5px;line-height:1.5}.nowInfo ol{margin:6px 0;padding-left:22px}.nowInfo .sub{margin-top:4px}
+.nowSteps{display:flex;flex-direction:column;gap:6px;margin:12px 0 0}
+.stp{display:flex;gap:10px;align-items:center;padding:10px 12px;border-radius:10px;background:var(--card2);cursor:pointer;font-size:15px}
+.stp.on{opacity:.45}.stp.on>span:nth-child(2){text-decoration:line-through}.stp.nx{outline:2px solid var(--ciia)}
+.stp .ck{flex:none}.stp i{margin-left:auto;color:var(--mut);font-style:normal;font-size:12.5px;text-align:right}
+.nowAct{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:14px}
+.goBtn{font:inherit;font-size:17px;font-weight:800;padding:12px 20px;border-radius:12px;border:0;background:var(--ciia);color:#0b0e13;cursor:pointer}.goBtn:hover{filter:brightness(1.1)}
+.skipBtn{font:inherit;font-size:13px;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:transparent;color:var(--mut);cursor:pointer;margin-left:auto}.skipBtn:hover{color:var(--ink)}
+.jp.big{width:auto;height:auto;padding:10px 14px;font-size:14px;opacity:1}
+.nextL{margin-top:14px;padding-top:10px;border-top:1px solid var(--line);font-size:13.5px;color:var(--mut)}.nextL b{color:var(--ink)}
+.chg{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:0 0 16px}.chg>span{font-size:12px;font-weight:800;letter-spacing:.6px;text-transform:uppercase;color:var(--mut);margin-right:4px}
+.chg button{font:inherit;font-size:13.5px;font-weight:600;padding:8px 12px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}.chg button:hover{border-color:var(--acc)}.chg button[hidden]{display:none}
+#msg{margin:-6px 0 16px;padding:10px 14px;border-radius:10px;background:rgba(124,140,255,.12);border:1px solid var(--acc);font-size:14px}#msg[hidden]{display:none}
+.secP{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 10px}.secP span{font-size:12.5px;font-weight:600;padding:4px 10px;border-radius:20px;background:var(--card2);color:var(--mut)}.secP span.ok{color:var(--ciia)}
+.tl{position:relative;height:12px;border-radius:6px;overflow:hidden;background:var(--card2);margin:4px 0 3px}
+.tl i{position:absolute;top:0;bottom:0;border-right:1px solid var(--card)}.tl i.d{opacity:.3}.tl i.c{box-shadow:inset 0 0 0 2px #fff}
+.tl b{position:absolute;top:0;bottom:0;width:3px;margin-left:-1px;background:var(--red)}
+.tlL{display:flex;justify-content:space-between;font-size:11px;color:var(--dim);margin-bottom:12px;font-variant-numeric:tabular-nums}
+.nowLine{display:flex;align-items:center;gap:8px;color:var(--red);font-size:11px;font-weight:800;margin:2px 0}.nowLine:after{content:"";flex:1;height:2px;background:var(--red)}
+details.edit summary{cursor:pointer;font-weight:700;font-size:15px;list-style:none}details.edit summary::-webkit-details-marker{display:none}
+details.edit summary .sub{font-weight:400;margin-left:6px}details.edit[open] summary{margin-bottom:12px}
+.edTop{display:flex;gap:8px;margin-bottom:10px}
+.lz.st{background:rgba(124,140,255,.08);border-color:rgba(124,140,255,.25)}
 .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px}
 h2{font-size:13px;text-transform:uppercase;letter-spacing:.8px;color:var(--mut);margin:0 0 12px}
 .top{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;margin:0 0 8px}
@@ -100,7 +128,7 @@ h2{font-size:13px;text-transform:uppercase;letter-spacing:.8px;color:var(--mut);
 .pick{margin:-2px 0 4px 0}.pick button{text-align:left}
 .tag{font-size:10px;padding:2px 7px;border-radius:10px;margin-left:8px;font-weight:700;background:rgba(251,191,36,.15);color:var(--fix)}
 .sq{display:inline-block;width:20px;height:20px;border:2px solid var(--ciia);border-radius:6px;cursor:pointer}.sq.on{background:var(--ciia)}
-@media(max-width:860px){main{grid-template-columns:minmax(0,1fr);padding:10px;gap:12px}main .card:last-child{order:-1}.card{padding:12px}
+@media(max-width:860px){main{padding:10px}.card{padding:12px}#nowCard{padding:14px}.nowT{font-size:22px}.stp i{display:none}
  .it{grid-template-columns:92px minmax(0,1fr) auto;padding:9px 10px}.it .t{font-size:12px}.row{grid-template-columns:14px minmax(0,1fr) 62px 70px 34px 14px}html,body{overflow-x:hidden}}
 </style>
 </head>
@@ -108,8 +136,6 @@ h2{font-size:13px;text-transform:uppercase;letter-spacing:.8px;color:var(--mut);
 <header>
   <h1>Planer dnia</h1>
   <input class="ctl" type="date" id="date">
-  <select class="ctl" id="tpl"></select>
-  <button class="ctl" id="loadTpl">Wczytaj szablon</button>
   <button class="ctl" id="undoB" title="Cofnij (Ctrl+Z)">←</button>
   <button class="ctl" id="redoB" title="Ponów (Ctrl+Y)">→</button>
   <span style="flex:1"></span>
@@ -131,30 +157,38 @@ h2{font-size:13px;text-transform:uppercase;letter-spacing:.8px;color:var(--mut);
 <div class="rcard">
 <h3>Kolejka dnia</h3>
 <ol>
-<li><b>Brief</b> ~30 min, Telegram zamknięty</li>
-<li><b>Telegram</b> ~15 min: odpisać, zlecenia dla agentów, prośba o studio</li>
-<li><b>Mentoring, 2 lekcje</b> ~1h40. Studio zajęte → idziesz dalej, nagrywasz, jak się zwolni, i wracasz tam, gdzie skończyłeś</li>
-<li><b>Analiza spółki</b> 4× 30 min, codziennie: <b>1. blok = lekcja branży</b>, 2–4 = kolejne kawałki z zakładki 📊 Analiza. Między blokami max 10 min checku Telegrama</li>
-<li><b>PFM zadania + jedzenie</b> ~50 min</li>
-<li><b>Telegram</b> ~15 min: wyniki agentów, nowe zlecenia</li>
+<li><b>Start</b> 10:00–11:15: brief (Telegram zamknięty) + śniadanie, potem Telegram: zlecenia agentom, studio</li>
+<li><b>Mentoring, 2 lekcje</b> ~1h40. Studio odpada → przycisk 🎬, czas idzie na Projekty</li>
+<li><b>Analiza spółki</b> ~2,5h, codziennie: lekcja branży + 3 kawałki z 📊 Analiza. Między kawałkami max 10 min Telegrama</li>
+<li><b>PFM zadania + Telegram</b> ~50 min (wyniki agentów, jedzenie)</li>
 <li><b>DNA Rynków</b> 1 materiał ~30 min</li>
-<li><b>Projekty</b> ~30 min: Winston, YT, poprawki z Grzesiem, nowe pomysły</li>
+<li><b>Projekty</b>: Winston, YT, poprawki z Grzesiem, nowe pomysły</li>
 <li><b>CIIA 1h</b> na koniec dnia</li>
 <li><b>Dom: CIIA 2h</b></li>
 </ol>
 <p><b>Pn:</b> raporty HTML zamiast DNA i projektów · <b>Wt:</b> przygotowanie do live zamiast projektów, live 18:30, po live Telegram do 20:00 (10h w pracy), dom ~20:30, szybka kolacja, 1h CIIA (koniec ~21:45) · <b>Pt:</b> wieczór wolny</p>
 </div>
 <div class="rcard">
+<h3>Jak używać planera</h3>
+<ol>
+<li>Patrzysz tylko na kartę <b>TERAZ</b>: co robisz, jak, do kiedy</li>
+<li>Skończone → zielony przycisk <b>✓</b>. Planer sam pokaże następne</li>
+<li>Coś się zmieniło → przycisk pod kartą (studio, poślizg, Paweł, wcześniejsze wyjście). Planer sam przelicza i mówi, co wyciął</li>
+<li>Pomyłka? <b>←</b> cofa</li>
+<li>Ręczne zmiany (kolejność, czasy, nowe zadanie) → <b>✏️ Edytuj dzień</b> na dole</li>
+</ol>
+</div>
+<div class="rcard">
 <h3>Zasady</h3>
 <ul>
-<li><b>W trakcie punktu robisz tylko ten punkt.</b> Telegram tylko w punktach 2 i 6 i w krótkich checkach</li>
+<li><b>W trakcie punktu robisz tylko ten punkt.</b> Telegram tylko w startowym, w PFM i w krótkich checkach między kawałkami analizy</li>
 <li><b>Nie wiesz, co zrobić w punkcie?</b> Kliknij <b>(i)</b>: cel, kroki i kiedy gotowe</li>
 <li><b>Check max 10 min:</b> tylko sprawdzasz i dajesz następne zadanie. Dłuższe rzeczy → do „Projekty”. Skończysz wcześniej → wracasz od razu</li>
 <li><b>Coś wpadło?</b> Zapisujesz jedno zdanie. Sprawa Pawła → PFM zadania, twój pomysł → Projekty. Wyjątek: Paweł na już</li>
 <li><b>Dzień się przeciąga?</b> Najpierw tniesz projekty, potem DNA</li>
 <li><b>CIIA w pracy tylko 1h.</b> Reszta w domu</li>
 <li><b>Zawsze zostają:</b> poranek 1,5h, mentoring, analiza, 1h CIIA</li>
-<li><b>Plan B w 1 klik:</b> ⇄ przy zadaniu (np. mentoring bez studia → Projekty). Czas zostaje, zmienia się tylko zadanie</li>
+<li><b>Plan B w 1 klik:</b> przyciski „Coś się zmieniło?” albo ⇄ w ✏️ Edytuj. Czas zostaje, zmienia się tylko zadanie</li>
 <li><b>Nie nadrabiamy.</b> Coś przepadło (np. lekcje, bo studio zajęte)? Trudno, jutro kontynuujesz od miejsca, nie dokładasz zaległości</li>
 </ul>
 </div>
@@ -170,18 +204,22 @@ h2{font-size:13px;text-transform:uppercase;letter-spacing:.8px;color:var(--mut);
 </div>
 
 <main>
+  <section class="card" id="nowCard"></section>
+  <div class="chg"><span>Coś się zmieniło?</span><button id="chStudio">🎬 Studio odpada</button><button id="chLate">⏰ Jestem w tyle</button><button id="chPawel">⚡ Paweł na już</button><button id="chLeave">🏃 Wychodzę wcześniej</button></div>
+  <div id="msg" hidden></div>
   <section class="card">
-    <h2>Zadania</h2>
-    <div id="list"></div>
-    <div class="adds"><button class="addrow" id="add">+ Zadanie</button><button class="addrow c" id="addC">+ 30 min CIIA</button></div>
-  </section>
-  <section class="card">
-    <h2 id="dayTitle"></h2>
-    <div class="top"><span class="big" id="big"></span><span class="sub" id="sub"></span></div>
+    <div class="top"><h2 id="dayTitle" style="margin:0"></h2><span class="big" id="big"></span><span class="sub" id="sub"></span></div>
     <div class="prog"><i id="bar"></i></div>
+    <div class="secP" id="secP"></div>
+    <div class="tl" id="tl"></div><div class="tlL" id="tlL"></div>
     <div class="pl" id="plan"></div>
     <div id="warn"></div>
   </section>
+  <details class="card edit" id="editBox"><summary>✏️ Edytuj dzień <span class="sub">kolejność, czasy, nowe zadania, plan B ⇄, szablon</span></summary>
+    <div class="edTop"><select class="ctl" id="tpl"></select><button class="ctl" id="loadTpl">Wczytaj szablon</button></div>
+    <div id="list"></div>
+    <div class="adds"><button class="addrow" id="add">+ Zadanie</button><button class="addrow c" id="addC">+ 30 min CIIA</button></div>
+  </details>
 </main>
 <script>
 const $=s=>document.querySelector(s);
@@ -201,7 +239,7 @@ const START=()=>T("Start: brief, Telegram, zlecenia",75,"10:00");
 const OGARN=()=>T("Kawa, papieros, ogarnięcie się",25);
 const TG=(n)=>T("Telegram: odpisać, zlecenia, prośba o studio",n||20);
 const CHK=()=>T("Telegram – szybki check (max 10 min)",10);
-const AN=()=>[T("Nauka branży – 1 lekcja",30),CHK(),T("Analiza spółki (1/3)",30),CHK(),T("Analiza spółki (2/3)",30),CHK(),T("Analiza spółki (3/3)",30)];
+const AN=()=>[T("Analiza spółki: branża + 3 kawałki",150)]; // 4×30 min + krótkie checki Telegrama między kawałkami
 const MENT=()=>T("Mentoring – 2 lekcje",100);
 const PFM=()=>T("PFM zadania + Telegram (wyniki agentów)",50);
 const TG2=()=>T("Telegram: wyniki agentów, nowe zlecenia",15);
@@ -224,8 +262,8 @@ const TEMPLATES={
 const OVERRIDE={"2026-12-15":"śr","2026-12-16":"wt"}; // W51: live w środę zamiast wtorku
 const dayKey=d=>{if(OVERRIDE[d])return OVERRIDE[d];const w=new Date(d+"T12:00").getDay();return w===6?"sob":w===0?"nd":DNI[w]};
 let S;const KEY=d=>"planer4-"+d;
-const fresh=k=>({v:4,start:TEMPLATES[k].start,tasks:TEMPLATES[k].tasks()});
-function load(d){const raw=localStorage.getItem(KEY(d));S=raw?JSON.parse(raw):fresh(dayKey(d))}
+const fresh=k=>({v:5,start:TEMPLATES[k].start,tasks:TEMPLATES[k].tasks()});
+function load(d){const raw=localStorage.getItem(KEY(d));S=raw?JSON.parse(raw):fresh(dayKey(d));migrate()}
 function save(){localStorage.setItem(KEY($("#date").value),JSON.stringify(S))}
 
 function colorOf(name){const n=(name||"").replace(/\s*\(\d+\/\d+\)$/,"").trim().toLowerCase();if(/^ciia/.test(n))return"#34d399";
@@ -235,8 +273,9 @@ function colorOf(name){const n=(name||"").replace(/\s*\(\d+\/\d+\)$/,"").trim().
 // godziny poglądowe: po kolei według listy; zadanie z godziną startuje o tej godzinie
 let LES={};
 function assignLessons(){LES={};const cDone=JSON.parse(localStorage.getItem("planer-ciia")||"{}");const dDay=$("#date").value;const q=[];
- CIIA_DATA.forEach(ch=>ch.x.forEach(r=>{const k=ch.k+":"+r[0];if(!cDone[k]||cDone[k]===dDay)q.push({k,id:r[0],t:r[3],d:r[2],ch:ch.s+" "+ch.n})}));
- let qi=0;S.tasks.forEach(t=>{if(!isC(t))return;const mins=+t.dur||0;const out=[];let acc=0;
+ CIIA_DATA.forEach(ch=>ch.x.forEach(r=>{const k=ch.k+":"+r[0];if(!cDone[k]||cDone[k]===dDay)q.push({k,id:r[0],s:r[1],t:r[3],d:r[2],ch:ch.s+" "+ch.n,dt:cDone[k]===dDay})}));
+ let qi=0;S.tasks.forEach(t=>{if(!isC(t))return;
+   if(t.skip){const out=[];while(qi<q.length&&q[qi].dt)out.push(q[qi++]);LES[t.id]=out;return}const mins=+t.dur||0;const out=[];let acc=0;
    while(qi<q.length&&(acc===0||Math.abs(acc+q[qi].d/60-mins)<Math.abs(acc-mins))){acc+=q[qi].d/60;out.push(q[qi++])}
    LES[t.id]=out});}
 const effDur=x=>isC(x)&&LES[x.id]&&LES[x.id].length?Math.round(LES[x.id].reduce((a,l)=>a+l.d,0)/60):(+x.dur||0);
@@ -255,11 +294,11 @@ function startTimer(task){if(timer)clearInterval(timer.iv);const end=Date.now()+
 
 // --- cofnij / ponów ---
 let H=[],HI=-1,HDATE=null,restoring=false;
-function snapState(){return JSON.stringify({S,c:localStorage.getItem("planer-ciia")||"{}"})}
+function snapState(){return JSON.stringify({S,c:localStorage.getItem("planer-ciia")||"{}",a:localStorage.getItem("planer-analiza")||""})}
 function histPush(){if(restoring)return;const d=$("#date").value;if(HDATE!==d){H=[];HI=-1;HDATE=d}
  const st=snapState();if(HI>=0&&H[HI]===st)return;H=H.slice(0,HI+1);H.push(st);if(H.length>100)H.shift();HI=H.length-1;histBtns()}
 function histBtns(){const u=$("#undoB"),r=$("#redoB");if(!u)return;u.disabled=HI<=0;r.disabled=HI>=H.length-1;u.style.opacity=u.disabled?.4:1;r.style.opacity=r.disabled?.4:1}
-function histGo(i){if(i<0||i>=H.length)return;HI=i;const o=JSON.parse(H[i]);S=o.S;localStorage.setItem("planer-ciia",o.c);restoring=true;save();render();restoring=false;histBtns()}
+function histGo(i){if(i<0||i>=H.length)return;HI=i;const o=JSON.parse(H[i]);S=o.S;localStorage.setItem("planer-ciia",o.c);if(o.a)localStorage.setItem("planer-analiza",o.a);else if(o.a==="")localStorage.removeItem("planer-analiza");restoring=true;save();render();restoring=false;histBtns()}
 // --- ▶ start zadania: Jira „W trakcie” + timer TMetric (serwis Winstona przez tunel na PC, klucze zostają na serwerze) ---
 const API="http://127.0.0.1:18795";
 let JL=null,ACT=null,pickOpen=null,JMSG={};
@@ -291,6 +330,39 @@ function jPicker(name){const sb=document.createElement("div");sb.className="spli
  const c=sb.querySelector("[data-c]");if(c)c.onclick=()=>{jSet(name,null);pickOpen=null;render()};
  sb.querySelector(".x").onclick=()=>{pickOpen=null;render()};return sb}
 
+// --- sekcje, kroki, TERAZ ---
+function secList(){let sec="rano";const hb=S.tasks.some(t=>/^(brief|start: brief)/i.test(t.name||""));
+ return S.tasks.map(t=>{const n=(t.name||"").toLowerCase();if(/^(brief|start: brief)/.test(n))sec="praca";else if(isC(t)&&toMin(t.at)!==null&&toMin(t.at)>=18*60+30)sec="dom";return hb?sec:"dzien"})}
+const SECN={rano:"🌅 Rano",praca:"💼 Praca",dom:"🌙 Wieczór",dzien:"📅 Dzień"};
+const lek=n=>n+" "+(n===1?"lekcja":(n%10>=2&&n%10<=4&&(n%100<12||n%100>14))?"lekcje":"lekcji");
+const esc=s=>String(s||"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/"/g,"&quot;");
+const todayISO=()=>{const n=new Date();return new Date(n-n.getTimezoneOffset()*60000).toISOString().slice(0,10)};
+const nowMin=()=>{const n=new Date();return n.getHours()*60+n.getMinutes()};
+function anFlat(){const o=[];AN_STEPS.forEach(([st,items],si)=>items.forEach((it,ii)=>o.push({k:si+"."+ii,t:it.t,i:it.i})));return o}
+// zadania z krokami (odhaczasz krok po kroku); analiza: kroki 2–4 = kolejne kawałki z 📊 Analiza
+function stepsOf(t){const n=(t.name||"").trim();
+ if(/^start: brief/i.test(n))return[{l:"Brief: czytaj „Dla Oskara”, zapisz 3 zdania (Telegram zamknięty) + śniadanie"},{l:"Telegram: odpisz, daj zlecenia agentom, poproś o studio"}];
+ if(/^mentoring/i.test(n))return[{l:"Nagraj lekcję 1"},{l:"Nagraj lekcję 2"}];
+ if(/^analiza spółki:/i.test(n)){const a=anLoad(),fl=anFlat(),ak=t.ak||[],sd=t.sd||[];const used=new Set(ak.filter(Boolean));
+   const free=fl.filter(x=>!a.done[x.k]&&!used.has(x.k));let fi=0;
+   return[{l:"Nauka branży: 1 lekcja + 1 wniosek"},...[1,2,3].map(j=>{
+     if(ak[j]){const x=fl.find(y=>y.k===ak[j]);return x?{l:`${a.co}: ${x.t}`,k:x.k,i:x.i}:{l:"Analiza: kawałek "+j}}
+     if(sd[j])return{l:"Analiza: kawałek "+j};const x=free[fi++];return x?{l:`${a.co}: ${x.t}`,k:x.k,i:x.i}:{l:"Analiza: kawałek "+j}})]}
+ return null}
+function stepSet(t,j,on){const st=stepsOf(t);if(!st)return;t.sd=t.sd||[];if(!!t.sd[j]===on)return;t.sd[j]=on;
+ if(st[j].k){const a=anLoad();t.ak=t.ak||[];if(on){a.done[st[j].k]=true;t.ak[j]=st[j].k}else{delete a.done[st[j].k];t.ak[j]=null}anSave(a)}
+ t.done=st.every((_,i)=>t.sd[i])}
+function lesToggle(k){const d=JSON.parse(localStorage.getItem("planer-ciia")||"{}");d[k]=d[k]?0:$("#date").value;localStorage.setItem("planer-ciia",JSON.stringify(d))}
+const lessonHTML=(ls,cDone)=>ls.length?`<div class="les">${ls.map(l=>`<span class="lz" data-k="${l.k}" title="${esc(l.ch)}"><span class="ck${cDone[l.k]?" on":""}" style="--c:var(--ciia);width:14px;height:14px;border-radius:4px"></span>${l.id} ${esc(l.t)} <i>${Math.max(1,Math.round(l.d/60))}′</i></span>`).join("")}</div>`:"";
+// ▶ Jira/TMetric (logika Winstona bez zmian, tylko wydzielona, żeby działała też w karcie TERAZ)
+function jInfo(g){const gn=g.items[0].name,jf=!g.c&&g.sec==="praca"?jFor(gn):"-",on=jOn(gn);
+ return{gn,jf,on,jm:JMSG[jNorm(gn)],
+  jb:jf==="-"?"":`<button class="jp${on?" on":""}" title="${on?"zatrzymaj timer TMetric":jf?"włącz: Jira „W trakcie” + timer TMetric":"wybierz kartę z Jiry i włącz"}">${on?"■":"▶"}</button>`,
+  jkey:jf&&jf!=="-"&&jf.key?`<span class="jk" title="zmień kartę w Jirze">${jf.key}</span>`:""}}
+function jBind(el,J,ik){const b=el.querySelector(".jp");if(b)b.onclick=e=>{e.stopPropagation();if(J.on)return jStop(J.gn);if(J.jf)return jStart(J.gn);if(JL===null)jLoad();pickOpen=pickOpen===ik?null:ik;render()};
+ const k=el.querySelector(".jk");if(k)k.onclick=e=>{e.stopPropagation();if(JL===null)jLoad();pickOpen=pickOpen===ik?null:ik;render()}}
+
+let CUR=null;
 function render(){
  const L=$("#list");L.innerHTML="";const {r,warns}=times();
  S.tasks.forEach((t,i)=>{
@@ -311,67 +383,59 @@ function render(){
    L.appendChild(row);
    if(swapOpen===t.id){const sb=document.createElement("div");sb.className="splitbar";
      const opts=["Projekty (Winston, YT, poprawki, pomysły)","Analiza spółki","Nauka branży – 1 lekcja","PFM zadania + Telegram (wyniki agentów)","DNA Rynków – 1 materiał","CIIA"];
-     sb.innerHTML=`<span>Zamień „${(t.name||"").replace(/</g,"&lt;")}” (${t.dur} min) na:</span>`+opts.map((o,k)=>`<button data-k="${k}">${o.split(" (")[0].split(" –")[0]}</button>`).join("")+`<button class="x">anuluj</button>`;
+     sb.innerHTML=`<span>Zamień „${esc(t.name)}” (${t.dur} min) na:</span>`+opts.map((o,k)=>`<button data-k="${k}">${o.split(" (")[0].split(" –")[0]}</button>`).join("")+`<button class="x">anuluj</button>`;
      sb.querySelectorAll("[data-k]").forEach(b=>b.onclick=()=>{const o=opts[+b.dataset.k];swapOpen=null;
-       if(o==="CIIA"){const n=Math.max(1,Math.round(t.dur/30));S.tasks.splice(i,1,...Array.from({length:n},()=>T("CIIA",30)))}else{t.name=o+(/^projekty|^analiza/i.test(o)?"":"");t.at=""}
+       if(o==="CIIA"){S.tasks.splice(i,1,T("CIIA",t.dur))}else{t.name=o;t.at="";t.sd=[];t.ak=[]}
        save();render()});
      sb.querySelector(".x").onclick=()=>{swapOpen=null;render()};L.appendChild(sb)}
    if(splitOpen===t.id){const sb=document.createElement("div");sb.className="splitbar";
-     sb.innerHTML=`<span>Podziel „${(t.name||"").replace(/</g,"&lt;")}” na:</span>`+[2,3,4,5,6].map(n=>`<button data-n="${n}">${n}× ${Math.round(t.dur/n/5)*5||5} min</button>`).join("")+`<button class="x">anuluj</button>`;
+     sb.innerHTML=`<span>Podziel „${esc(t.name)}” na:</span>`+[2,3,4,5,6].map(n=>`<button data-n="${n}">${n}× ${Math.round(t.dur/n/5)*5||5} min</button>`).join("")+`<button class="x">anuluj</button>`;
      sb.querySelectorAll("[data-n]").forEach(b=>b.onclick=()=>{splitOpen=null;splitTask(i,+b.dataset.n)});
      sb.querySelector(".x").onclick=()=>{splitOpen=null;render()};L.appendChild(sb)}
  });
- // plan dnia (prawa strona): kolejne bloki CIIA łączone w jeden wiersz z kratkami
- const P=$("#plan");P.innerHTML="";const groups=[];
- S.tasks.forEach((t,i)=>{const g=groups[groups.length-1];
-   const e=r[i]+effDur(t);
-   if(isC(t)&&!t.at&&g&&g.c){g.items.push(t);g.e=e}else groups.push({c:isC(t),fix:!!t.at,s:r[i],e,items:[t]})});
- const firstOpen=groups.findIndex(g=>g.items.some(t=>!t.done));
- // przydział lekcji CIIA do bloków: kolejne nieodhaczone lekcje z 📚, ~30 min na blok, bez urywania lekcji
- const cDone=JSON.parse(localStorage.getItem("planer-ciia")||"{}");const lq=[];
- const dDay=$("#date").value;CIIA_DATA.forEach(ch=>ch.x.forEach(r=>{const k=ch.k+":"+r[0];if(!cDone[k]||cDone[k]===dDay)lq.push({k,id:r[0],t:r[3],d:r[2],ch:ch.s+" "+ch.n})}));
- let lqi=0;const take=mins=>{const out=[];let acc=0;while(lqi<lq.length&&(acc===0||acc+lq[lqi].d/60<=mins+8)){acc+=lq[lqi].d/60;out.push(lq[lqi++]);if(acc>=mins-5)break}return out};
- const lessonHTML=ls=>ls.length?`<div class="les">${ls.map(l=>`<span class="lz" data-k="${l.k}" title="${l.ch}"><span class="ck${cDone[l.k]?" on":""}" style="--c:var(--ciia);width:14px;height:14px;border-radius:4px"></span>${l.id} ${l.t} <i>${Math.max(1,Math.round(l.d/60))}′</i></span>`).join("")}</div>`:"";
- let sec="rano";const secOf=g=>{const t0=g.items[0],n=(t0.name||"").toLowerCase();if(/^(brief|start: brief)/.test(n))return"praca";if(isC(t0)&&toMin(t0.at)!==null&&toMin(t0.at)>=18*60+30)return"dom";return null};
- const SECN={rano:"🌅 Rano",praca:"💼 Praca",dom:"🌙 Wieczór"};let lastSec=null;
- const planL=[];groups.forEach(g=>{g.ls=g.c?g.items.flatMap(t=>LES[t.id]||[]):[];planL.push(...g.ls)});
- const gDone=g=>g.c?(g.ls.length>0&&g.ls.every(l=>cDone[l.k])):g.items.every(t=>t.done);
- const firstOpen2=groups.findIndex(g=>!gDone(g));
+ // grupy: kolejne bloki CIIA bez godziny łączone w jeden punkt
+ const SEC=secList();const P=$("#plan");P.innerHTML="";const groups=[];
+ S.tasks.forEach((t,i)=>{const g=groups[groups.length-1];const e=r[i]+effDur(t);
+   if(isC(t)&&!t.at&&g&&g.c&&g.sec===SEC[i]){g.items.push(t);g.e=e}else groups.push({c:isC(t),fix:!!t.at,s:r[i],e,items:[t],i0:i,sec:SEC[i]})});
+ const cDone=JSON.parse(localStorage.getItem("planer-ciia")||"{}");
+ groups.forEach(g=>{g.ls=g.c?g.items.flatMap(t=>LES[t.id]||[]):[];g.done=g.items.every(t=>t.done)||(g.c&&g.ls.length>0&&g.ls.every(l=>cDone[l.k]))});
+ const planL=groups.flatMap(g=>g.ls);
+ const cur=groups.findIndex(g=>!g.done);CUR=cur>=0?groups[cur]:null;
+ const today=$("#date").value===todayISO(),nm=nowMin();
+ renderNow(groups,cur,today,nm,cDone);
+ const secs=[...new Set(groups.map(g=>g.sec))];
+ $("#secP").innerHTML=secs.map(s=>{const gs=groups.filter(g=>g.sec===s),d=gs.filter(g=>g.done).length;return`<span class="${d===gs.length?"ok":""}">${SECN[s]} ${d===gs.length?"✅":d+"/"+gs.length}</span>`}).join("");
+ renderBar(groups,cur,today,nm);
+ let lastSec=null,nowDrawn=!today;
+ const nowLine=()=>{const nl=document.createElement("div");nl.className="nowLine";nl.textContent="teraz "+toHM(nm);P.appendChild(nl);nowDrawn=true};
  groups.forEach((g,gi)=>{
-   const ns=secOf(g);if(ns)sec=ns;
-   if(S.tasks.some(t=>/^(brief|start: brief)/i.test(t.name))&&sec!==lastSec){const h=document.createElement("div");h.className="secH";h.textContent=SECN[sec];P.appendChild(h);lastSec=sec}
-   const ls=g.ls;
-   const all=g.c?(ls.length>0&&ls.every(l=>cDone[l.k])):g.items.every(t=>t.done);const el=document.createElement("div");
-   el.className="it"+(g.c?" ciia":"")+(all?" done":"")+(gi===firstOpen2?" now":"");
-   if(!g.c)el.style.setProperty("--c",colorOf(g.items[0].name));
-   const lm=Math.round(ls.reduce((a,l)=>a+l.d,0)/60);const name=g.c?`CIIA · ${ls.length} lekcji · ~${lm} min`:(g.items[0].name||"(bez nazwy)");
-   const tag=g.fix&&!g.c?'<span class="tag">stałe</span>':"";
-   let ctl;
-   if(g.c){
-     ctl=""}
-   else ctl=`<span class="ck${all?" on":""}"></span>`;
-   const inf=infoFor(g.items[0].name);const ik="p"+g.items[0].id;
-   // ▶ tylko w części „Praca” (od Briefu do powrotu do domu), poza CIIA i wierszami oznaczonymi „bez Jiry”
-   const gn=g.items[0].name,jf=!g.c&&sec==="praca"?jFor(gn):"-",on=jOn(gn),jm=JMSG[jNorm(gn)];
-   const jb=jf==="-"?"":`<button class="jp${on?" on":""}" title="${on?"zatrzymaj timer TMetric":jf?"włącz: Jira „W trakcie” + timer TMetric":"wybierz kartę z Jiry i włącz"}">${on?"■":"▶"}</button>`;
-   const jkey=jf&&jf!=="-"&&jf.key?`<span class="jk" title="zmień kartę w Jirze">${jf.key}</span>`:"";
-   el.innerHTML=`<span class="t">${g.fix?"":"~"}${toHM(g.s)}–${toHM(g.e)}</span><span class="n">${name}${tag}${inf?`<button class="ib" title="instrukcja">i</button>`:""}${jkey}</span><span class="cx">${jb}${ctl}</span>`+(jm?`<span class="jmsg${jm.err?" err":""}">${jm.t}</span>`:"")+lessonHTML(ls)+(inf&&openInfo===ik?infoHTML(inf):"");
-   const jpb=el.querySelector(".jp");if(jpb)jpb.onclick=e=>{e.stopPropagation();if(on)return jStop(gn);if(jf)return jStart(gn);if(JL===null)jLoad();pickOpen=pickOpen===ik?null:ik;render()};
-   const jk=el.querySelector(".jk");if(jk)jk.onclick=e=>{e.stopPropagation();if(JL===null)jLoad();pickOpen=pickOpen===ik?null:ik;render()};
-   el.querySelectorAll(".lz").forEach(z=>z.onclick=e=>{e.stopPropagation();const d=JSON.parse(localStorage.getItem("planer-ciia")||"{}");d[z.dataset.k]=d[z.dataset.k]?0:$("#date").value;localStorage.setItem("planer-ciia",JSON.stringify(d));render()});
+   if(!nowDrawn&&g.s>nm)nowLine();
+   if(g.sec!==lastSec&&g.sec!=="dzien"){const h=document.createElement("div");h.className="secH";h.textContent=SECN[g.sec];P.appendChild(h)}lastSec=g.sec;
+   const t0=g.items[0],ls=g.ls,all=g.done,sk=g.items.every(t=>t.skip);
+   const el=document.createElement("div");el.className="it"+(g.c?" ciia":"")+(all?" done":"")+(gi===cur?" now":"");
+   if(!g.c)el.style.setProperty("--c",colorOf(t0.name));
+   const lm=Math.round(ls.reduce((a,l)=>a+l.d,0)/60);
+   const name=g.c?`CIIA · ${lek(ls.length)} · ~${lm} min`:esc(t0.name||"(bez nazwy)");
+   const tag=(g.fix&&!g.c?'<span class="tag">stałe</span>':"")+(sk?'<span class="tag">pominięte</span>':"");
+   const st=g.c?null:stepsOf(t0);const ctl=g.c?"":`<span class="ck${all?" on":""}"></span>`;
+   const inf=infoFor(t0.name),ik="p"+t0.id,J=jInfo(g);
+   const chips=g.c?lessonHTML(ls,cDone):st?`<div class="les">${st.map((x,j)=>`<span class="lz st" data-j="${j}"><span class="ck${(t0.sd||[])[j]?" on":""}" style="--c:var(--acc);width:14px;height:14px;border-radius:4px"></span>${esc(x.l)}</span>`).join("")}</div>`:"";
+   el.innerHTML=`<span class="t">${g.fix?"":"~"}${toHM(g.s)}–${toHM(g.e)}</span><span class="n">${name}${tag}${inf?`<button class="ib" title="instrukcja">i</button>`:""}${J.jkey}</span><span class="cx">${J.jb}${ctl}</span>`+(J.jm&&gi!==cur?`<span class="jmsg${J.jm.err?" err":""}">${J.jm.t}</span>`:"")+chips+(inf&&openInfo===ik?infoHTML(inf):"");
+   jBind(el,J,ik);
+   el.querySelectorAll(".lz[data-k]").forEach(z=>z.onclick=e=>{e.stopPropagation();lesToggle(z.dataset.k);render()});
+   el.querySelectorAll(".lz[data-j]").forEach(z=>z.onclick=e=>{e.stopPropagation();const j=+z.dataset.j;stepSet(t0,j,!(t0.sd||[])[j]);save();render()});
    const ib=el.querySelector(".ib");if(ib)ib.onclick=e=>{e.stopPropagation();openInfo=openInfo===ik?null:ik;render()};
-   el.querySelectorAll(".sq").forEach(q=>q.onclick=()=>{const t=S.tasks.find(x=>x.id===q.dataset.id);t.done=!t.done;save();render()});
-   const ck=el.querySelector(".cx > .ck");if(ck)ck.onclick=()=>{g.items.forEach(t=>t.done=!all);save();render()};
-   const go=el.querySelector("[data-go]");if(go)go.onclick=()=>startTimer(g.items.find(t=>!t.done));
-   const st=el.querySelector("[data-stop]");if(st)st.onclick=()=>{clearInterval(timer.iv);timer=null;document.title="Planer dnia";render()};
+   const ck=el.querySelector(".cx > .ck");if(ck)ck.onclick=()=>{g.items.forEach(t=>{const s2=stepsOf(t);if(s2)s2.forEach((_,j)=>stepSet(t,j,!all));t.done=!all;if(all)t.skip=false});save();render()};
    P.appendChild(el);
-   if(pickOpen===ik)P.appendChild(jPicker(gn));
+   if(pickOpen===ik&&gi!==cur)P.appendChild(jPicker(J.gn));
  });
- // licznik: lekcje CIIA zaplanowane na dziś (postęp = lekcje, czas tylko orientacyjnie)
+ if(!nowDrawn&&groups.length)nowLine();
+ const hasW=SEC.includes("praca");["chStudio","chPawel","chLeave"].forEach(id=>$("#"+id).hidden=!hasW);
+ // licznik: lekcje CIIA zaplanowane na dziś
  const pd=planL.filter(l=>cDone[l.k]);const mm=a=>Math.round(a.reduce((x,l)=>x+l.d,0)/60);
  const A=planL.length,D=pd.length;const hh=m=>Math.floor(m/60)+"h"+String(m%60).padStart(2,"0");
- $("#big").textContent=`CIIA ${D} / ${A} lekcji`;
- $("#sub").textContent=D>=A&&A?"plan na dziś zrobiony 💪":`~${hh(mm(pd))} z ~${hh(mm(planL))} · nie zrobisz wszystkiego? reszta sama przejdzie na jutro`;
+ $("#big").textContent=`CIIA ${D} / ${lek(A)}`;
+ $("#sub").textContent=D>=A&&A?"plan na dziś zrobiony 💪":`~${hh(mm(pd))} z ~${hh(mm(planL))} · czego nie zrobisz, przejdzie na jutro`;
  $("#bar").style.width=(A?D/A*100:0)+"%";
  $("#warn").innerHTML=warns.map(w=>`<p class="warn">⚠ ${w}</p>`).join("");
  const d=new Date($("#date").value+"T12:00");
@@ -379,12 +443,85 @@ function render(){
  histPush();
 }
 
+function renderNow(groups,cur,today,nm,cDone){const N=$("#nowCard");
+ if(cur<0){N.innerHTML=`<div class="nowLbl"><span>Teraz</span></div><div class="nowT">Dzień zrobiony 💪</div><div class="nowTime">Wszystko odhaczone. Ekrany off 22:30, łóżko 22:45.</div>`;return}
+ const g=groups[cur],t0=g.items[0],ik="p"+t0.id,J=jInfo(g),inf=infoFor(t0.name);
+ const st=g.c?null:stepsOf(t0);
+ let late="";if(today){if(nm>g.e+5)late=` · <span class="late">⏱ ~${nm-g.e} min po planie</span>`;else if(nm>=g.s&&nm<=g.e)late=` · zostało ~${g.e-nm} min`;else if(nm<g.s)late=` · start za ${g.s-nm} min`}
+ const title=g.c?(g.sec==="rano"?"CIIA: poranna nauka":g.sec==="dom"?"CIIA: wieczorna nauka":"CIIA"):esc(t0.name);
+ let rows="",goL="✓ Zrobione → dalej";
+ if(g.c){const nx=g.ls.findIndex(l=>!cDone[l.k]);if(nx>=0)goL="✓ Lekcja zrobiona";
+   rows=g.ls.map((l,j)=>`<div class="stp${cDone[l.k]?" on":""}${j===nx?" nx":""}" data-k="${l.k}"><span class="ck${cDone[l.k]?" on":""}" style="--c:var(--ciia)"></span><span>${l.id} ${esc(l.t)}</span><i>${esc(l.ch)} · od ${hms(l.s)} · ${Math.max(1,Math.round(l.d/60))} min</i></div>`).join("")}
+ else if(st){const sd=t0.sd||[];const nx=st.findIndex((_,j)=>!sd[j]);if(nx>=0)goL="✓ Krok zrobiony";
+   rows=st.map((x,j)=>`<div class="stp${sd[j]?" on":""}${j===nx?" nx":""}" data-j="${j}"><span class="ck${sd[j]?" on":""}" style="--c:var(--acc)"></span><span>${j+1}. ${esc(x.l)}</span>${x.i?`<button class="ib" data-i="${x.k}" title="co dokładnie zrobić">i</button>`:""}</div>${x.i&&openInfo==="s"+x.k?infoHTML(x.i):""}`).join("")}
+ const infoB=inf?`<div class="nowInfo"><div>🎯 ${inf.cel}</div>${(g.c||st)?"":`<ol>${inf.kroki.map(k=>`<li>${k}</li>`).join("")}</ol>`}<div class="sub">✅ Gotowe, gdy: ${inf.gotowe}</div></div>`:"";
+ const nx1=groups.slice(cur+1).filter(x=>!x.done).slice(0,2);
+ const nm2=x=>x.c?`CIIA (${lek(x.ls.length)})`:esc(x.items[0].name);
+ N.innerHTML=`<div class="nowLbl"><span>▶ Teraz · ${SECN[g.sec]}</span>${J.jkey}</div>
+  <div class="nowT">${title}</div><div class="nowTime">${g.fix?"":"~"}${toHM(g.s)}–${toHM(g.e)}${late}</div>
+  ${infoB}${rows?`<div class="nowSteps">${rows}</div>`:""}
+  ${J.jm?`<div class="jmsg${J.jm.err?" err":""}">${J.jm.t}</div>`:""}
+  <div class="nowAct"><button class="goBtn">${goL}</button>${J.jb.replace('class="jp','class="jp big').replace(/>▶</,">▶ Jira + TMetric<").replace(/>■</,">■ Stop TMetric<")}<button class="skipBtn" title="Nie robisz tego dziś. Nie nadrabiamy: jutro dalej od miejsca.">⏭ Pomiń</button></div>
+  ${nx1.length?`<div class="nextL">Potem: ${nx1.map(x=>`<b>${nm2(x)}</b> ~${toHM(x.s)}`).join(" · ")}</div>`:""}`;
+ jBind(N,J,ik);
+ if(pickOpen===ik)N.appendChild(jPicker(J.gn));
+ N.querySelectorAll(".stp[data-k]").forEach(z=>z.onclick=()=>{lesToggle(z.dataset.k);render()});
+ N.querySelectorAll(".stp[data-j]").forEach(z=>z.onclick=()=>{const j=+z.dataset.j;stepSet(t0,j,!(t0.sd||[])[j]);save();render()});
+ N.querySelectorAll(".ib[data-i]").forEach(b=>b.onclick=e=>{e.stopPropagation();const k="s"+b.dataset.i;openInfo=openInfo===k?null:k;render()});
+ N.querySelector(".goBtn").onclick=()=>{
+   if(g.c){const l=g.ls.find(l=>!cDone[l.k]);if(l)lesToggle(l.k);else g.items.forEach(t=>t.done=true)}
+   else if(st){const j=st.findIndex((_,j)=>!(t0.sd||[])[j]);if(j>=0)stepSet(t0,j,true);else t0.done=true}
+   else g.items.forEach(t=>t.done=true);
+   save();render()};
+ N.querySelector(".skipBtn").onclick=()=>{g.items.forEach(t=>{t.done=true;t.skip=true});save();render();say(`⏭ Pominięte: ${nm2(g)}. Nie nadrabiamy, jutro dalej od miejsca. Cofnij: ←`)};
+}
+
+function renderBar(groups,cur,today,nm){const B=$("#tl");if(!groups.length){B.innerHTML="";$("#tlL").innerHTML="";return}
+ const ds=groups[0].s,de=Math.max(...groups.map(g=>g.e)),sp=Math.max(1,de-ds),inR=today&&nm>=ds&&nm<=de;
+ B.innerHTML=groups.map((g,gi)=>`<i class="${g.done?"d":""}${gi===cur?" c":""}" title="${toHM(g.s)} ${g.c?"CIIA":esc(g.items[0].name)}" style="left:${(g.s-ds)/sp*100}%;width:${(g.e-g.s)/sp*100}%;background:${g.c?"var(--ciia)":colorOf(g.items[0].name)}"></i>`).join("")+(inR?`<b style="left:${(nm-ds)/sp*100}%"></b>`:"");
+ $("#tlL").innerHTML=`<span>${toHM(ds)}</span>${inR?`<span style="color:var(--red)">teraz ${toHM(nm)}</span>`:""}<span>${toHM(de)}</span>`}
+
+// --- „coś się zmieniło?” ---
+function say(h){const m=$("#msg");m.innerHTML=h;m.hidden=false;clearTimeout(say.t);say.t=setTimeout(()=>m.hidden=true,20000)}
+const shortN=n=>(n||"").split(" (")[0].split(" –")[0].split(":")[0];
+// tniemy od najmniej ważnych (zasada: najpierw projekty, potem DNA); tylko nieodhaczone
+function cutMin(m){const out=[];let left=m;
+ for(const re of [/^projekty/i,/^dna/i])for(const t of S.tasks){if(left<=0)break;if(t.done||!re.test(t.name||""))continue;const c=Math.min(left,+t.dur||0);if(!c)continue;t.dur-=c;left-=c;out.push(`${shortN(t.name)} −${c} min`)}
+ S.tasks=S.tasks.filter(t=>isC(t)||t.done||+t.dur>0);return{out,left}}
+function insertNow(p){const i=CUR?CUR.i0:S.tasks.length;const c0=CUR&&CUR.items[0];if(c0&&c0.at){p.at=c0.at;c0.at=""}S.tasks.splice(i,0,p)}
+function chStudio(){const t=S.tasks.find(t=>!t.done&&/^mentoring/i.test(t.name||""));if(!t)return say("Nie ma dziś nieodhaczonego mentoringu.");
+ const d=t.dur;t.name="Projekty (Winston, YT, poprawki, pomysły)";t.sd=[];save();render();say(`🎬 Mentoring → Projekty (${d} min). Studio się zwolni? Kliknij ← (cofnij).`)}
+function chLate(){let m=30;if($("#date").value===todayISO()&&CUR){const l=nowMin()-CUR.e;if(l>=10)m=Math.round(l/5)*5}
+ const v=prompt("Ile minut jesteś w tyle?",m);if(v===null)return;m=parseInt(v)||0;if(m<=0)return;
+ const p=T("⏱ Poślizg",m);p.done=true;insertNow(p);const {out,left}=cutMin(m);save();render();
+ say(`⏰ Plan przesunięty o ${m} min. `+(out.length?`Wyciąłem: ${out.join(", ")}. `:"")+(left>0?`${left} min nie było z czego wyciąć, koniec dnia przesuwa się o tyle. `:"Koniec dnia bez zmian. ")+"Cofnij: ←")}
+function chPawel(){const v=prompt("Co od Pawła? (krótko)","");if(v===null)return;
+ const p=T("⚡ "+(v.trim()||"Pilne od Pawła"),30);insertNow(p);const {out,left}=cutMin(30);save();render();
+ say(`⚡ Dodane jako TERAZ (30 min, zmienisz w ✏️). `+(out.length?`Żeby dzień się nie wydłużył, wyciąłem: ${out.join(", ")}. `:"")+(left>0?`Dzień dłuższy o ~${left} min. `:"")+"Cofnij: ←")}
+function chLeave(){const v=prompt("O której wychodzisz z pracy? (np. 16:30)","");if(!v)return;const lv=toMin(v.trim().replace(".",":"));if(lv===null||isNaN(lv))return say("Nie rozumiem godziny. Wpisz np. 16:30.");
+ const {r}=times();const SEC=secList();let we=-1;S.tasks.forEach((t,i)=>{if(SEC[i]==="praca")we=r[i]+effDur(t)});
+ if(we<0)return say("Dziś nie ma części „Praca”.");
+ const over=we-lv;if(over<=0)return say(`🏃 Mieścisz się: praca kończy się ~${toHM(we)}.`);
+ const {out,left}=cutMin(over);let rest=left;
+ if(rest>0){const S2=secList();const ev=S.tasks.find((x,i)=>S2[i]==="dom"&&isC(x));
+   S.tasks.filter((t,i)=>S2[i]==="praca"&&isC(t)&&!t.done&&!t.at).forEach(t=>{if(rest<=0)return;const c=Math.min(rest,+t.dur||0);t.dur-=c;rest-=c;if(ev){ev.dur+=c;out.push(`CIIA ${c} min → wieczór`)}else out.push(`CIIA −${c} min`)});
+   S.tasks=S.tasks.filter(t=>t.done||+t.dur>0)}
+ save();render();say(`🏃 Wyjście ${toHM(lv)}. `+(out.length?`Zmiany: ${out.join(", ")}. `:"")+(rest>0?`Dalej ~${rest} min za dużo: wybierz w ✏️ Edytuj dzień, co wypada. `:"")+"Cofnij: ←")}
+// stare dni: „Nauka branży + 3× check + 3× analiza” → jeden punkt z 4 krokami
+function migrate(){if((S.v||4)>=5)return;const i=S.tasks.findIndex(t=>/^nauka bran/i.test(t.name||""));
+ if(i>=0){let j=i+1;while(j<S.tasks.length&&/^(telegram . szybki|analiza spółki \(\d\/3\))/i.test(S.tasks[j].name||""))j++;
+  const part=S.tasks.slice(i,j),main=part.filter(t=>!/^telegram . szybki/i.test(t.name||""));
+  if(main.length>1){const nt=T("Analiza spółki: branża + 3 kawałki",part.reduce((a,t)=>a+(+t.dur||0),0),part[0].at);nt.sd=main.map(t=>!!t.done);nt.done=nt.sd.length>=4&&nt.sd.every(Boolean);S.tasks.splice(i,j-i,nt)}}
+ try{const m=jMap();if(m["analiza spółki"]&&!m["analiza spółki: branża + 3 kawałki"])jSet("Analiza spółki: branża + 3 kawałki",m["analiza spółki"])}catch(e){}
+ S.v=5;save()}
+
 let splitOpen=null,swapOpen=null;
 function splitTask(i,n){const t=S.tasks[i];if(!n||n<2)return;const base=t.name.replace(/\s*\(\d+\/\d+\)$/,"");const each=Math.max(5,Math.round(t.dur/n/5)*5);
  const parts=Array.from({length:n},(_,k)=>({id:uid(),name:`${base} (${k+1}/${n})`,dur:k<n-1?each:Math.max(5,t.dur-each*(n-1)),at:k===0?t.at:"",done:false}));
  S.tasks.splice(i,1,...parts);save();render()}
+let draggingNow=false;
 function startDrag(e,row){
- e.preventDefault();const L=$("#list");const rect=row.getBoundingClientRect();const offY=e.clientY-rect.top;
+ e.preventDefault();draggingNow=true;const L=$("#list");const rect=row.getBoundingClientRect();const offY=e.clientY-rect.top;
  const ghost=row.cloneNode(true);ghost.classList.add("drag");ghost.style.width=rect.width+"px";ghost.style.left=rect.left+"px";ghost.style.top=rect.top+"px";
  document.body.appendChild(ghost);row.classList.add("ph");
  const move=ev=>{ghost.style.top=(ev.clientY-offY)+"px";
@@ -395,7 +532,7 @@ function startDrag(e,row){
      [...L.children].forEach(x=>{const d=first.get(x)-x.getBoundingClientRect().top;if(d){x.style.transition="none";x.style.transform=`translateY(${d}px)`;
        requestAnimationFrame(()=>{x.style.transition="transform .16s ease";x.style.transform=""})}})}
    if(ev.clientY<60)window.scrollBy(0,-12);else if(ev.clientY>innerHeight-40)window.scrollBy(0,12)};
- const up=()=>{document.removeEventListener("pointermove",move);document.removeEventListener("pointerup",up);ghost.remove();row.classList.remove("ph");
+ const up=()=>{draggingNow=false;document.removeEventListener("pointermove",move);document.removeEventListener("pointerup",up);ghost.remove();row.classList.remove("ph");
    const order=[...L.children].map(x=>x.dataset.id);S.tasks.sort((a,b)=>order.indexOf(a.id)-order.indexOf(b.id));save();render()};
  document.addEventListener("pointermove",move);document.addEventListener("pointerup",up);
 }
@@ -408,7 +545,9 @@ $("#date").onchange=()=>{load($("#date").value);$("#tpl").value=dayKey($("#date"
 // --- misje: instrukcje (i) ---
 const I=(cel,kroki,gotowe)=>({cel,kroki,gotowe});
 const INFO=[
- [/^start: brief/i,I("Wejść w dzień: brief, potem agenci.",["Brief (Telegram zamknięty) + śniadanie","Telegram: odpisać, zlecenia agentom, prośba o studio","Kawa, papieros","O ~11:15 mentoring"],"agenci mają zadania, studio zamówione")],
+ [/^start: brief/i,I("Wejść w dzień: brief, potem agenci.",["Brief (Telegram zamknięty) + śniadanie","Telegram: odpisać, zlecenia agentom, prośba o studio","O ~11:15 mentoring"],"agenci mają zadania, studio zamówione")],
+ [/^⚡/,I("Sprawa od Pawła na już.",["Rób tylko to","Skończone → ✓ i wracasz do planu"],"sprawa załatwiona albo wiesz, na kogo czeka")],
+ [/^analiza spółki:/i,I("Codziennie: 1 lekcja branży + 3 kawałki analizy, po ok. 30 min.",["Krok 1: lekcja z serii branżowej, zapisz 1 wniosek","Kroki 2–4: kolejne kawałki z 📊 Analiza ((i) przy kawałku = co dokładnie zrobić)","Między kawałkami max 10 min Telegrama: tylko sprawdzić agentów i dać następne zadanie","Brak teczki do kawałka? Zleć krok Winstonowi i weź następny, który się da"],"4 kroki odhaczone")],
  [/^brief/i,I("Zrozumieć, co się dzieje na rynku, zanim zaczniesz dzień.",["Telegram zostaje zamknięty","Otwórz poranny brief, czytaj sekcję „Dla Oskara”","Zapisz 3 zdania: co się stało → dlaczego → co to znaczy dla portfeli","Pojęcie, którego nie rozumiesz → zapisz na później (Winston/Grzesiu)"],"masz zapisane 3 zdania")],
  [/^telegram: odpisa/i,I("Ruszyć agentów i ustalić studio, żeby pracowali, kiedy ty robisz swoje.",["Napisz do montażystki: studio na nagrania","Daj Winstonowi następny krok analizy spółki (zakładka 📊)","Daj zadania innym agentom, jeśli coś czeka","Odpisz na zaległe wiadomości, krótko"],"agenci mają zadania, studio zamówione")],
  [/^telegram: wyniki/i,I("Sprawdzić, co zrobili agenci, i dać im następną robotę na popołudnie.",["Przejrzyj wyniki od Winstona i innych","Krótkie poprawki: od razu; dłuższe → do „Projekty”","Daj następne zlecenia"],"każdy agent ma co robić")],
@@ -434,7 +573,7 @@ const INFO=[
  [/^spakowanie/i,I("Wyjść spokojnie.",["Laptop + jedzenie do torby","Dojazd ~30 min"],"jesteś w pracy ok. 10:00")],
  [/^poranna rutyna/i,I("Dać weekendowi start.",["Ta sama rutyna co w tygodniu (kartka 🌅)","Od razu po niej nauka: najpierw nauka, potem wolne"],"siedzisz przy pierwszym bloku")],
  [/^wieczór wolny|^wolne/i,I("Odpoczynek.",["Bez nauki, bez wyrzutów sumienia 🙂"],"odpocząłeś")],
- [/^ciia/i,I("30 minut kursu CIIA.",["Otwórz zakładkę 📚 CIIA: podświetlona lekcja = następna misja (widzisz, od której minuty i ile trwa)","Oglądaj w kursie od tego miejsca; teoria 1,25x, rozwiązania 1x","Skończona lekcja → odhacz w 📚 CIIA. Krótka? Weź następną, aż minie ok. 30 min","Nie urywaj w połowie lekcji (+5–10 min jest okej)"],"ok. 30 min, lekcje odhaczone")],
+ [/^ciia/i,I("Lekcje CIIA po kolei, od podświetlonej.",["Przy lekcji widzisz, od której minuty filmu startuje i ile trwa","Teoria 1,25x, rozwiązania 1x","Skończona lekcja → ✓ Lekcja zrobiona","Nie zdążysz wszystkich? Reszta sama przejdzie dalej (nie nadrabiamy)"],"lekcje z listy odhaczone")],
 ];
 const infoFor=n=>{const x=INFO.find(([re])=>re.test((n||"").trim()));return x?x[1]:null};
 const infoHTML=i=>`<div class="info"><div><b>🎯 Cel:</b> ${i.cel}</div><ol>${i.kroki.map(k=>`<li>${k}</li>`).join("")}</ol><div><b>✅ Gotowe, gdy:</b> ${i.gotowe}</div></div>`;
@@ -540,6 +679,8 @@ $("#loadTpl").onclick=()=>{if(confirm("Wczytać szablon? Zadania tego dnia zosta
 Object.entries(TEMPLATES).forEach(([k,v])=>{const o=document.createElement("option");o.value=k;o.textContent=v.label;$("#tpl").appendChild(o)});
 const now=new Date();const iso=new Date(now-now.getTimezoneOffset()*60000).toISOString().slice(0,10);
 $("#date").value=iso;$("#tpl").value=dayKey(iso);load(iso);render();jLoad();
+$("#chStudio").onclick=chStudio;$("#chLate").onclick=chLate;$("#chPawel").onclick=chPawel;$("#chLeave").onclick=chLeave;
+setInterval(()=>{const a=document.activeElement;if(a&&a.closest&&a.closest("#list"))return;if(draggingNow)return;render()},60000);
 </script>
 </body>
 </html>
