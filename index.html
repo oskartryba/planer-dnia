@@ -143,6 +143,7 @@ h2{font-size:13px;text-transform:uppercase;letter-spacing:.8px;color:var(--mut);
 .jp{width:26px;height:24px;border-radius:7px;border:1.5px solid var(--ciia);background:transparent;color:var(--ciia);font-size:11px;font-weight:700;cursor:pointer;padding:0;opacity:.55}
 .jp:hover,.it.now .jp{opacity:1}.jp:hover{background:var(--ciiab)}.jp.on{opacity:1;background:var(--ciia);color:#0b0e13}
 .jk{margin-left:6px;font-size:11px;font-weight:600;color:var(--dim);cursor:pointer;border-bottom:1px dotted var(--dim)}.jk:hover{color:var(--acc)}
+.jp.sm{width:22px;height:20px;font-size:10px;margin-left:8px;vertical-align:middle}
 .lk{margin-left:8px;font-size:14px;text-decoration:none;vertical-align:middle;opacity:.85;flex:none}.lk:hover{opacity:1}
 .jmsg{grid-column:1/-1;font-size:12.5px;color:var(--mut);margin-top:2px}.jmsg.err{color:var(--red)}
 .pick{margin:-2px 0 4px 0}.pick button{text-align:left}
@@ -341,6 +342,14 @@ function stLink(t,x,j){if(!LK)return null;
  if(x.ak){const m=(x.krok||(x.i&&x.i.krok)||"").match(/^(\d+)/)||String(x.ak).match(/(\d+)/);return m?LK.analiza_wzor.replace("{co}",AN_CO.toLowerCase())+"#krok-"+m[1]:null}
  if(x.br){const b=brGet(),n=(b.d===$("#date").value?b.n:b.n+1)||1;const l=LK.nauka[n-1];return l?l.url:null}
  if(/^start: brief/i.test(t.name||"")&&j===0)return LK.brief;return null}
+// ▶ przy kroku nauki branży: podzadanie Jiry na konkretny temat (TRAD-1237: Temat N = TRAD-(1237+N), Oskar 14.12)
+const NAUKA_KEY=n=>n>=1&&n<=16?"TRAD-"+(1237+n):null;
+function stKey(t,x){if(!x.br)return null;const b=brGet(),n=(b.d===$("#date").value?b.n:b.n+1)||1;return NAUKA_KEY(n)}
+const stOnKey=k=>!!(ACT&&!ACT.series&&ACT.key===k);
+const kpA=k=>k?`<button class="jp sm${stOnKey(k)?" on":""}" data-key="${k}" title="${stOnKey(k)?"zatrzymaj timer TMetric":"włącz "+k+": Jira „W trakcie” + timer TMetric"}">${stOnKey(k)?"■":"▶"}</button>`:"";
+async function jStartKey(k){try{const o=await jApi("/api/start",{key:k});ACT=o.active}catch(e){alert(jErr(e))}render()}
+async function jStopKey(){try{await jApi("/api/stop",{});ACT=null}catch(e){alert(jErr(e))}render()}
+function kpBind(root){root.querySelectorAll(".jp.sm").forEach(b=>b.onclick=e=>{e.stopPropagation();const k=b.dataset.key;stOnKey(k)?jStopKey():jStartKey(k)})}
 const lkA=u=>u?`<a class="lk" href="${u}" target="_blank" rel="noopener" title="otwórz materiał">🔗</a>`:"";
 async function jStart(name){const j=jFor(name);if(!j||j==="-")return;const nk=jNorm(name);JMSG[nk]={t:"włączam…"};render();
  let wait=8000;try{const o=await jApi("/api/start",j);ACT=o.active;const u=(o.uwaga||[]).join("; ");if(u)wait=20000;
@@ -397,7 +406,7 @@ function jInfo(g){const gn=g.items[0].name,jf=!g.c&&g.sec==="praca"?jFor(gn):"-"
  return{gn,jf,on,jm:JMSG[jNorm(gn)],
   jb:jf==="-"?"":`<button class="jp${on?" on":""}" title="${on?"zatrzymaj timer TMetric":jf?"włącz: Jira „W trakcie” + timer TMetric":"wybierz kartę z Jiry i włącz"}">${on?"■":"▶"}</button>`,
   jkey:jf&&jf!=="-"&&jf.key?`<span class="jk" title="zmień kartę w Jirze">${jf.key}</span>`:""}}
-function jBind(el,J,ik){const b=el.querySelector(".jp");if(b)b.onclick=e=>{e.stopPropagation();if(J.on)return jStop(J.gn);if(J.jf)return jStart(J.gn);if(JL===null)jLoad();pickOpen=pickOpen===ik?null:ik;render()};
+function jBind(el,J,ik){const b=el.querySelector(".jp:not(.sm)");if(b)b.onclick=e=>{e.stopPropagation();if(J.on)return jStop(J.gn);if(J.jf)return jStart(J.gn);if(JL===null)jLoad();pickOpen=pickOpen===ik?null:ik;render()};
  const k=el.querySelector(".jk");if(k)k.onclick=e=>{e.stopPropagation();if(JL===null)jLoad();pickOpen=pickOpen===ik?null:ik;render()}}
 
 let CUR=null;
@@ -457,9 +466,9 @@ function render(){
    const tag=(g.fix&&!g.c?'<span class="tag">stałe</span>':"")+(sk?'<span class="tag">pominięte</span>':"");
    const st=g.c?null:stepsOf(t0);const ctl=g.c?"":`<span class="ck${all?" on":""}"></span>`;
    const inf=infoFor(t0.name),ik="p"+t0.id,J=jInfo(g);
-   const chips=g.c?lessonHTML(ls,cDone):st?`<div class="les">${st.map((x,j)=>`${x.h?`<div class="anH">${esc(x.h)}</div>`:""}<span class="lz st${x.ak||x.br?" nonum":""}" data-j="${j}"><span class="ck${stOn(t0,x,j)?" on":""}" style="--c:var(--acc);width:14px;height:14px;border-radius:4px"></span>${esc(x.l)}${lkA(stLink(t0,x,j))}${x.i?`<button class="ib" data-i="${x.k}" title="co dokładnie zrobić">i</button>`:""}</span>${x.i&&openInfo==="s"+x.k?infoHTML(x.i):""}`).join("")}</div>`:"";
+   const chips=g.c?lessonHTML(ls,cDone):st?`<div class="les">${st.map((x,j)=>`${x.h?`<div class="anH">${esc(x.h)}</div>`:""}<span class="lz st${x.ak||x.br?" nonum":""}" data-j="${j}"><span class="ck${stOn(t0,x,j)?" on":""}" style="--c:var(--acc);width:14px;height:14px;border-radius:4px"></span>${esc(x.l)}${lkA(stLink(t0,x,j))}${kpA(stKey(t0,x))}${x.i?`<button class="ib" data-i="${x.k}" title="co dokładnie zrobić">i</button>`:""}</span>${x.i&&openInfo==="s"+x.k?infoHTML(x.i):""}`).join("")}</div>`:"";
    el.innerHTML=`<span class="t">${g.fix?"":"~"}${toHM(g.s)}–${toHM(g.e)}</span><span class="n">${name}${tag}${inf?`<button class="ib" title="instrukcja">i</button>`:""}${/^start: brief/i.test(t0.name||"")&&LK?lkA(LK.brief):""}${J.jkey}</span><span class="cx">${J.jb}${ctl}</span>`+(J.jm&&gi!==cur?`<span class="jmsg${J.jm.err?" err":""}">${J.jm.t}</span>`:"")+chips+(inf&&openInfo===ik?infoHTML(inf):"");
-   el.querySelectorAll(".lk").forEach(a=>a.onclick=e=>e.stopPropagation());
+   el.querySelectorAll(".lk").forEach(a=>a.onclick=e=>e.stopPropagation());kpBind(el);
    jBind(el,J,ik);
    el.querySelectorAll(".lz[data-k]").forEach(z=>z.onclick=e=>{e.stopPropagation();lesToggle(z.dataset.k);render()});
    el.querySelectorAll(".lz[data-j]").forEach(z=>z.onclick=e=>{e.stopPropagation();const j=+z.dataset.j;stepSet(t0,j,!stOn(t0,st[j],j));save();render()});
@@ -496,7 +505,7 @@ function renderNow(groups,cur,today,nm,cDone){const N=$("#nowCard");
  if(g.c){const nx=g.ls.findIndex(l=>!cDone[l.k]);if(nx>=0)goL="✓ Lekcja zrobiona";
    rows=g.ls.map((l,j)=>`<div class="stp${cDone[l.k]?" on":""}${j===nx?" nx":""}" data-k="${l.k}"><span class="ck${cDone[l.k]?" on":""}" style="--c:var(--ciia)"></span><span>${l.id} ${esc(l.t)}</span><i>${esc(l.ch)} · od ${hms(l.s)} · ${Math.max(1,Math.round(l.d/60))} min</i></div>`).join("")}
  else if(st){const sd=st.map((x,j)=>stOn(t0,x,j));const nx=sd.findIndex(v=>!v);if(nx>=0)goL="✓ Krok zrobiony";
-   rows=st.map((x,j)=>`${x.h?`<div class="anH">${esc(x.h)}</div>`:""}<div class="stp${sd[j]?" on":""}${j===nx?" nx":""}" data-j="${j}"><span class="ck${sd[j]?" on":""}" style="--c:var(--acc)"></span><span>${x.ak||x.br?"":(j+1)+". "}${esc(x.l)}</span>${lkA(stLink(t0,x,j))}${x.i?`<button class="ib" data-i="${x.k}" title="co dokładnie zrobić">i</button>`:""}</div>${x.i&&openInfo==="s"+x.k?infoHTML(x.i):""}`).join("")}
+   rows=st.map((x,j)=>`${x.h?`<div class="anH">${esc(x.h)}</div>`:""}<div class="stp${sd[j]?" on":""}${j===nx?" nx":""}" data-j="${j}"><span class="ck${sd[j]?" on":""}" style="--c:var(--acc)"></span><span>${x.ak||x.br?"":(j+1)+". "}${esc(x.l)}</span>${lkA(stLink(t0,x,j))}${kpA(stKey(t0,x))}${x.i?`<button class="ib" data-i="${x.k}" title="co dokładnie zrobić">i</button>`:""}</div>${x.i&&openInfo==="s"+x.k?infoHTML(x.i):""}`).join("")}
  const infoB=inf?`<div class="nowInfo"><div>🎯 ${inf.cel}</div>${(g.c||st)?"":`<ol>${inf.kroki.map(k=>`<li>${k}</li>`).join("")}</ol>`}<div class="sub">✅ Gotowe, gdy: ${inf.gotowe}</div></div>`:"";
  const nx1=groups.slice(cur+1).filter(x=>!x.done).slice(0,2);
  const nm2=x=>x.c?`CIIA (${lek(x.ls.length)})`:esc(x.items[0].name);
@@ -509,7 +518,7 @@ function renderNow(groups,cur,today,nm,cDone){const N=$("#nowCard");
  jBind(N,J,ik);
  if(pickOpen===ik)N.appendChild(jPicker(J.gn));
  N.querySelectorAll(".stp[data-k]").forEach(z=>z.onclick=()=>{lesToggle(z.dataset.k);render()});
- N.querySelectorAll(".stp .lk").forEach(a=>a.onclick=e=>e.stopPropagation());
+ N.querySelectorAll(".stp .lk").forEach(a=>a.onclick=e=>e.stopPropagation());kpBind(N);
  N.querySelectorAll(".stp[data-j]").forEach(z=>z.onclick=()=>{const j=+z.dataset.j;stepSet(t0,j,!stOn(t0,st[j],j));save();render()});
  N.querySelectorAll(".ib[data-i]").forEach(b=>b.onclick=e=>{e.stopPropagation();const k="s"+b.dataset.i;openInfo=openInfo===k?null:k;render()});
  N.querySelector(".goBtn").onclick=()=>{
