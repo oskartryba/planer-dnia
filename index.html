@@ -191,24 +191,25 @@ const C=()=>T("CIIA",30);
 const CR=()=>({...T("CIIA",30),done:true}); // poranne 1,5h – domyślnie zaliczone
 const CC=n=>Array.from({length:n},C);
 const START=()=>T("Brief + śniadanie (Telegram zamknięty)",30,"10:00");
-const TG=(n)=>T("Telegram: odpisać, zlecenia, prośba o studio",n||15);
+const OGARN=()=>T("Kawa, papieros, ogarnięcie się",25);
+const TG=(n)=>T("Telegram: odpisać, zlecenia, prośba o studio",n||20);
 const CHK=()=>T("Telegram – szybki check (max 10 min)",10);
 const AN=()=>[T("Nauka branży – 1 lekcja",30),CHK(),T("Analiza spółki (1/3)",30),CHK(),T("Analiza spółki (2/3)",30),CHK(),T("Analiza spółki (3/3)",30)];
 const MENT=()=>T("Mentoring – 2 lekcje",100);
-const PFM=()=>T("PFM zadania + jedzenie",50);
+const PFM=()=>T("PFM zadania + Telegram (wyniki agentów)",50);
 const TG2=()=>T("Telegram: wyniki agentów, nowe zlecenia",15);
 const DNA=()=>T("DNA Rynków – 1 materiał",30);
 const MORN=(n,korki)=>[...CC(n),...(korki?[T("Korki – angielski",60,"08:15")]:[]),T("Telegram: wyniki z nocy, zlecenia (max 10 min)",10),T("Spakowanie + dojazd",korki?35:45)];
 const EVE=()=>[T("Powrót do domu",30),T("Kolacja + Telegram (projekty, YT)",25),T("3 min oddechu, telefon schowany",5),...CC(4),T("Telegram: co się zmieniło (max 10 min)",10),T("Przygotowanie na jutro (ubrania, torba)",20)];
 const KORKI=()=>new Date()<new Date("2027-01-01")?2:3; // pn: korki ang. 8:15 do końca 2026
-const PROJ=()=>T("Projekty (Winston, YT, poprawki, pomysły)",30);
+const PROJ=()=>T("Projekty (Winston, YT, poprawki, pomysły)",15);
 // SEKCJE: 🌅 rano (do „Brief” o 10:00) · 💼 praca · 🌙 wieczór (od „Powrót do domu”)
 const TEMPLATES={
- "pn":{label:"Poniedziałek",start:"07:15",tasks:()=>[...MORN(KORKI(),KORKI()===2),START(),TG(),MENT(),...AN(),PFM(),TG2(),T("Raporty HTML portfeli",60),...CC(2),...EVE()]},
- "wt":{label:"Dzień z live",start:"07:15",tasks:()=>[...MORN(3),START(),TG(),MENT(),...AN(),PFM(),TG2(),DNA(),T("Przygotowanie do live",30),...CC(2),T("LIVE",75,"18:30"),T("Telegram: projekty, YT, agenci (przed wyjściem)",15),T("Powrót do domu",30),T("Szybka kolacja",15),...CC(2),T("Przygotowanie na jutro (ubrania, torba)",20)]},
- "śr":{label:"Środa",start:"07:15",tasks:()=>[...MORN(3),START(),TG(),MENT(),...AN(),PFM(),TG2(),DNA(),PROJ(),...CC(2),...EVE()]},
- "czw":{label:"Czwartek",start:"07:15",tasks:()=>[...MORN(3),START(),TG(),MENT(),...AN(),PFM(),TG2(),DNA(),PROJ(),...CC(2),...EVE()]},
- "pt":{label:"Piątek",start:"07:15",tasks:()=>[...MORN(3),START(),TG(),MENT(),...AN(),PFM(),TG2(),DNA(),PROJ(),...CC(2),T("Powrót do domu",30),T("Wieczór wolny 🎉",60)]},
+ "pn":{label:"Poniedziałek",start:"07:15",tasks:()=>[...MORN(KORKI(),KORKI()===2),START(),TG(),OGARN(),MENT(),...AN(),PFM(),T("Raporty HTML portfeli",60),...CC(2),...EVE()]},
+ "wt":{label:"Dzień z live",start:"07:15",tasks:()=>[...MORN(3),START(),TG(),OGARN(),MENT(),...AN(),PFM(),DNA(),T("Przygotowanie do live",30),...CC(2),T("LIVE",75,"18:30"),T("Telegram: projekty, YT, agenci (przed wyjściem)",15),T("Powrót do domu",30),T("Szybka kolacja",15),...CC(2),T("Przygotowanie na jutro (ubrania, torba)",20)]},
+ "śr":{label:"Środa",start:"07:15",tasks:()=>[...MORN(3),START(),TG(),OGARN(),MENT(),...AN(),PFM(),DNA(),PROJ(),...CC(2),...EVE()]},
+ "czw":{label:"Czwartek",start:"07:15",tasks:()=>[...MORN(3),START(),TG(),OGARN(),MENT(),...AN(),PFM(),DNA(),PROJ(),...CC(2),...EVE()]},
+ "pt":{label:"Piątek",start:"07:15",tasks:()=>[...MORN(3),START(),TG(),OGARN(),MENT(),...AN(),PFM(),DNA(),PROJ(),...CC(2),T("Powrót do domu",30),T("Wieczór wolny 🎉",60)]},
  "sob":{label:"Sobota",start:"10:00",tasks:()=>[T("Poranna rutyna (jak w tygodniu)",45),...CC(4),T("Obiad / przerwa",60),...CC(4),T("Wolne 🎉",60)]},
  "nd":{label:"Niedziela",start:"10:00",tasks:()=>[T("Poranna rutyna (jak w tygodniu)",45),...CC(4),T("Obiad / przerwa",60),...CC(4),T("Przerwa",30),...CC(4),T("Finanse",45,"20:00"),T("Plan tygodnia z Grzesiem",45,"20:45")]},
  "we":{label:"Weekend",start:"10:00",tasks:()=>CC(12)}
@@ -354,6 +355,7 @@ const INFO=[
  [/^mentoring/i,I("Nagrać 2 lekcje mentoringu: to widzi Paweł.",["Sprawdź, czy studio gotowe (zajęte → idź dalej, wróć, jak się zwolni)","Weź lekcję od Winstona, przejrzyj raz slajdy","Nagraj lekcję 1 (~40–50 min)","Nagraj lekcję 2","Wyślij nagrania montażystce / zapisz, co gotowe"],"2 lekcje nagrane")],
  [/^nauka bran/i,I("Codziennie trochę wiedzy o branży, żeby rozumieć spółki.",["Otwórz kolejną lekcję z serii branżowej","Obejrzyj/przeczytaj całą","Zapisz 1 rzecz, której się nauczyłeś, i 1 pytanie"],"lekcja odhaczona + 1 wniosek zapisany")],
  [/^analiza sp/i,I("Zrobić jeden konkretny kawałek analizy.",["Otwórz zakładkę 📊 Analiza","Weź podświetlony kawałek (kliknij (i) przy nim)","Rób tylko ten kawałek, nic innego","Odhacz go w zakładce i tutaj"],"kawałek odhaczony w 📊 Analiza")],
+ [/^kawa, papieros/i,I("Wejść w dzień spokojnie.",["Kawa, papieros","Nic więcej, za chwilę mentoring"],"siedzisz gotowy do nagrań ok. 11:15")],
  [/^pfm zadania/i,I("Ogarnąć sprawy firmowe i zjeść.",["Jira i skrzynka: co nowego od Pawła","Rzeczy z listy „wpadło” (sprawy firmowe)","Freedom, konta, papiery, jeśli czekają","Zjedz"],"lista firmowa pusta albo zapisane, co czeka na kogoś")],
  [/^dna/i,I("1 materiał dziennie z DNA Rynków.",["Wybierz 1 materiał (artykuł, webinar albo analiza)","Przeczytaj/obejrzyj","Zapisz 1 wniosek: co z tego wynika dla rynku albo dla spółki"],"1 wniosek zapisany")],
  [/^projekty/i,I("Czas na twoje projekty, żeby nie wypełniały innych bloków.",["Weź pomysły z listy „wpadło”","Winston/YT/poprawki z Grzesiem: rób najważniejszą rzecz","Czas minął → zapisz, gdzie skończyłeś"],"30 min minęło, zapisane, gdzie skończyłeś")],
