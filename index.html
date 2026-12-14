@@ -198,7 +198,7 @@ const MENT=()=>T("Mentoring – 2 lekcje",100);
 const PFM=()=>T("PFM zadania + jedzenie",50);
 const TG2=()=>T("Telegram: wyniki agentów, nowe zlecenia",15);
 const DNA=()=>T("DNA Rynków – 1 materiał",30);
-const MORN=(n,korki)=>[...CC(n),...(korki?[T("Korki – angielski",60,"08:15")]:[]),T("Telegram: wyniki z nocy, zlecenia (max 10 min)",10),T("Spakowanie + dojazd",45)];
+const MORN=(n,korki)=>[...CC(n),...(korki?[T("Korki – angielski",60,"08:15")]:[]),T("Telegram: wyniki z nocy, zlecenia (max 10 min)",10),T("Spakowanie + dojazd",korki?35:45)];
 const EVE=()=>[T("Powrót do domu",30),T("Kolacja + Telegram (projekty, YT)",25),T("3 min oddechu, telefon schowany",5),...CC(4),T("Telegram: co się zmieniło (max 10 min)",10),T("Przygotowanie na jutro (ubrania, torba)",20)];
 const KORKI=()=>new Date()<new Date("2027-01-01")?2:3; // pn: korki ang. 8:15 do końca 2026
 const PROJ=()=>T("Projekty (Winston, YT, poprawki, pomysły)",30);
@@ -279,20 +279,23 @@ function render(){
  const lessonHTML=ls=>ls.length?`<div class="les">${ls.map(l=>`<span class="lz" data-k="${l.k}" title="${l.ch}"><span class="ck${cDone[l.k]?" on":""}" style="--c:var(--ciia);width:14px;height:14px;border-radius:4px"></span>${l.id} ${l.t} <i>${Math.max(1,Math.round(l.d/60))}′</i></span>`).join("")}</div>`:"";
  let sec="rano";const secOf=g=>{const n=(g.items[0].name||"").toLowerCase();if(/^brief/.test(n))return"praca";if(/^powrót do domu/.test(n))return"dom";return null};
  const SECN={rano:"🌅 Rano",praca:"💼 Praca",dom:"🌙 Wieczór"};let lastSec=null;
+ const planL=[];groups.forEach(g=>{g.ls=g.c?take(g.items.length*30):[];planL.push(...g.ls)});
+ const gDone=g=>g.c?(g.ls.length>0&&g.ls.every(l=>cDone[l.k])):g.items.every(t=>t.done);
+ const firstOpen2=groups.findIndex(g=>!gDone(g));
  groups.forEach((g,gi)=>{
    const ns=secOf(g);if(ns)sec=ns;
    if(S.tasks.some(t=>/^brief/i.test(t.name))&&sec!==lastSec){const h=document.createElement("div");h.className="secH";h.textContent=SECN[sec];P.appendChild(h);lastSec=sec}
-   const all=g.items.every(t=>t.done);const el=document.createElement("div");
-   el.className="it"+(g.c?" ciia":"")+(all?" done":"")+(gi===firstOpen?" now":"");
+   const ls=g.ls;
+   const all=g.c?(ls.length>0&&ls.every(l=>cDone[l.k])):g.items.every(t=>t.done);const el=document.createElement("div");
+   el.className="it"+(g.c?" ciia":"")+(all?" done":"")+(gi===firstOpen2?" now":"");
    if(!g.c)el.style.setProperty("--c",colorOf(g.items[0].name));
-   const name=g.c?(g.items.length>1?`CIIA · ${g.items.length}× 30 min`:"CIIA · 30 min"):(g.items[0].name||"(bez nazwy)");
+   const lm=Math.round(ls.reduce((a,l)=>a+l.d,0)/60);const name=g.c?`CIIA · ${ls.length} lekcji · ~${lm} min`:(g.items[0].name||"(bez nazwy)");
    const tag=g.fix?'<span class="tag">stałe</span>':"";
    let ctl;
    if(g.c){
-     ctl=g.items.map(t=>`<span class="sq${t.done?" on":""}" data-id="${t.id}"></span>`).join("")}
+     ctl=""}
    else ctl=`<span class="ck${all?" on":""}"></span>`;
    const inf=infoFor(g.items[0].name);const ik="p"+g.items[0].id;
-   const ls=g.c?take(g.items.length*30):[];
    el.innerHTML=`<span class="t">${g.fix?"":"~"}${toHM(g.s)}–${toHM(g.e)}</span><span class="n">${name}${tag}${inf?`<button class="ib" title="instrukcja">i</button>`:""}</span><span class="cx">${ctl}</span>`+lessonHTML(ls)+(inf&&openInfo===ik?infoHTML(inf):"");
    el.querySelectorAll(".lz").forEach(z=>z.onclick=e=>{e.stopPropagation();const d=JSON.parse(localStorage.getItem("planer-ciia")||"{}");d[z.dataset.k]=d[z.dataset.k]?0:$("#date").value;localStorage.setItem("planer-ciia",JSON.stringify(d));render()});
    const ib=el.querySelector(".ib");if(ib)ib.onclick=e=>{e.stopPropagation();openInfo=openInfo===ik?null:ik;render()};
@@ -302,11 +305,11 @@ function render(){
    const st=el.querySelector("[data-stop]");if(st)st.onclick=()=>{clearInterval(timer.iv);timer=null;document.title="Planer dnia";render()};
    P.appendChild(el);
  });
- const goal=S.tasks.filter(isC).length; // cel = bloki CIIA w planie dnia
- const cs=S.tasks.filter(isC),cd=cs.filter(t=>t.done);const mins=a=>a.reduce((s,t)=>s+(+t.dur||0),0);
- const f=x=>String(Math.round(x/30)/2).replace(".",",");
- $("#big").textContent=`CIIA ${f(mins(cd))}h / ${f(goal*30)}h`;
- const D=cd.length,A=goal;$("#sub").textContent=D>=A&&A?"cel zrobiony 💪":`${D} z ${A} bloków`;
+ // licznik: lekcje CIIA zaplanowane na dziś (postęp = lekcje, czas tylko orientacyjnie)
+ const pd=planL.filter(l=>cDone[l.k]);const mm=a=>Math.round(a.reduce((x,l)=>x+l.d,0)/60);
+ const A=planL.length,D=pd.length;const hh=m=>Math.floor(m/60)+"h"+String(m%60).padStart(2,"0");
+ $("#big").textContent=`CIIA ${D} / ${A} lekcji`;
+ $("#sub").textContent=D>=A&&A?"plan na dziś zrobiony 💪":`~${hh(mm(pd))} z ~${hh(mm(planL))} · nie zrobisz wszystkiego? reszta sama przejdzie na jutro`;
  $("#bar").style.width=(A?D/A*100:0)+"%";
  $("#warn").innerHTML=warns.map(w=>`<p class="warn">⚠ ${w}</p>`).join("");
  const d=new Date($("#date").value+"T12:00");
