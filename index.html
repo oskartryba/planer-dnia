@@ -329,8 +329,9 @@ const jSet=(n,v)=>{const m=jMap();if(v===null)delete m[jNorm(n)];else m[jNorm(n)
 // karty powtarzalne: serwer sam bierze kartę na dziś / ten tydzień
 const jSeries=n=>/^brief/i.test(jNorm(n))?"przeglad":/raport\w* html portfel|raport\w* portfel/i.test(jNorm(n))?"portfele":null;
 const KOORD="TRAD-1236";
-const ANALIZA={META:"TRAD-1399",AMAT:"TRAD-1400"}; // podzadania spółek pod TRAD-928 „Analizy akcji” (Oskar 14.12); nowa spółka = nowy wpis // Zarządzanie portfelem projektów — wiersze „Telegram…” i „Projekty…” (Oskar 14.12)
-const jFor=n=>{const s=jSeries(n);if(s)return{series:s};if(/^(telegram|projekty)/.test(jNorm(n)))return{key:KOORD};if(/^analiza spółki/.test(jNorm(n))&&typeof AN_CO!=="undefined"&&ANALIZA[AN_CO])return{key:ANALIZA[AN_CO]};const k=jMap()[jNorm(n)];if(!k&&/^(kawa|obiad|przerwa|szybka kolacja)/.test(jNorm(n)))return"-";return k==="-"?"-":k?{key:k}:null};
+const ANALIZA={META:"TRAD-1401",AMAT:"TRAD-1400"}; // karta spółki (Oskar 14.12)
+const ANALIZA_KROKI={META:{"k1":"TRAD-1402","k2":"TRAD-1403","k3":"TRAD-1404","k4A":"TRAD-1405","k4B":"TRAD-1406","k5":"TRAD-1407","k6":"TRAD-1408","k7":"TRAD-1409","k8":"TRAD-1410","k9":"TRAD-1411","k10":"TRAD-1412","k11":"TRAD-1413","k12":"TRAD-1414","k13":"TRAD-1415"}}; // krok analizy → podzadanie kroku (META: TRAD-1401); nowa spółka = nowa karta z krokami // Zarządzanie portfelem projektów — wiersze „Telegram…” i „Projekty…” (Oskar 14.12)
+const jFor=n=>{const s=jSeries(n);if(s)return{series:s};if(/^(telegram|projekty)/.test(jNorm(n)))return{key:KOORD};if(/^analiza spółki/.test(jNorm(n))&&typeof AN_CO!=="undefined"&&ANALIZA[AN_CO]){const d=anDone(),nx=AN_DATA.find(x=>!d[x[0]]);const k=nx&&(ANALIZA_KROKI[AN_CO]||{})[nx[0]];return{key:k||ANALIZA[AN_CO]}}const k=jMap()[jNorm(n)];if(!k&&/^(kawa|obiad|przerwa|szybka kolacja)/.test(jNorm(n)))return"-";return k==="-"?"-":k?{key:k}:null};
 const jOn=n=>{if(!ACT)return false;const j=jFor(n);if(!j||j==="-")return false;return j.series?ACT.series===j.series:(!ACT.series&&ACT.key===j.key)};
 async function jApi(path,body){const r=await fetch(API+path,body===undefined?{}:{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)});
  const o=await r.json().catch(()=>({ok:false,error:"zła odpowiedź serwera"}));if(!r.ok||o.ok===false)throw new Error(o.error||("błąd "+r.status));return o}
@@ -349,7 +350,7 @@ const NAUKA_KEY=n=>n>=1&&n<=NAUKA_KEYS.length?"TRAD-"+NAUKA_KEYS[n-1]:null;
 // cel ▶ dla podpunktu: lekcja → podzadanie tematu, krok analizy → podzadanie spółki, brief → przegląd dnia, Telegram → koordynacja, inne → karta wiersza
 function stKey(t,x){const l=jNorm(x.l||"");
  if(x.br){const b=brGet(),n=(b.d===$("#date").value?b.n:b.n+1)||1;const k=NAUKA_KEY(n);return k?{key:k}:null}
- if(x.ak)return ANALIZA[AN_CO]?{key:ANALIZA[AN_CO]}:null;
+ if(x.ak){const k=(ANALIZA_KROKI[AN_CO]||{})[x.ak]||ANALIZA[AN_CO];return k?{key:k}:null}
  if(/^brief/.test(l))return{series:"przeglad"};
  if(/^telegram/.test(l))return{key:KOORD};
  const j=jFor(t.name);return j&&j!=="-"?j:null}
