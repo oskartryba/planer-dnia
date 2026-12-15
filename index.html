@@ -288,7 +288,9 @@ let S;const KEY=d=>"planer4-"+d;
 const fresh=k=>({v:10,start:TEMPLATES[k].start,tasks:TEMPLATES[k].tasks()});
 function load(d){const raw=localStorage.getItem(KEY(d));S=raw?JSON.parse(raw):fresh(dayKey(d));
  if((S.v||4)<10&&d>todayISO()&&!S.tasks.some(t=>t.done)){S=fresh(dayKey(d));localStorage.setItem(KEY(d),JSON.stringify(S))} // od 15.12: bez CIIA w pracy, wieczór 2,5h
-migrate();fixAnName();fixStudio();fixEve()}
+migrate();fixAnName();fixStudio();fixEve();fix1512(d)}
+function fix1512(d){if(d!=="2026-12-15"||S.f1512)return;const t=S.tasks.find(x=>isC(x)&&x.at==="19:30");if(t){t.at="20:15";t.dur=110}
+ S.tasks.forEach(x=>{if(isC(x)&&!x.at&&!x.done&&S.tasks.indexOf(x)<S.tasks.indexOf(t||x)&&S.tasks.findIndex(y=>/^start: brief/i.test(y.name||""))>S.tasks.indexOf(x)){x.skip=true;x.done=true}});S.f1512=1;save()} // 15.12: zaspał, wieczór 20:15–22:05
 function fixEve(){let ch=false;S.tasks.forEach(t=>{if(isC(t)&&t.at==="19:00"){t.at="19:30";ch=true}});if(ch)save()}
 function fixAnName(){let ch=false;S.tasks.forEach(t=>{if(t.name==="Analiza spółki: branża + 3 kawałki"){t.name="Analiza spółki: nauka branży + META";t.sd=[];ch=true}});
  try{const m=jMap(),o=m["analiza spółki: branża + 3 kawałki"]||m["analiza spółki"];if(o&&!m["analiza spółki: nauka branży + meta"])jSet("Analiza spółki: nauka branży + META",o)}catch(e){}if(ch)save()}
