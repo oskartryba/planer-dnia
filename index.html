@@ -261,7 +261,8 @@ const MENT=()=>T("Mentoring – 2 lekcje",100);
 const PFM=()=>T("PFM zadania + Telegram (wyniki agentów)",50);
 const TG2=()=>T("Telegram: wyniki agentów, nowe zlecenia",15);
 const DNA=()=>T("DNA Rynków – 1 materiał",30);
-const MORN=(n,korki)=>[...CC(n),...(korki?[T("Korki – angielski",60,"08:15")]:[])];
+const MORN=(n,korki)=>[T("CIIA",n===3?105:n*30), // rano 7:15–9:15: ile się da, przerwy 5 min (Oskar 15.12)
+...(korki?[T("Korki – angielski",60,"08:15")]:[])];
 const EVE=()=>{const a=CC(5);a[0].at="19:30";return a}; // 2,5h (Oskar 14.12) // ~19:00 kolacja + Telegram, 3 min oddechu, 19:30 CIIA
 const KORKI=()=>new Date()<new Date("2027-01-01")?2:3; // pn: korki ang. 8:15 do końca 2026
 const PROJ=()=>T("Projekty (Winston, YT, poprawki, pomysły)",75); // do 18:00, tylko po głównych zadaniach
@@ -282,9 +283,9 @@ const TEMPLATES={
 const OVERRIDE={"2026-12-15":"śr","2026-12-16":"wt","2026-12-18":"pt+","2026-12-24":"wig","2026-12-25":"wolne","2026-12-26":"wolne"}; // W51: live w środę zamiast wtorku
 const dayKey=d=>{if(OVERRIDE[d])return OVERRIDE[d];const w=new Date(d+"T12:00").getDay();return w===6?"sob":w===0?"nd":DNI[w]};
 let S;const KEY=d=>"planer4-"+d;
-const fresh=k=>({v:7,start:TEMPLATES[k].start,tasks:TEMPLATES[k].tasks()});
+const fresh=k=>({v:8,start:TEMPLATES[k].start,tasks:TEMPLATES[k].tasks()});
 function load(d){const raw=localStorage.getItem(KEY(d));S=raw?JSON.parse(raw):fresh(dayKey(d));
- if((S.v||4)<7&&d>todayISO()&&!S.tasks.some(t=>t.done)){S=fresh(dayKey(d));localStorage.setItem(KEY(d),JSON.stringify(S))} // od 15.12: bez CIIA w pracy, wieczór 2,5h
+ if((S.v||4)<8&&d>todayISO()&&!S.tasks.some(t=>t.done)){S=fresh(dayKey(d));localStorage.setItem(KEY(d),JSON.stringify(S))} // od 15.12: bez CIIA w pracy, wieczór 2,5h
 migrate();fixAnName();fixStudio();fixEve()}
 function fixEve(){let ch=false;S.tasks.forEach(t=>{if(isC(t)&&t.at==="19:00"){t.at="19:30";ch=true}});if(ch)save()}
 function fixAnName(){let ch=false;S.tasks.forEach(t=>{if(t.name==="Analiza spółki: branża + 3 kawałki"){t.name="Analiza spółki: nauka branży + META";t.sd=[];ch=true}});
@@ -653,7 +654,7 @@ const INFO=[
  [/^spakowanie/i,I("Wyjść spokojnie.",["Laptop + jedzenie do torby","Dojazd ~30 min"],"jesteś w pracy ok. 10:00")],
  [/^poranna rutyna/i,I("Dać weekendowi start.",["Ta sama rutyna co w tygodniu (kartka 🌅)","Od razu po niej nauka: najpierw nauka, potem wolne"],"siedzisz przy pierwszym bloku")],
  [/^wieczór wolny|^wolne/i,I("Odpoczynek.",["Bez nauki, bez wyrzutów sumienia 🙂"],"odpocząłeś")],
- [/^ciia/i,I("Lekcje CIIA po kolei, od podświetlonej.",["Przy lekcji widzisz, od której minuty filmu startuje i ile trwa","Teoria 1,25x, rozwiązania 1x","Skończona lekcja → ✓ Lekcja zrobiona","Nie zdążysz wszystkich? Reszta sama przejdzie dalej (nie nadrabiamy)"],"lekcje z listy odhaczone")],
+ [/^ciia/i,I("Lekcje CIIA po kolei, od podświetlonej. Liczą się lekcje, nie minuty.",["Rano okno 7:15–9:15: ile się da, co ~25–30 min przerwa 5 min","Przy lekcji widzisz, od której minuty filmu startuje i ile trwa","Teoria 1,25x, rozwiązania 1x","Skończona lekcja → ✓ Lekcja zrobiona","Nie zdążysz wszystkich? Reszta sama przejdzie dalej (nie nadrabiamy)"],"lekcje z listy odhaczone")],
 ];
 const infoFor=n=>{const x=INFO.find(([re])=>re.test((n||"").trim()));if(!x)return null;return/^analiza spółki:/i.test((n||"").trim())?{...x[1],anAll:1}:x[1]};
 const anAll=()=>{const d=anDone();const n=AN_DATA.filter(x=>d[x[0]]).length;return`<div class="sub" style="margin-top:8px"><b>Cała analiza META: ${n}/${AN_DATA.length} kroków</b> (min. 2 kroki dziennie)</div><ol style="margin:4px 0;padding-left:22px">${AN_DATA.map(x=>`<li style="${d[x[0]]?"opacity:.5;text-decoration:line-through":""}">Krok ${esc(x[1])}</li>`).join("")}</ol>`};
