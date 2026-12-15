@@ -276,16 +276,17 @@ const TEMPLATES={
  "pt+":{label:"Piątek + wieczór CIIA",start:"07:15",tasks:()=>[...MORN(3),START(),MENT(),...AN(),PFM(),DNA(),PROJ(),...EVE()]},
  "wig":{label:"Wigilia",start:"07:15",tasks:()=>[...MORN(3),T("Wigilia 🎄",60)]},
  "wolne":{label:"Wolne",start:"10:00",tasks:()=>[T("Wolne 🎄",60)]},
+ "sob+":{label:"Sobota (dłużej)",start:"10:00",tasks:()=>[T("Poranna rutyna (jak w tygodniu)",45),...CC(4),T("Obiad / przerwa",60),...CC(4),T("Przerwa",30),...CC(5),T("Wolne 🎉",60)]},
  "sob":{label:"Sobota",start:"10:00",tasks:()=>[T("Poranna rutyna (jak w tygodniu)",45),...CC(4),T("Obiad / przerwa",60),...CC(4),T("Wolne 🎉",60)]},
  "nd":{label:"Niedziela",start:"10:00",tasks:()=>[T("Poranna rutyna (jak w tygodniu)",45),...CC(4),T("Obiad / przerwa",60),...CC(4),T("Przerwa",30),...CC(4),T("Finanse",45,"20:00"),T("Plan tygodnia z Grzesiem",45,"20:45")]},
  "we":{label:"Weekend",start:"10:00",tasks:()=>CC(12)}
 };
-const OVERRIDE={"2026-12-15":"śr","2026-12-16":"wt","2026-12-18":"pt+","2026-12-24":"wig","2026-12-25":"wolne","2026-12-26":"wolne"}; // W51: live w środę zamiast wtorku
+const OVERRIDE={"2026-12-15":"śr","2026-12-16":"wt","2026-12-19":"sob+","2026-12-24":"wig","2026-12-25":"wolne","2026-12-26":"wolne"}; // W51: live w środę zamiast wtorku
 const dayKey=d=>{if(OVERRIDE[d])return OVERRIDE[d];const w=new Date(d+"T12:00").getDay();return w===6?"sob":w===0?"nd":DNI[w]};
 let S;const KEY=d=>"planer4-"+d;
-const fresh=k=>({v:8,start:TEMPLATES[k].start,tasks:TEMPLATES[k].tasks()});
+const fresh=k=>({v:9,start:TEMPLATES[k].start,tasks:TEMPLATES[k].tasks()});
 function load(d){const raw=localStorage.getItem(KEY(d));S=raw?JSON.parse(raw):fresh(dayKey(d));
- if((S.v||4)<8&&d>todayISO()&&!S.tasks.some(t=>t.done)){S=fresh(dayKey(d));localStorage.setItem(KEY(d),JSON.stringify(S))} // od 15.12: bez CIIA w pracy, wieczór 2,5h
+ if((S.v||4)<9&&d>todayISO()&&!S.tasks.some(t=>t.done)){S=fresh(dayKey(d));localStorage.setItem(KEY(d),JSON.stringify(S))} // od 15.12: bez CIIA w pracy, wieczór 2,5h
 migrate();fixAnName();fixStudio();fixEve()}
 function fixEve(){let ch=false;S.tasks.forEach(t=>{if(isC(t)&&t.at==="19:00"){t.at="19:30";ch=true}});if(ch)save()}
 function fixAnName(){let ch=false;S.tasks.forEach(t=>{if(t.name==="Analiza spółki: branża + 3 kawałki"){t.name="Analiza spółki: nauka branży + META";t.sd=[];ch=true}});
