@@ -265,21 +265,22 @@ const MORN=(n,korki)=>[T("CIIA",n===3?105:n*30), // rano 7:15–9:15: ile się d
 ...(korki?[T("Korki – angielski",60,"08:15")]:[])];
 const EVE=()=>{const a=CC(5);a[0].at="19:30";return a}; // 2,5h (Oskar 14.12) // ~19:00 kolacja + Telegram, 3 min oddechu, 19:30 CIIA
 const KORKI=()=>new Date()<new Date("2027-01-01")?2:3; // pn: korki ang. 8:15 do końca 2026
+const BOOK=(we)=>T("Książka 📖",15,we?"":"22:30");
 const PROJ=()=>T("Projekty (Winston, YT, poprawki, pomysły)",75); // do 18:00, tylko po głównych zadaniach
 // SEKCJE: 🌅 rano (do „Brief” o 10:00) · 💼 praca · 🌙 wieczór (od „Powrót do domu”)
 const TEMPLATES={
- "pn":{label:"Poniedziałek",start:"07:15",tasks:()=>[...MORN(KORKI(),KORKI()===2),START(),MENT(),...AN(),PFM(),T("Raporty HTML portfeli",60),...EVE()]},
- "wt":{label:"Dzień z live",start:"07:15",tasks:()=>[...MORN(3),START(),MENT(),...AN(),PFM(),DNA(),T("Przygotowanie do live",30),T("LIVE",75,"18:30"),T("Telegram: projekty, YT, agenci",15),...(()=>{const a=CC(2);a[0].at="20:45";return a})()]},
- "śr":{label:"Środa",start:"07:15",tasks:()=>[...MORN(3),START(),MENT(),...AN(),PFM(),DNA(),PROJ(),...EVE()]},
- "czw":{label:"Czwartek",start:"07:15",tasks:()=>[...MORN(3),START(),MENT(),...AN(),PFM(),DNA(),PROJ(),...EVE()]},
- "pt":{label:"Piątek",start:"07:15",tasks:()=>[...MORN(3),START(),MENT(),...AN(),PFM(),DNA(),PROJ()]},
- "pt+":{label:"Piątek + wieczór CIIA",start:"07:15",tasks:()=>[...MORN(3),START(),MENT(),...AN(),PFM(),DNA(),PROJ(),...EVE()]},
- "wig":{label:"Wigilia",start:"07:15",tasks:()=>[...MORN(3),T("Wigilia 🎄",60)]},
- "wolne":{label:"Wolne",start:"10:00",tasks:()=>[T("Wolne 🎄",60)]},
- "sob+":{label:"Sobota (dłużej)",start:"10:00",tasks:()=>[T("Poranna rutyna (jak w tygodniu)",45),...CC(4),T("Obiad / przerwa",60),...CC(4),T("Przerwa",30),...CC(5),T("Wolne 🎉",60)]},
- "swieta":{label:"Święta (ok. 3h)",start:"10:00",tasks:()=>[...CC(6)]},
- "sob":{label:"Sobota",start:"10:00",tasks:()=>[T("Poranna rutyna (jak w tygodniu)",45),...CC(4),T("Obiad / przerwa",60),...CC(4),T("Wolne 🎉",60)]},
- "nd":{label:"Niedziela",start:"10:00",tasks:()=>[T("Poranna rutyna (jak w tygodniu)",45),...CC(4),T("Obiad / przerwa",60),...CC(4),T("Przerwa",30),...CC(4),T("Finanse",45,"20:00"),T("Plan tygodnia z Grzesiem",45,"20:45")]},
+ "pn":{label:"Poniedziałek",start:"07:15",tasks:()=>[...MORN(KORKI(),KORKI()===2),START(),MENT(),...AN(),PFM(),T("Raporty HTML portfeli",60),...EVE(),BOOK()]},
+ "wt":{label:"Dzień z live",start:"07:15",tasks:()=>[...MORN(3),START(),MENT(),...AN(),PFM(),DNA(),T("Przygotowanie do live",30),T("LIVE",75,"18:30"),T("Telegram: projekty, YT, agenci",15),...(()=>{const a=CC(2);a[0].at="20:45";return a})(),BOOK()]},
+ "śr":{label:"Środa",start:"07:15",tasks:()=>[...MORN(3),START(),MENT(),...AN(),PFM(),DNA(),PROJ(),...EVE(),BOOK()]},
+ "czw":{label:"Czwartek",start:"07:15",tasks:()=>[...MORN(3),START(),MENT(),...AN(),PFM(),DNA(),PROJ(),...EVE(),BOOK()]},
+ "pt":{label:"Piątek",start:"07:15",tasks:()=>[...MORN(3),START(),MENT(),...AN(),PFM(),DNA(),PROJ(),BOOK()]},
+ "pt+":{label:"Piątek + wieczór CIIA",start:"07:15",tasks:()=>[...MORN(3),START(),MENT(),...AN(),PFM(),DNA(),PROJ(),...EVE(),BOOK()]},
+ "wig":{label:"Wigilia",start:"07:15",tasks:()=>[...MORN(3),T("Wigilia 🎄",60),BOOK()]},
+ "wolne":{label:"Wolne",start:"10:00",tasks:()=>[T("Wolne 🎄",60),BOOK(1)]},
+ "sob+":{label:"Sobota (dłużej)",start:"10:00",tasks:()=>[T("Poranna rutyna (jak w tygodniu)",45),...CC(4),T("Obiad / przerwa",60),...CC(4),T("Przerwa",30),...CC(5),T("Wolne 🎉",60),BOOK(1)]},
+ "swieta":{label:"Święta (ok. 3h)",start:"10:00",tasks:()=>[...CC(6),BOOK(1)]},
+ "sob":{label:"Sobota",start:"10:00",tasks:()=>[T("Poranna rutyna (jak w tygodniu)",45),...CC(4),T("Obiad / przerwa",60),...CC(4),T("Wolne 🎉",60),BOOK(1)]},
+ "nd":{label:"Niedziela",start:"10:00",tasks:()=>[T("Poranna rutyna (jak w tygodniu)",45),...CC(4),T("Obiad / przerwa",60),...CC(4),T("Przerwa",30),...CC(4),T("Finanse",45,"20:00"),T("Plan tygodnia z Grzesiem",45,"20:45"),BOOK(1)]},
  "we":{label:"Weekend",start:"10:00",tasks:()=>CC(12)}
 };
 const OVERRIDE={"2026-12-15":"śr","2026-12-16":"wt","2026-12-19":"sob+","2026-12-25":"swieta","2026-12-26":"swieta","2026-12-24":"wig"}; // W51: live w środę zamiast wtorku
@@ -288,9 +289,10 @@ let S;const KEY=d=>"planer4-"+d;
 const fresh=k=>({v:10,start:TEMPLATES[k].start,tasks:TEMPLATES[k].tasks()});
 function load(d){const raw=localStorage.getItem(KEY(d));S=raw?JSON.parse(raw):fresh(dayKey(d));
  if((S.v||4)<10&&d>todayISO()&&!S.tasks.some(t=>t.done)){S=fresh(dayKey(d));localStorage.setItem(KEY(d),JSON.stringify(S))} // od 15.12: bez CIIA w pracy, wieczór 2,5h
-migrate();fixAnName();fixStudio();fixEve();fix1512(d)}
+migrate();fixAnName();fixStudio();fixEve();fix1512(d);fixBook(d)}
 function fix1512(d){if(d!=="2026-12-15"||S.f1512)return;const t=S.tasks.find(x=>isC(x)&&x.at==="19:30");if(t){t.at="20:15";t.dur=110}
  S.tasks.forEach(x=>{if(isC(x)&&!x.at&&!x.done&&S.tasks.indexOf(x)<S.tasks.indexOf(t||x)&&S.tasks.findIndex(y=>/^start: brief/i.test(y.name||""))>S.tasks.indexOf(x)){x.skip=true;x.done=true}});S.f1512=1;save()} // 15.12: zaspał, wieczór 20:15–22:05
+function fixBook(d){if(S.tasks.some(t=>/^książka/i.test(t.name||"")))return;const w=new Date(d+"T12:00").getDay();S.tasks.push(BOOK(w===0||w===6));save()}
 function fixEve(){let ch=false;S.tasks.forEach(t=>{if(isC(t)&&t.at==="19:00"){t.at="19:30";ch=true}});if(ch)save()}
 function fixAnName(){let ch=false;S.tasks.forEach(t=>{if(t.name==="Analiza spółki: branża + 3 kawałki"){t.name="Analiza spółki: nauka branży + META";t.sd=[];ch=true}});
  try{const m=jMap(),o=m["analiza spółki: branża + 3 kawałki"]||m["analiza spółki"];if(o&&!m["analiza spółki: nauka branży + meta"])jSet("Analiza spółki: nauka branży + META",o)}catch(e){}if(ch)save()}
@@ -391,7 +393,7 @@ function jPicker(name){const sb=document.createElement("div");sb.className="spli
 
 // --- sekcje, kroki, TERAZ ---
 function secList(){let sec="rano";const hb=S.tasks.some(t=>/^(brief|start: brief)/i.test(t.name||""));
- return S.tasks.map(t=>{const n=(t.name||"").toLowerCase();if(/^(brief|start: brief)/.test(n))sec="praca";else if(isC(t)&&toMin(t.at)!==null&&toMin(t.at)>=18*60+30)sec="dom";return hb?sec:"dzien"})}
+ return S.tasks.map(t=>{const n=(t.name||"").toLowerCase();if(/^(brief|start: brief)/.test(n))sec="praca";else if((isC(t)&&toMin(t.at)!==null&&toMin(t.at)>=18*60+30)||/^książka/.test(n))sec="dom";return hb?sec:"dzien"})}
 const SECN={rano:"🌅 Rano",praca:"💼 Praca",dom:"🌙 Wieczór",dzien:"📅 Dzień"};
 const lek=n=>n+" "+(n===1?"lekcja":(n%10>=2&&n%10<=4&&(n%100<12||n%100>14))?"lekcje":"lekcji");
 const esc=s=>String(s||"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/"/g,"&quot;");
@@ -658,6 +660,7 @@ const INFO=[
  [/^spakowanie/i,I("Wyjść spokojnie.",["Laptop + jedzenie do torby","Dojazd ~30 min"],"jesteś w pracy ok. 10:00")],
  [/^poranna rutyna/i,I("Dać weekendowi start.",["Ta sama rutyna co w tygodniu (kartka 🌅)","Od razu po niej nauka: najpierw nauka, potem wolne"],"siedzisz przy pierwszym bloku")],
  [/^wieczór wolny|^wolne/i,I("Odpoczynek.",["Bez nauki, bez wyrzutów sumienia 🙂"],"odpocząłeś")],
+ [/^książka/i,I("Nawyk czytania: codziennie, choćby 1 strona.",["Telefon poza pokojem, książka z poduszki","Cel: 1 rozdział (~10 stron). Zły wieczór: 1 strona","Późno? Najpierw przygotowanie na jutro i mycie, potem 1 strona w łóżku, sen ważniejszy","Wieczór poza domem? Czytaj w dzień","Po czytaniu 1 zdanie: co zapamiętałem","Nigdy dwa dni z rzędu bez czytania"],"przeczytane i 1 zdanie zapisane")],
  [/^ciia/i,I("Lekcje CIIA po kolei, od podświetlonej. Liczą się lekcje, nie minuty.",["Rano okno 7:15–9:15: ile się da, co ~25–30 min przerwa 5 min","Przy lekcji widzisz, od której minuty filmu startuje i ile trwa","Teoria 1,25x, rozwiązania 1x","Skończona lekcja → ✓ Lekcja zrobiona","Nie zdążysz wszystkich? Reszta sama przejdzie dalej (nie nadrabiamy)"],"lekcje z listy odhaczone")],
 ];
 const infoFor=n=>{const x=INFO.find(([re])=>re.test((n||"").trim()));if(!x)return null;return/^analiza spółki:/i.test((n||"").trim())?{...x[1],anAll:1}:x[1]};
