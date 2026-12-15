@@ -308,7 +308,7 @@ let LES={};
 function assignLessons(){LES={};const cDone=JSON.parse(localStorage.getItem("planer-ciia")||"{}");const dDay=$("#date").value;const q=[];
  CIIA_DATA.forEach(ch=>ch.x.forEach(r=>{const k=ch.k+":"+r[0];if(!cDone[k]||cDone[k]===dDay)q.push({k,id:r[0],s:r[1],t:r[3],d:r[2],ch:ch.s+" "+ch.n,dt:cDone[k]===dDay})}));
  let qi=0;S.tasks.forEach(t=>{if(!isC(t))return;
-   if(t.skip){const out=[];while(qi<q.length&&q[qi].dt)out.push(q[qi++]);LES[t.id]=out;return}const mins=+t.dur||0;const out=[];let acc=0;
+   if(t.skip){LES[t.id]=[];return} /* pominięty blok nie zabiera lekcji (bug 15.12) */ const mins=+t.dur||0;const out=[];let acc=0;
    while(qi<q.length&&(acc===0||Math.abs(acc+q[qi].d/60-mins)<Math.abs(acc-mins))){acc+=q[qi].d/60;out.push(q[qi++])}
    LES[t.id]=out});}
 const effDur=x=>isC(x)&&LES[x.id]&&LES[x.id].length?Math.round(LES[x.id].reduce((a,l)=>a+l.d,0)/60):(+x.dur||0);
