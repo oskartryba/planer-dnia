@@ -261,9 +261,9 @@ const MENT=()=>T("Mentoring – 2 lekcje",100);
 const PFM=()=>T("PFM zadania + Telegram (wyniki agentów)",50);
 const TG2=()=>T("Telegram: wyniki agentów, nowe zlecenia",15);
 const DNA=()=>T("DNA Rynków – 1 materiał",30);
-const MORN=(n,korki)=>[T("CIIA",n*30), // rano 1,5h (Oskar 16.12)
+const MORN=(n,korki)=>[T("CIIA",n===3?105:n*30), // okno 7:15–9:15 z przerwami 5 min co 30–40 min ≈ 105 min lekcji (Oskar 16.12)
 ...(korki?[T("Korki – angielski",60,"08:15")]:[])];
-const EVE=()=>{const a=CC(5);a[0].at="19:30";return a}; // 19:30 do ok. 22:00 (Oskar 16.12) // ~19:00 kolacja + Telegram, 3 min oddechu, 19:30 CIIA
+const EVE=()=>{const a=[T("CIIA",135)];a[0].at="19:30";return a}; // 19:30–22:00 z przerwami 5 min ≈ 135 min lekcji // ~19:00 kolacja + Telegram, 3 min oddechu, 19:30 CIIA
 const KORKI=()=>new Date()<new Date("2027-01-01")?2:3; // pn: korki ang. 8:15 do końca 2026
 const BOOK=(we)=>T("Książka 📖",15,we?"":"22:30");
 const PROJ=()=>T("Projekty (Winston, YT, poprawki, pomysły)",75); // do 18:00, tylko po głównych zadaniach
@@ -286,9 +286,9 @@ const TEMPLATES={
 const OVERRIDE={"2026-12-15":"śr","2026-12-16":"wt","2026-12-19":"sob+","2026-12-25":"swieta","2026-12-26":"swieta","2026-12-24":"wig"}; // W51: live w środę zamiast wtorku
 const dayKey=d=>{if(OVERRIDE[d])return OVERRIDE[d];const w=new Date(d+"T12:00").getDay();return w===6?"sob":w===0?"nd":DNI[w]};
 let S;const KEY=d=>"planer4-"+d;
-const fresh=k=>({v:11,start:TEMPLATES[k].start,tasks:TEMPLATES[k].tasks()});
+const fresh=k=>({v:12,start:TEMPLATES[k].start,tasks:TEMPLATES[k].tasks()});
 function load(d){const raw=localStorage.getItem(KEY(d));S=raw?JSON.parse(raw):fresh(dayKey(d));
- if((S.v||4)<11&&d>todayISO()&&!S.tasks.some(t=>t.done)){S=fresh(dayKey(d));localStorage.setItem(KEY(d),JSON.stringify(S))} // od 15.12: bez CIIA w pracy, wieczór 2,5h
+ if((S.v||4)<12&&d>todayISO()&&!S.tasks.some(t=>t.done)){S=fresh(dayKey(d));localStorage.setItem(KEY(d),JSON.stringify(S))} // od 15.12: bez CIIA w pracy, wieczór 2,5h
 migrate();fixAnName();fixStudio();fixEve();fix1512(d);fixBook(d)}
 function fix1512(d){if(d!=="2026-12-15"||S.f1512)return;const t=S.tasks.find(x=>isC(x)&&x.at==="19:30");if(t){t.at="20:15";t.dur=110}
  S.tasks.forEach(x=>{if(isC(x)&&!x.at&&!x.done&&S.tasks.indexOf(x)<S.tasks.indexOf(t||x)&&S.tasks.findIndex(y=>/^start: brief/i.test(y.name||""))>S.tasks.indexOf(x)){x.skip=true;x.done=true}});S.f1512=1;save()} // 15.12: zaspał, wieczór 20:15–22:05
@@ -661,7 +661,7 @@ const INFO=[
  [/^poranna rutyna/i,I("Dać weekendowi start.",["Ta sama rutyna co w tygodniu (kartka 🌅)","Od razu po niej nauka: najpierw nauka, potem wolne"],"siedzisz przy pierwszym bloku")],
  [/^wieczór wolny|^wolne/i,I("Odpoczynek.",["Bez nauki, bez wyrzutów sumienia 🙂"],"odpocząłeś")],
  [/^książka/i,I("Nawyk czytania: codziennie, choćby 1 strona.",["Telefon poza pokojem, książka z poduszki","Cel: 1 rozdział (~10 stron). Zły wieczór: 1 strona","Późno? Najpierw przygotowanie na jutro i mycie, potem 1 strona w łóżku, sen ważniejszy","Wieczór poza domem? Czytaj w dzień","Po czytaniu 1 zdanie: co zapamiętałem","Nigdy dwa dni z rzędu bez czytania"],"przeczytane i 1 zdanie zapisane")],
- [/^ciia/i,I("Lekcje CIIA po kolei, od podświetlonej. Liczą się lekcje, nie minuty.",["Rano 1,5h, wieczór od 19:30 do ok. 22:00","Przy lekcji widzisz, od której minuty filmu startuje i ile trwa","Teoria 1,25x, rozwiązania 1x","Skończona lekcja → ✓ Lekcja zrobiona","Nie zdążysz wszystkich? Reszta sama przejdzie dalej (nie nadrabiamy)"],"lekcje z listy odhaczone")],
+ [/^ciia/i,I("Lekcje CIIA po kolei, od podświetlonej. Liczą się lekcje, nie minuty.",["Rano okno 7:15–9:15, wieczór 19:30–22:00. Co 30–40 min przerwa 5 min (wliczona w plan)","Przy lekcji widzisz, od której minuty filmu startuje i ile trwa","Teoria 1,25x, rozwiązania 1x","Skończona lekcja → ✓ Lekcja zrobiona","Nie zdążysz wszystkich? Reszta sama przejdzie dalej (nie nadrabiamy)"],"lekcje z listy odhaczone")],
 ];
 const infoFor=n=>{const x=INFO.find(([re])=>re.test((n||"").trim()));if(!x)return null;return/^analiza spółki:/i.test((n||"").trim())?{...x[1],anAll:1}:x[1]};
 const anAll=()=>{const d=anDone();const n=AN_DATA.filter(x=>d[x[0]]).length;return`<div class="sub" style="margin-top:8px"><b>Cała analiza META: ${n}/${AN_DATA.length} kroków</b> (min. 2 kroki dziennie)</div><ol style="margin:4px 0;padding-left:22px">${AN_DATA.map(x=>`<li style="${d[x[0]]?"opacity:.5;text-decoration:line-through":""}">Krok ${esc(x[1])}</li>`).join("")}</ol>`};
