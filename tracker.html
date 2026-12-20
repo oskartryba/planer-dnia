@@ -1,0 +1,247 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0f1218">
+<title>Tracker · nauka i nawyki</title>
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<style>
+:root{--bg:#0f1218;--card:#171b23;--card2:#1e2430;--line:#2a3140;--ink:#e7eaf0;--mut:#8b93a3;--dim:#5b6372;
+--g:#34d399;--g2:rgba(52,211,153,.14);--acc:#7c8cff;--fire:#fb923c;--gold:#fbbf24;--red:#f87171}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,"Segoe UI",Inter,Helvetica,Arial,sans-serif}
+header{display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:12px 16px;border-bottom:1px solid var(--line);background:#0b0e13;position:sticky;top:0;z-index:5}
+header h1{font-size:17px;margin:0 8px 0 0}
+.ctl{font:inherit;font-size:14px;padding:7px 12px;border-radius:9px;border:1px solid var(--line);background:var(--card2);color:var(--ink);text-decoration:none;cursor:pointer}
+.tabs{display:flex;gap:6px;background:var(--card2);padding:4px;border-radius:12px;border:1px solid var(--line)}
+.tab{font:inherit;font-size:14px;font-weight:700;padding:7px 16px;border-radius:9px;border:0;background:transparent;color:var(--mut);cursor:pointer}
+.tab.on{background:var(--acc);color:#0b0e13}
+main{max-width:980px;margin:auto;padding:18px}
+section[hidden]{display:none}
+.grid{display:grid;gap:14px}
+.g4{grid-template-columns:repeat(4,minmax(0,1fr))}.g2{grid-template-columns:repeat(2,minmax(0,1fr))}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px}
+h2{font-size:12.5px;text-transform:uppercase;letter-spacing:.8px;color:var(--mut);margin:0 0 12px}
+.kpi .v{font-size:30px;font-weight:800;line-height:1.1;font-variant-numeric:tabular-nums}
+.kpi .l{font-size:12.5px;color:var(--mut);margin-top:4px}
+.kpi.fire .v{color:var(--fire)}.kpi.green .v{color:var(--g)}.kpi.acc .v{color:var(--acc)}.kpi.gold .v{color:var(--gold)}
+.hero{display:flex;gap:18px;align-items:center;flex-wrap:wrap}
+.ring{--p:0;width:150px;height:150px;border-radius:50%;background:conic-gradient(var(--g) calc(var(--p)*1%),var(--card2) 0);display:grid;place-items:center;flex:none}
+.ring>div{width:118px;height:118px;border-radius:50%;background:var(--card);display:grid;place-items:center;text-align:center}
+.ring b{font-size:28px;display:block}.ring span{font-size:12px;color:var(--mut)}
+.heroTxt{flex:1;min-width:220px}.heroTxt .big{font-size:22px;font-weight:800;margin-bottom:6px}.heroTxt p{margin:4px 0;color:var(--mut);font-size:14px}
+.heroTxt p b{color:var(--ink)}
+.bars{display:flex;align-items:flex-end;gap:8px;height:150px;padding-top:10px}
+.bar{flex:1;display:flex;flex-direction:column;align-items:center;gap:6px;height:100%;justify-content:flex-end}
+.bar{min-width:0}.bar .col{flex:1;width:100%;position:relative}.bar i{position:absolute;left:0;right:0;bottom:0;display:block;border-radius:8px 8px 3px 3px;background:linear-gradient(180deg,#5eead4,var(--g));min-height:3px;transition:height .6s}
+.bar.isnow i{background:linear-gradient(180deg,#a5b4fc,var(--acc))}
+.bar small{font-size:11px;color:var(--mut)}.bar em{font-style:normal;font-size:11.5px;font-weight:700}
+.mods .m{margin:10px 0}.mods .top{display:flex;justify-content:space-between;font-size:13.5px;margin-bottom:5px}
+.mods .top span{color:var(--mut)}
+.track{height:10px;background:var(--card2);border-radius:6px;overflow:hidden}.track i{display:block;height:100%;background:var(--g);border-radius:6px;transition:width .6s}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}
+.cal .h{font-size:11px;color:var(--dim);text-align:center}
+.cal .d{aspect-ratio:1;border-radius:7px;background:var(--card2);display:grid;place-items:center;font-size:11px;color:var(--dim);position:relative}
+.cal .d.l1{background:rgba(52,211,153,.25);color:var(--ink)}.cal .d.l2{background:rgba(52,211,153,.5);color:#0b0e13}
+.cal .d.l3{background:rgba(52,211,153,.75);color:#0b0e13}.cal .d.l4{background:var(--g);color:#0b0e13;font-weight:700}
+.cal .d.t{outline:2px solid var(--acc)}.cal .d.x{background:transparent}
+.cal .d.exam{background:var(--gold);color:#0b0e13;font-weight:800}
+.calHead{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+.calHead button{font:inherit;border:1px solid var(--line);background:var(--card2);color:var(--ink);border-radius:8px;padding:4px 10px;cursor:pointer}
+.legend{display:flex;gap:6px;align-items:center;font-size:11.5px;color:var(--mut);margin-top:10px}.legend i{width:12px;height:12px;border-radius:3px;display:inline-block}
+.list{font-size:13.5px}.list div{display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px solid var(--line)}.list div:last-child{border:0}
+.list span{color:var(--mut)}
+/* nawyki */
+.today{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px}
+.hb{font:inherit;text-align:left;cursor:pointer;border:1.5px solid var(--line);background:var(--card2);color:var(--ink);border-radius:14px;padding:14px;display:flex;gap:12px;align-items:center;transition:transform .12s,background .2s,border-color .2s}
+.hb:active{transform:scale(.97)}
+.hb .ic{font-size:26px}.hb b{display:block;font-size:15px}.hb small{color:var(--mut);font-size:12px}
+.hb.on{background:var(--g2);border-color:var(--g)}.hb.on small{color:var(--g)}
+.allDone{display:none;margin-top:12px;padding:12px 14px;border-radius:12px;background:linear-gradient(90deg,rgba(52,211,153,.18),rgba(124,140,255,.18));font-weight:700}
+.allDone.show{display:block;animation:pop .5s}
+@keyframes pop{0%{transform:scale(.9);opacity:0}100%{transform:scale(1);opacity:1}}
+.wk{width:100%;border-collapse:separate;border-spacing:4px;font-size:13px}
+.wk th{font-weight:600;color:var(--mut);font-size:11.5px}.wk td.n{white-space:nowrap;padding-right:8px}
+.wk td.c{width:34px;height:34px;text-align:center;border-radius:9px;background:var(--card2);cursor:pointer;font-size:15px}
+.wk td.c.on{background:var(--g);color:#0b0e13}.wk td.c.fut{opacity:.35;cursor:default}
+.wk td.s{text-align:right;color:var(--fire);font-weight:800;white-space:nowrap}
+.hstat{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
+.hs{background:var(--card2);border-radius:12px;padding:12px}.hs .t{font-weight:700;margin-bottom:6px}
+.hs .row{display:flex;justify-content:space-between;font-size:13px;color:var(--mut);margin:3px 0}.hs .row b{color:var(--ink)}
+.dots{display:flex;flex-wrap:wrap;gap:3px;margin-top:8px}.dots i{width:10px;height:10px;border-radius:3px;background:var(--line)}.dots i.on{background:var(--g)}
+.note{font-size:12px;color:var(--dim);margin-top:10px}
+#confetti{position:fixed;inset:0;pointer-events:none;z-index:50}
+@media(max-width:760px){.g4{grid-template-columns:repeat(2,1fr)}.g2{grid-template-columns:1fr}main{padding:10px}.ring{width:120px;height:120px}.ring>div{width:94px;height:94px}}
+</style>
+</head>
+<body>
+<header>
+  <h1>📈 Tracker</h1>
+  <div class="tabs"><button class="tab on" data-t="nauka">📚 Nauka</button><button class="tab" data-t="nawyki">🔥 Nawyki</button></div>
+  <span style="flex:1"></span>
+  <a class="ctl" href="index.html">← Planer</a>
+</header>
+<main>
+<section id="nauka">
+  <div class="card hero">
+    <div class="ring" id="ring"><div><div><b id="pct">0%</b><span>kursu</span></div></div></div>
+    <div class="heroTxt">
+      <div class="big" id="heroBig"></div>
+      <p id="heroA"></p><p id="heroB"></p><p id="heroC"></p>
+    </div>
+  </div>
+  <div class="grid g4" style="margin-top:14px">
+    <div class="card kpi fire"><div class="v" id="kStreak">0</div><div class="l">🔥 dni z rzędu z nauką</div></div>
+    <div class="card kpi green"><div class="v" id="kToday">0</div><div class="l">lekcji dziś</div></div>
+    <div class="card kpi acc"><div class="v" id="kWeek">0h</div><div class="l">w tym tygodniu</div></div>
+    <div class="card kpi gold"><div class="v" id="kDays">0</div><div class="l">dni do egzaminu (12.03)</div></div>
+  </div>
+  <div class="grid g2" style="margin-top:14px">
+    <div class="card"><h2>Ostatnie 7 dni (godziny wideo)</h2><div class="bars" id="bars"></div></div>
+    <div class="card mods"><h2>Moduły</h2><div id="mods"></div></div>
+  </div>
+  <div class="grid g2" style="margin-top:14px">
+    <div class="card"><div class="calHead"><h2 style="margin:0">Kalendarz nauki</h2><span><button id="pm">‹</button> <b id="calM"></b> <button id="nm">›</button></span></div>
+      <div class="cal" id="cal"></div>
+      <div class="legend">mniej <i style="background:var(--card2)"></i><i style="background:rgba(52,211,153,.25)"></i><i style="background:rgba(52,211,153,.5)"></i><i style="background:rgba(52,211,153,.75)"></i><i style="background:var(--g)"></i> więcej · <i style="background:var(--gold)"></i> egzamin</div></div>
+    <div class="card"><h2>Rekordy i statystyki</h2><div class="list" id="stats"></div></div>
+  </div>
+  <p class="note">Dane biorą się z odhaczonych lekcji w planerze (📚 CIIA). Czas = długość wideo przy 1x. Lekcje odhaczone przed startem trackera liczą się do postępu, ale nie mają daty.</p>
+</section>
+
+<section id="nawyki" hidden>
+  <div class="card"><h2 id="todayH">Dziś</h2><div class="today" id="todayBtns"></div><div class="allDone" id="allDone">🎉 Komplet na dziś! Tak się buduje nawyk.</div></div>
+  <div class="card" style="margin-top:14px"><h2>Ten tydzień</h2><table class="wk" id="week"></table></div>
+  <div class="card" style="margin-top:14px"><h2>Statystyki nawyków (ostatnie 30 dni)</h2><div class="hstat" id="hstat"></div></div>
+  <p class="note">Klik w kratkę odhacza lub cofa. „Książka” synchronizuje się z punktem 📖 w planerze. Zasada: nigdy dwa dni z rzędu bez odhaczenia.</p>
+</section>
+</main>
+<canvas id="confetti"></canvas>
+<script src="ciia-data.js"></script>
+<script>
+const $=s=>document.querySelector(s);
+const pad=n=>String(n).padStart(2,"0");
+const iso=d=>d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate());
+const TODAY=iso(new Date());
+const addD=(s,n)=>{const d=new Date(s+"T12:00");d.setDate(d.getDate()+n);return iso(d)};
+const EXAM="2027-03-12";
+const DNI=["nd","pn","wt","śr","czw","pt","sob"];
+const MIES=["styczeń","luty","marzec","kwiecień","maj","czerwiec","lipiec","sierpień","wrzesień","październik","listopad","grudzień"];
+const hm=m=>{m=Math.round(m);return m>=60?Math.floor(m/60)+"h"+(m%60?pad(m%60):""):m+" min"};
+const h1=m=>(m/60).toFixed(1).replace(".",",")+"h";
+
+// ---------- zakładki ----------
+document.querySelectorAll(".tab").forEach(b=>b.onclick=()=>{document.querySelectorAll(".tab").forEach(x=>x.classList.toggle("on",x===b));
+  ["nauka","nawyki"].forEach(id=>$("#"+id).hidden=id!==b.dataset.t);localStorage.setItem("tracker-tab",b.dataset.t)});
+const lastTab=localStorage.getItem("tracker-tab");if(lastTab==="nawyki")document.querySelector('.tab[data-t="nawyki"]').click();
+
+// ---------- NAUKA ----------
+const MOD={econ:"Economics",acc:"Accounting",cf:"Corporate Finance",equity:"Equity",zmid:"ZMID (rozwiązania)",econZ:"Economics: zadania pisemne"};
+const modOf=k=>k==="econZ"?"econZ":k==="zmid"?"zmid":k.replace(/\d+$/,"");
+function study(){
+  const done=JSON.parse(localStorage.getItem("planer-ciia")||"{}");
+  const L=[];CIIA_DATA.forEach(c=>c.x.forEach(x=>L.push({k:c.k+":"+x[0],m:modOf(c.k),min:x[2]/60,t:x[3],id:x[0],ch:c})));
+  const byDay={};let doneN=0,doneMin=0,totMin=0;const mods={};
+  L.forEach(l=>{totMin+=l.min;const M=mods[l.m]||(mods[l.m]={n:0,d:0,min:0,dm:0});M.n++;M.min+=l.min;
+    const v=done[l.k];if(v){doneN++;doneMin+=l.min;M.d++;M.dm+=l.min;if(typeof v==="string"){const b=byDay[v]||(byDay[v]={n:0,min:0});b.n++;b.min+=l.min}}});
+  return{L,done,byDay,doneN,doneMin,totMin,mods,next:L.find(l=>!done[l.k])}
+}
+let calMonth=null;
+function renderStudy(){
+  const S=study();
+  const pct=S.totMin?Math.round(S.doneMin/S.totMin*100):0;
+  $("#ring").style.setProperty("--p",pct);$("#pct").textContent=pct+"%";
+  const daysLeft=Math.max(0,Math.round((new Date(EXAM+"T12:00")-new Date(TODAY+"T12:00"))/864e5));
+  const leftMin=S.totMin-S.doneMin;
+  // streak
+  let st=0,d=TODAY;if(!S.byDay[d])d=addD(d,-1);while(S.byDay[d]){st++;d=addD(d,-1)}
+  let best=0,cur=0;const days=Object.keys(S.byDay).sort();let prev=null;days.forEach(x=>{cur=(prev&&addD(prev,1)===x)?cur+1:1;best=Math.max(best,cur);prev=x});
+  // week (pn–nd)
+  const wd=(new Date(TODAY+"T12:00").getDay()+6)%7;const wStart=addD(TODAY,-wd);let wMin=0;for(let i=0;i<7;i++){const b=S.byDay[addD(wStart,i)];if(b)wMin+=b.min}
+  const t=S.byDay[TODAY]||{n:0,min:0};
+  $("#kStreak").textContent=st;$("#kToday").textContent=t.n;$("#kWeek").textContent=h1(wMin);$("#kDays").textContent=daysLeft;
+  $("#heroBig").textContent=st>=3?`🔥 ${st} dni z rzędu. Nie przerywaj serii!`:t.n?`Dziś już ${t.n} ${t.n===1?"lekcja":t.n<5?"lekcje":"lekcji"} (${hm(t.min)}). Leci!`:"Dziś jeszcze czysto. Pierwsza lekcja najtrudniejsza 💪";
+  $("#heroA").innerHTML=`Zrobione: <b>${S.doneN}</b> z ${S.L.length} lekcji · <b>${hm(S.doneMin)}</b> z ${hm(S.totMin)}`;
+  $("#heroB").innerHTML=S.next?`Następna: <b>${S.next.ch.s}${S.next.ch.n?" Ch"+S.next.ch.n:""} ${S.next.id}</b> ${S.next.t.length>48?S.next.t.slice(0,48)+"…":S.next.t}`:"Wszystko zrobione 🎉";
+  const need=daysLeft?leftMin/daysLeft:0;
+  $("#heroC").innerHTML=`Do egzaminu zostało <b>${hm(leftMin)}</b> wideo, czyli ok. <b>${hm(need)}</b> dziennie (bez powtórek).`;
+  // bars
+  const B=$("#bars");B.innerHTML="";const arr=[];for(let i=6;i>=0;i--){const dd=addD(TODAY,-i);arr.push([dd,(S.byDay[dd]||{min:0}).min])}
+  const mx=Math.max(60,...arr.map(a=>a[1]));
+  arr.forEach(([dd,m])=>{const dt=new Date(dd+"T12:00");B.insertAdjacentHTML("beforeend",`<div class="bar${dd===TODAY?" isnow":""}"><em>${m?h1(m):"&nbsp;"}</em><div class="col"><i style="height:${m/mx*100}%"></i></div><small>${DNI[dt.getDay()]} ${dt.getDate()}</small></div>`)});
+  // modules
+  const order=["econ","zmid","econZ","acc","cf","equity"];
+  $("#mods").innerHTML=order.filter(k=>S.mods[k]).map(k=>{const M=S.mods[k];const p=M.min?Math.round(M.dm/M.min*100):0;
+    return`<div class="m"><div class="top"><b>${MOD[k]}${p===100?" ✅":""}</b><span>${M.d}/${M.n} · ${p}%</span></div><div class="track"><i style="width:${p}%"></i></div></div>`}).join("");
+  // calendar
+  if(!calMonth)calMonth=TODAY.slice(0,7);
+  const [Y,Mo]=calMonth.split("-").map(Number);$("#calM").textContent=MIES[Mo-1]+" "+Y;
+  const first=new Date(Y,Mo-1,1),nd=new Date(Y,Mo,0).getDate(),off=(first.getDay()+6)%7;
+  let h=["pn","wt","śr","czw","pt","sob","nd"].map(x=>`<div class="h">${x}</div>`).join("");
+  for(let i=0;i<off;i++)h+='<div class="d x"></div>';
+  for(let dd=1;dd<=nd;dd++){const key=Y+"-"+pad(Mo)+"-"+pad(dd);const m=(S.byDay[key]||{min:0}).min;
+    const lv=key===EXAM?"exam":m<=0?"":m<60?"l1":m<150?"l2":m<240?"l3":"l4";
+    h+=`<div class="d ${lv}${key===TODAY?" t":""}" title="${key}: ${m?hm(m):"—"}">${dd}</div>`}
+  $("#cal").innerHTML=h;
+  // stats
+  let bestDay=null;Object.entries(S.byDay).forEach(([k,v])=>{if(!bestDay||v.min>bestDay[1].min)bestDay=[k,v]});
+  const active=Object.keys(S.byDay).length;const avg=active?Object.values(S.byDay).reduce((a,b)=>a+b.min,0)/active:0;
+  const eta=need>0&&S.next?"":"";
+  $("#stats").innerHTML=[
+    ["🏆 Najlepszy dzień",bestDay?`${bestDay[0].slice(8)}.${bestDay[0].slice(5,7)} · ${hm(bestDay[1].min)} (${bestDay[1].n} lekcji)`:"—"],
+    ["🔥 Najdłuższa seria",best+" dni"],
+    ["📅 Dni z nauką",active],
+    ["⏱ Średnio w dniu z nauką",hm(avg)],
+    ["✅ Lekcji ukończonych",S.doneN],
+    ["🎯 Zostało lekcji",S.L.length-S.doneN]
+  ].map(([a,b])=>`<div><span>${a}</span><b>${b}</b></div>`).join("");
+}
+$("#pm").onclick=()=>{const [y,m]=calMonth.split("-").map(Number);const d=new Date(y,m-2,1);calMonth=d.getFullYear()+"-"+pad(d.getMonth()+1);renderStudy()};
+$("#nm").onclick=()=>{const [y,m]=calMonth.split("-").map(Number);const d=new Date(y,m,1);calMonth=d.getFullYear()+"-"+pad(d.getMonth()+1);renderStudy()};
+
+// ---------- NAWYKI ----------
+const HAB=[
+ {id:"wake",ic:"⏰",n:"Pobudka 5:30",s:"weekend ok. 7:00"},
+ {id:"ciia",ic:"📚",n:"Poranna CIIA",s:"blok rano zrobiony"},
+ {id:"book",ic:"📖",n:"Książka",s:"min. 1 strona"},
+ {id:"screens",ic:"📵",n:"Bez serialu",s:"ekrany off przed snem"},
+ {id:"sleep",ic:"🌙",n:"Sen ok. 22:00",s:"w łóżku na czas"}
+];
+const HK="tracker-habits";
+const hGet=()=>JSON.parse(localStorage.getItem(HK)||"{}");
+const hSet=o=>localStorage.setItem(HK,JSON.stringify(o));
+function plannerBook(d){try{const S=JSON.parse(localStorage.getItem("planer4-"+d)||"null");if(!S)return null;const t=S.tasks.find(t=>/^książka/i.test(t.name||""));return t?!!t.done:null}catch(e){return null}}
+function setPlannerBook(d,on){try{const k="planer4-"+d;const S=JSON.parse(localStorage.getItem(k)||"null");if(!S)return;const t=S.tasks.find(t=>/^książka/i.test(t.name||""));if(t){t.done=on;localStorage.setItem(k,JSON.stringify(S))}}catch(e){}}
+function isOn(H,d,id){if(id==="book"){const p=plannerBook(d);if(p)return true}return!!(H[d]&&H[d][id])}
+function toggle(d,id){const H=hGet();const on=!isOn(H,d,id);H[d]=H[d]||{};H[d][id]=on;hSet(H);if(id==="book")setPlannerBook(d,on);
+  renderHabits();if(d===TODAY&&HAB.every(h=>isOn(hGet(),TODAY,h.id)))confetti()}
+function hStreak(H,id){let st=0,d=TODAY;if(!isOn(H,d,id))d=addD(d,-1);while(isOn(H,d,id)){st++;d=addD(d,-1)}return st}
+function hBest(H,id){let b=0,c=0;for(let i=120;i>=0;i--){const d=addD(TODAY,-i);c=isOn(H,d,id)?c+1:0;b=Math.max(b,c)}return b}
+function renderHabits(){
+  const H=hGet();const dt=new Date(TODAY+"T12:00");
+  $("#todayH").textContent=`Dziś · ${["niedziela","poniedziałek","wtorek","środa","czwartek","piątek","sobota"][dt.getDay()]} ${dt.getDate()} ${MIES[dt.getMonth()].replace(/ń$/,"nia").replace(/c$/,"ca")}`;
+  $("#todayBtns").innerHTML=HAB.map(h=>{const on=isOn(H,TODAY,h.id);const st=hStreak(H,h.id);
+    return`<button class="hb${on?" on":""}" data-id="${h.id}"><span class="ic">${h.ic}</span><span><b>${h.n}</b><small>${on?"✓ zrobione"+(st>1?" · 🔥 "+st+" dni":""):h.s}</small></span></button>`}).join("");
+  $("#todayBtns").querySelectorAll(".hb").forEach(b=>b.onclick=()=>toggle(TODAY,b.dataset.id));
+  $("#allDone").classList.toggle("show",HAB.every(h=>isOn(H,TODAY,h.id)));
+  // tydzień
+  const wd=(dt.getDay()+6)%7;const ws=addD(TODAY,-wd);const ds=[...Array(7)].map((_,i)=>addD(ws,i));
+  let t=`<tr><th></th>${ds.map(d=>{const x=new Date(d+"T12:00");return`<th>${DNI[x.getDay()]}<br>${x.getDate()}</th>`}).join("")}<th></th></tr>`;
+  HAB.forEach(h=>{t+=`<tr><td class="n">${h.ic} ${h.n}</td>${ds.map(d=>{const fut=d>TODAY;const on=!fut&&isOn(H,d,h.id);return`<td class="c${on?" on":""}${fut?" fut":""}" data-d="${d}" data-id="${h.id}">${on?"✓":""}</td>`}).join("")}<td class="s">${hStreak(H,h.id)?"🔥 "+hStreak(H,h.id):""}</td></tr>`});
+  $("#week").innerHTML=t;
+  $("#week").querySelectorAll("td.c:not(.fut)").forEach(c=>c.onclick=()=>toggle(c.dataset.d,c.dataset.id));
+  // statystyki
+  $("#hstat").innerHTML=HAB.map(h=>{let n=0;const dots=[];for(let i=29;i>=0;i--){const d=addD(TODAY,-i);const on=isOn(H,d,h.id);if(on)n++;dots.push(`<i class="${on?"on":""}" title="${d}"></i>`)}
+    return`<div class="hs"><div class="t">${h.ic} ${h.n}</div><div class="row">Seria teraz <b>${hStreak(H,h.id)} 🔥</b></div><div class="row">Najdłuższa seria <b>${hBest(H,h.id)}</b></div><div class="row">Ostatnie 30 dni <b>${n}/30 · ${Math.round(n/30*100)}%</b></div><div class="dots">${dots.join("")}</div></div>`}).join("");
+}
+// konfetti
+function confetti(){const c=$("#confetti"),x=c.getContext("2d");c.width=innerWidth;c.height=innerHeight;
+  const P=[...Array(140)].map(()=>({x:Math.random()*c.width,y:-20-Math.random()*c.height*.5,vx:(Math.random()-.5)*4,vy:2+Math.random()*4,r:4+Math.random()*5,c:["#34d399","#7c8cff","#fbbf24","#fb923c","#f472b6"][Math.floor(Math.random()*5)],a:Math.random()*6}));
+  let f=0;(function tick(){x.clearRect(0,0,c.width,c.height);P.forEach(p=>{p.x+=p.vx;p.y+=p.vy;p.a+=.1;x.save();x.translate(p.x,p.y);x.rotate(p.a);x.fillStyle=p.c;x.fillRect(-p.r/2,-p.r/2,p.r,p.r*.6);x.restore()});
+    if(++f<170)requestAnimationFrame(tick);else x.clearRect(0,0,c.width,c.height)})()}
+renderStudy();renderHabits();
+addEventListener("storage",()=>{renderStudy();renderHabits()});
+</script>
+</body>
+</html>
