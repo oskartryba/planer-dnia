@@ -74,6 +74,18 @@ h2{font-size:12.5px;text-transform:uppercase;letter-spacing:.8px;color:var(--mut
 .why{margin:0 0 14px;padding:14px 18px;border-radius:16px;border:1px solid var(--line);background:linear-gradient(120deg,rgba(124,140,255,.16),rgba(52,211,153,.10))}
 .why span{font-size:11.5px;font-weight:800;letter-spacing:.8px;text-transform:uppercase;color:var(--acc)}
 .why p{margin:6px 0 0;font-size:16.5px;line-height:1.45;font-weight:600}
+.dxToday{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:12px}
+.dx{background:var(--card2);border:1.5px solid var(--line);border-radius:14px;padding:14px}
+.dx.clean{border-color:var(--g);background:var(--g2)}.dx.exc{border-color:var(--gold);background:rgba(251,191,36,.10)}.dx.fail{border-color:var(--red);background:rgba(248,113,113,.08)}
+.dx .t{font-size:16px;font-weight:800;display:flex;gap:10px;align-items:center}.dx .t span{font-size:26px}
+.dx .sub{font-size:12.5px;color:var(--mut);margin:4px 0 10px}
+.dx .btns{display:flex;gap:6px;flex-wrap:wrap}
+.dx button{font:inherit;font-size:13px;font-weight:700;padding:8px 10px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+.dx button.sel{outline:2px solid var(--acc)}
+.dxs .big{font-size:34px;font-weight:800;color:var(--g)}.dxs .row{display:flex;justify-content:space-between;font-size:13.5px;color:var(--mut);margin:5px 0}.dxs .row b{color:var(--ink)}
+.wk td.c.exc{background:var(--gold);color:#0b0e13}.wk td.c.fail{background:rgba(248,113,113,.35)}
+.base{display:flex;gap:16px;flex-wrap:wrap;font-size:14px}.base label{display:flex;gap:8px;align-items:center}
+.base input{width:70px;font:inherit;padding:6px 8px;border-radius:8px;border:1px solid var(--line);background:var(--card2);color:var(--ink)}
 #confetti{position:fixed;inset:0;pointer-events:none;z-index:50}
 @media(max-width:760px){.g4{grid-template-columns:repeat(2,1fr)}.g2{grid-template-columns:1fr}main{padding:10px}.ring{width:120px;height:120px}.ring>div{width:94px;height:94px}}
 </style>
@@ -81,7 +93,7 @@ h2{font-size:12.5px;text-transform:uppercase;letter-spacing:.8px;color:var(--mut
 <body>
 <header>
   <h1>📈 Tracker</h1>
-  <div class="tabs"><button class="tab on" data-t="nauka">📚 Nauka</button><button class="tab" data-t="nawyki">🔥 Nawyki</button></div>
+  <div class="tabs"><button class="tab on" data-t="nauka">📚 Nauka</button><button class="tab" data-t="nawyki">🔥 Nawyki</button><button class="tab" data-t="detoks">🧘 Detoks</button></div>
   <span style="flex:1"></span>
   <a class="ctl" href="index.html">← Planer</a>
 </header>
@@ -120,6 +132,14 @@ h2{font-size:12.5px;text-transform:uppercase;letter-spacing:.8px;color:var(--mut
   <div class="card" style="margin-top:14px"><h2>Statystyki nawyków (ostatnie 30 dni)</h2><div class="hstat" id="hstat"></div></div>
   <p class="note">Klik w kratkę odhacza lub cofa. „Książka” synchronizuje się z punktem 📖 w planerze. Zasada: nigdy dwa dni z rzędu bez odhaczenia.</p>
 </section>
+<section id="detoks" hidden>
+  <div class="card"><h2 id="dxH">Dziś</h2><div class="dxToday" id="dxToday"></div>
+    <p class="note" style="margin-top:12px">🍻 <b>Wyjątek</b> = czas z ludźmi (brat, kumpel, rodzina). Nie przerywa serii. Detoks dotyczy chwil, gdy jesteś sam.</p></div>
+  <div class="grid g2" style="margin-top:14px" id="dxStats"></div>
+  <div class="card" style="margin-top:14px"><h2>Ten tydzień</h2><table class="wk" id="dxWeek"></table></div>
+  <div class="card" style="margin-top:14px"><h2>Ile czasu wcześniej to zjadało (dziennie, szacunek)</h2>
+    <div class="base" id="dxBase"></div><p class="note">Na tej podstawie liczę „odzyskane godziny” za każdy czysty dzień.</p></div>
+</section>
 </main>
 <canvas id="confetti"></canvas>
 <script src="ciia-data.js"></script>
@@ -137,8 +157,8 @@ const h1=m=>(m/60).toFixed(1).replace(".",",")+"h";
 
 // ---------- zakładki ----------
 document.querySelectorAll(".tab").forEach(b=>b.onclick=()=>{document.querySelectorAll(".tab").forEach(x=>x.classList.toggle("on",x===b));
-  ["nauka","nawyki"].forEach(id=>$("#"+id).hidden=id!==b.dataset.t);localStorage.setItem("tracker-tab",b.dataset.t)});
-const lastTab=localStorage.getItem("tracker-tab");if(lastTab==="nawyki")document.querySelector('.tab[data-t="nawyki"]').click();
+  ["nauka","nawyki","detoks"].forEach(id=>$("#"+id).hidden=id!==b.dataset.t);localStorage.setItem("tracker-tab",b.dataset.t)});
+const lastTab=localStorage.getItem("tracker-tab");if(lastTab==="nawyki"||lastTab==="detoks")document.querySelector(`.tab[data-t="${lastTab}"]`).click();
 
 // ---------- NAUKA ----------
 const MOD={econ:"Economics",acc:"Accounting",cf:"Corporate Finance",equity:"Equity",zmid:"ZMID (rozwiązania)",econZ:"Economics: zadania pisemne"};
@@ -209,7 +229,6 @@ const HAB=[
  {id:"wake",ic:"⏰",n:"Pobudka 5:30",s:"weekend ok. 7:00"},
  {id:"ciia",ic:"📚",n:"Poranna CIIA",s:"blok rano zrobiony"},
  {id:"book",ic:"📖",n:"Książka",s:"min. 1 strona"},
- {id:"screens",ic:"📵",n:"Bez serialu",s:"ekrany off przed snem"},
  {id:"sleep",ic:"🌙",n:"Sen ok. 22:00",s:"w łóżku na czas"}
 ];
 const HK="tracker-habits";
@@ -246,8 +265,37 @@ function confetti(){const c=$("#confetti"),x=c.getContext("2d");c.width=innerWid
     if(++f<170)requestAnimationFrame(tick);else x.clearRect(0,0,c.width,c.height)})()}
 const WHY=["Chcę być naprawdę świetnym specjalistą od finansów. Nie „ogarniętym”, tylko takim, do którego inni przychodzą po zdanie.", "Licencjat, licencja maklera, teraz CIIA. Każdy z tych kroków wyglądał kiedyś na niemożliwy. Ten też taki tylko wygląda.", "12 marca chcę wejść na salę spokojny, bo wiem, że zrobiłem swoje. Ten spokój buduje się dziś rano, nie w marcu.", "Rozumieć biznes, branżę i liczby lepiej niż rynek. Każda lekcja to kolejny kawałek tej przewagi.", "Za rok chcę patrzeć na spółkę i od razu wiedzieć, o co w niej chodzi. To zaczyna się od takich poranków jak ten.", "Nikt mnie nie poprowadzi za rękę. Sam ułożyłem plan i sam go dowiozę.", "Rano mam świeżą głowę i ciszę w domu. To moje najlepsze godziny. Nie oddaję ich nikomu.", "Egzamin to nie cel, tylko przepustka. Celem jest to, kim się stanę, ucząc się do niego.", "Chcę mieć wiedzę, której nikt mi nie odbierze. Pracę, stanowisko i rynek może zmienić wszystko, ale tego, co umiem, nie.", "Każda odhaczona kratka to dowód, że robię to, co zapowiedziałem. Najpierw dla siebie.", "Dyscyplina to robić rzeczy wtedy, kiedy się nie chce. Dziś jest właśnie taki dzień, żeby to udowodnić.", "Ekonomia, rachunkowość, wycena. To język, w którym mówi rynek. Uczę się go płynnie.", "Nie muszę dziś zrobić wszystkiego. Muszę zrobić dzisiejsze lekcje. Jutro przyjdą jutrzejsze.", "Za kilka lat chcę zarządzać pieniędzmi na poważnie. Ludzie, którzy to robią, kiedyś też siedzieli nad takimi lekcjami o 6 rano.", "Procent składany działa też w wiedzy. To, czego nauczę się dziś, będzie pracować na mnie przez następne 30 lat.", "Serial obejrzę kiedykolwiek. Tego poranka już nie będzie.", "Chcę mieć swoje zdanie o spółce i umieć je obronić liczbami. Tego nie da się kupić, trzeba to wyrobić.", "Każdy specjalista był kiedyś początkującym, który po prostu nie przestał.", "Robię to, żeby kiedyś móc wybierać: pracę, projekty, ludzi. Wiedza daje wybór.", "Nie porównuję się z innymi. Porównuję się z sobą z zeszłego tygodnia. I ten tydzień ma być lepszy.", "Plan jest prosty: rano nauka, w dzień praca, wieczorem sen. Nie muszę wymyślać, muszę tylko wykonać.", "Najtrudniejsza jest pierwsza minuta. Potem już leci.", "Chcę, żeby za kilka lat ktoś powiedział: „Oskar? Ten zna się na rzeczy”.", "Inwestowanie długoterminowe uczy cierpliwości. Ta nauka też. Wynik przyjdzie, jak będę konsekwentny.", "Mam 21 lat i już teraz buduję fundament, na który inni wezmą się dopiero za 10 lat.", "Dzisiejszy wysiłek to inwestycja z najwyższą stopą zwrotu, jaką znam: inwestycja w siebie.", "Zmęczenie mija po nocy. Duma z dowiezionego planu zostaje.", "Nie robię tego dla certyfikatu na ścianie. Robię to, żeby naprawdę rozumieć, jak działają pieniądze.", "Każda seria zaczyna się od jednego dnia. Dziś też może być dzień pierwszy.", "Wielcy inwestorzy czytają i uczą się codziennie. Zaczynam ten nawyk teraz, nie „kiedyś”."];
 {const n=Math.floor(new Date(TODAY+"T12:00")/864e5);$("#whyT").textContent=WHY[n%WHY.length]}
-renderStudy();renderHabits();
-addEventListener("storage",()=>{renderStudy();renderHabits()});
+
+// ---------- DETOKS ----------
+const DX=[{id:"tv",ic:"📺",n:"Seriale / filmy",s:"bez oglądania „do kotleta” i do zaśnięcia"},{id:"social",ic:"📱",n:"Social media",s:"bez scrollowania (Insta, TikTok, YT shorts…)"}];
+const DK="tracker-detox",DB="tracker-detox-base";
+const dGet=()=>JSON.parse(localStorage.getItem(DK)||"{}"),dSet=o=>localStorage.setItem(DK,JSON.stringify(o));
+const bGet=()=>Object.assign({tv:90,social:60},JSON.parse(localStorage.getItem(DB)||"{}"));
+const dv=(D,d,id)=>D[d]&&D[d][id];
+const ok=(D,d,id)=>{const v=dv(D,d,id);return v==="clean"||v==="exc"};
+function dStreak(D,id){let st=0,d=TODAY;if(!ok(D,d,id))d=addD(d,-1);while(ok(D,d,id)){st++;d=addD(d,-1)}return st}
+function dBest(D,id){let b=0,c=0;for(let i=150;i>=0;i--){c=ok(D,addD(TODAY,-i),id)?c+1:0;b=Math.max(b,c)}return b}
+function dMark(d,id,v){const D=dGet();D[d]=D[d]||{};D[d][id]=D[d][id]===v?null:v;dSet(D);renderDetox();if(d===TODAY&&DX.every(x=>dv(dGet(),TODAY,x.id)==="clean"))confetti()}
+function renderDetox(){const D=dGet(),B=bGet();
+  $("#dxH").textContent="Dziś · "+$("#todayH").textContent.replace("Dziś · ","");
+  $("#dxToday").innerHTML=DX.map(x=>{const v=dv(D,TODAY,x.id);const st=dStreak(D,x.id);
+    return`<div class="dx ${v||""}"><div class="t"><span>${x.ic}</span>${x.n}</div><div class="sub">${x.s}${st?` · 🔥 seria ${st} ${st===1?"dzień":"dni"}`:""}</div>
+    <div class="btns"><button data-id="${x.id}" data-v="clean" class="${v==="clean"?"sel":""}">✅ Czysto</button><button data-id="${x.id}" data-v="exc" class="${v==="exc"?"sel":""}">🍻 Wyjątek</button><button data-id="${x.id}" data-v="fail" class="${v==="fail"?"sel":""}">❌ Wpadka</button></div></div>`}).join("");
+  $("#dxToday").querySelectorAll("button").forEach(b=>b.onclick=()=>dMark(TODAY,b.dataset.id,b.dataset.v));
+  $("#dxStats").innerHTML=DX.map(x=>{let clean=0,fail=0;for(let i=0;i<30;i++){const v=dv(D,addD(TODAY,-i),x.id);if(v==="clean")clean++;if(v==="fail")fail++}
+    let all=0;Object.keys(D).forEach(d=>{if(dv(D,d,x.id)==="clean")all++});
+    return`<div class="card dxs"><h2>${x.ic} ${x.n}</h2><div class="big">${dStreak(D,x.id)} 🔥</div><div class="row">Najdłuższa seria <b>${dBest(D,x.id)} dni</b></div>
+    <div class="row">Czyste dni (30) <b>${clean}/30</b></div><div class="row">Wpadki (30) <b>${fail}</b></div><div class="row">Odzyskany czas (łącznie) <b>${hm(all*B[x.id])}</b></div></div>`}).join("");
+  const wd=(new Date(TODAY+"T12:00").getDay()+6)%7;const ws=addD(TODAY,-wd);const ds=[...Array(7)].map((_,i)=>addD(ws,i));
+  let t=`<tr><th></th>${ds.map(d=>{const q=new Date(d+"T12:00");return`<th>${DNI[q.getDay()]}<br>${q.getDate()}</th>`}).join("")}<th></th></tr>`;
+  DX.forEach(x=>{t+=`<tr><td class="n">${x.ic} ${x.n}</td>${ds.map(d=>{const fut=d>TODAY;const v=fut?null:dv(D,d,x.id);return`<td class="c${v==="clean"?" on":v==="exc"?" exc":v==="fail"?" fail":""}${fut?" fut":""}" data-d="${d}" data-id="${x.id}">${v==="clean"?"✓":v==="exc"?"🍻":v==="fail"?"✗":""}</td>`}).join("")}<td class="s">${dStreak(D,x.id)?"🔥 "+dStreak(D,x.id):""}</td></tr>`});
+  $("#dxWeek").innerHTML=t;
+  $("#dxWeek").querySelectorAll("td.c:not(.fut)").forEach(c=>c.onclick=()=>{const v=dv(dGet(),c.dataset.d,c.dataset.id);const nx=!v?"clean":v==="clean"?"exc":v==="exc"?"fail":null;const D2=dGet();D2[c.dataset.d]=D2[c.dataset.d]||{};D2[c.dataset.d][c.dataset.id]=nx;dSet(D2);renderDetox()});
+  $("#dxBase").innerHTML=DX.map(x=>`<label>${x.ic} ${x.n} <input type="number" min="0" step="15" value="${B[x.id]}" data-id="${x.id}"> min</label>`).join("");
+  $("#dxBase").querySelectorAll("input").forEach(i=>i.onchange=()=>{const b=bGet();b[i.dataset.id]=+i.value||0;localStorage.setItem(DB,JSON.stringify(b));renderDetox()});
+}
+renderStudy();renderHabits();renderDetox();
+addEventListener("storage",()=>{renderStudy();renderHabits();renderDetox()});
 </script>
 </body>
 </html>
