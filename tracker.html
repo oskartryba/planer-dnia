@@ -71,6 +71,9 @@ h2{font-size:12.5px;text-transform:uppercase;letter-spacing:.8px;color:var(--mut
 .hs .row{display:flex;justify-content:space-between;font-size:13px;color:var(--mut);margin:3px 0}.hs .row b{color:var(--ink)}
 .dots{display:flex;flex-wrap:wrap;gap:3px;margin-top:8px}.dots i{width:10px;height:10px;border-radius:3px;background:var(--line)}.dots i.on{background:var(--g)}
 .note{font-size:12px;color:var(--dim);margin-top:10px}
+.why{margin:0 0 14px;padding:14px 18px;border-radius:16px;border:1px solid var(--line);background:linear-gradient(120deg,rgba(124,140,255,.16),rgba(52,211,153,.10))}
+.why span{font-size:11.5px;font-weight:800;letter-spacing:.8px;text-transform:uppercase;color:var(--acc)}
+.why p{margin:6px 0 0;font-size:16.5px;line-height:1.45;font-weight:600}
 #confetti{position:fixed;inset:0;pointer-events:none;z-index:50}
 @media(max-width:760px){.g4{grid-template-columns:repeat(2,1fr)}.g2{grid-template-columns:1fr}main{padding:10px}.ring{width:120px;height:120px}.ring>div{width:94px;height:94px}}
 </style>
@@ -83,6 +86,7 @@ h2{font-size:12.5px;text-transform:uppercase;letter-spacing:.8px;color:var(--mut
   <a class="ctl" href="index.html">← Planer</a>
 </header>
 <main>
+<div class="why" id="why"><span>💭 Dlaczego to robię</span><p id="whyT"></p></div>
 <section id="nauka">
   <div class="card hero">
     <div class="ring" id="ring"><div><div><b id="pct">0%</b><span>kursu</span></div></div></div>
@@ -240,6 +244,8 @@ function confetti(){const c=$("#confetti"),x=c.getContext("2d");c.width=innerWid
   const P=[...Array(140)].map(()=>({x:Math.random()*c.width,y:-20-Math.random()*c.height*.5,vx:(Math.random()-.5)*4,vy:2+Math.random()*4,r:4+Math.random()*5,c:["#34d399","#7c8cff","#fbbf24","#fb923c","#f472b6"][Math.floor(Math.random()*5)],a:Math.random()*6}));
   let f=0;(function tick(){x.clearRect(0,0,c.width,c.height);P.forEach(p=>{p.x+=p.vx;p.y+=p.vy;p.a+=.1;x.save();x.translate(p.x,p.y);x.rotate(p.a);x.fillStyle=p.c;x.fillRect(-p.r/2,-p.r/2,p.r,p.r*.6);x.restore()});
     if(++f<170)requestAnimationFrame(tick);else x.clearRect(0,0,c.width,c.height)})()}
+const WHY=["Chcę być naprawdę świetnym specjalistą od finansów. Nie „ogarniętym”, tylko takim, do którego inni przychodzą po zdanie.", "Licencjat, licencja maklera, teraz CIIA. Każdy z tych kroków wyglądał kiedyś na niemożliwy. Ten też taki tylko wygląda.", "12 marca chcę wejść na salę spokojny, bo wiem, że zrobiłem swoje. Ten spokój buduje się dziś rano, nie w marcu.", "Rozumieć biznes, branżę i liczby lepiej niż rynek. Każda lekcja to kolejny kawałek tej przewagi.", "Za rok chcę patrzeć na spółkę i od razu wiedzieć, o co w niej chodzi. To zaczyna się od takich poranków jak ten.", "Nikt mnie nie poprowadzi za rękę. Sam ułożyłem plan i sam go dowiozę.", "Rano mam świeżą głowę i ciszę w domu. To moje najlepsze godziny. Nie oddaję ich nikomu.", "Egzamin to nie cel, tylko przepustka. Celem jest to, kim się stanę, ucząc się do niego.", "Chcę mieć wiedzę, której nikt mi nie odbierze. Pracę, stanowisko i rynek może zmienić wszystko, ale tego, co umiem, nie.", "Każda odhaczona kratka to dowód, że robię to, co zapowiedziałem. Najpierw dla siebie.", "Dyscyplina to robić rzeczy wtedy, kiedy się nie chce. Dziś jest właśnie taki dzień, żeby to udowodnić.", "Ekonomia, rachunkowość, wycena. To język, w którym mówi rynek. Uczę się go płynnie.", "Nie muszę dziś zrobić wszystkiego. Muszę zrobić dzisiejsze lekcje. Jutro przyjdą jutrzejsze.", "Za kilka lat chcę zarządzać pieniędzmi na poważnie. Ludzie, którzy to robią, kiedyś też siedzieli nad takimi lekcjami o 6 rano.", "Procent składany działa też w wiedzy. To, czego nauczę się dziś, będzie pracować na mnie przez następne 30 lat.", "Serial obejrzę kiedykolwiek. Tego poranka już nie będzie.", "Chcę mieć swoje zdanie o spółce i umieć je obronić liczbami. Tego nie da się kupić, trzeba to wyrobić.", "Każdy specjalista był kiedyś początkującym, który po prostu nie przestał.", "Robię to, żeby kiedyś móc wybierać: pracę, projekty, ludzi. Wiedza daje wybór.", "Nie porównuję się z innymi. Porównuję się z sobą z zeszłego tygodnia. I ten tydzień ma być lepszy.", "Plan jest prosty: rano nauka, w dzień praca, wieczorem sen. Nie muszę wymyślać, muszę tylko wykonać.", "Najtrudniejsza jest pierwsza minuta. Potem już leci.", "Chcę, żeby za kilka lat ktoś powiedział: „Oskar? Ten zna się na rzeczy”.", "Inwestowanie długoterminowe uczy cierpliwości. Ta nauka też. Wynik przyjdzie, jak będę konsekwentny.", "Mam 21 lat i już teraz buduję fundament, na który inni wezmą się dopiero za 10 lat.", "Dzisiejszy wysiłek to inwestycja z najwyższą stopą zwrotu, jaką znam: inwestycja w siebie.", "Zmęczenie mija po nocy. Duma z dowiezionego planu zostaje.", "Nie robię tego dla certyfikatu na ścianie. Robię to, żeby naprawdę rozumieć, jak działają pieniądze.", "Każda seria zaczyna się od jednego dnia. Dziś też może być dzień pierwszy.", "Wielcy inwestorzy czytają i uczą się codziennie. Zaczynam ten nawyk teraz, nie „kiedyś”."];
+{const n=Math.floor(new Date(TODAY+"T12:00")/864e5);$("#whyT").textContent=WHY[n%WHY.length]}
 renderStudy();renderHabits();
 addEventListener("storage",()=>{renderStudy();renderHabits()});
 </script>
