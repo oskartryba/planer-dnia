@@ -1,20 +1,106 @@
-<!doctype html><html lang="pl"><meta charset="utf-8"><title>Plan CIIA</title><meta name="viewport" content="width=device-width, initial-scale=1"><link rel="icon" type="image/svg+xml" href="favicon.svg"><style>@media screen{body{max-width:900px;margin:0 auto!important;padding:16px!important;background:#fff}.bar{display:flex;gap:10px;margin-bottom:14px}.bar a{font:600 14px -apple-system,Helvetica,Arial,sans-serif;text-decoration:none;color:#fff;background:#111;padding:9px 14px;border-radius:8px}.bar a.l{background:#eee;color:#111}}@media print{.bar{display:none}}
-@page{size:A4;margin:9mm 9mm}*{box-sizing:border-box}
-body{font:9.4px/1.35 -apple-system,Helvetica,Arial,sans-serif;color:#111;margin:0}
-.top{display:flex;justify-content:space-between;align-items:flex-end;border-bottom:2px solid #111;padding-bottom:4px;margin-bottom:6px}
-h1{font-size:17px;margin:0;letter-spacing:-.3px}h1 span{color:#888;font-weight:500}
-.rules{font-size:8.2px;color:#333;text-align:right;line-height:1.4}
-.grid{columns:2;column-gap:8px}
-.card{break-inside:avoid;border:1px solid #bbb;border-radius:6px;margin:0 0 6px;padding:4px 6px 3px}
-.card.we{border-color:#111;border-width:1.4px}
-.dh{font-weight:800;font-size:11px;margin-bottom:2px}
-.ses{margin:2px 0 3px}.ses.off .pl{color:#999}
-.pl{font-weight:700;font-size:9px;color:#444;margin-bottom:1px}.pl em{font-style:normal;font-weight:500;color:#888;margin-left:3px}
-.chips{display:flex;flex-wrap:wrap;gap:2px 4px}
-.c{display:inline-flex;align-items:center;gap:2px;font-variant-numeric:tabular-nums;font-size:9.2px;white-space:nowrap}
-.c i{display:inline-block;width:8px;height:8px;border:1px solid #111;border-radius:1.5px}
-.c.z{font-weight:600}.c.t{flex-basis:100%}.bm{margin-left:4px;padding:0 3px;border:1.3px solid #111;border-radius:3px;font-size:.85em;font-weight:800;background:#fff;color:#111}.br{flex-basis:100%;border-top:1.4px dashed #111;margin:2px 0 1px;padding-top:1px;font-weight:800;font-size:7.6px;letter-spacing:.3px}.br em{font-weight:400;color:#777;font-style:normal}.bk{background:#eee;border-radius:3px;padding:2px 4px;margin:2px 0 3px;font-weight:700;font-size:8.6px}
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0a0e17">
+<title>Plan CIIA</title>
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0a0e17;--side:#0b101b;--panel:#111725;--panel2:#161d2e;--line:#1f2738;--ink:#e6e9f2;--mut:#8d97ad;--dim:#5d677d;--a1:#5b7cfa;--a2:#8b5cf6;--ok:#34d399;--bad:#f87171;--warn:#fbbf24}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:"Plus Jakarta Sans",system-ui,sans-serif;font-size:14px}
+.top{height:60px;display:flex;align-items:center;gap:10px;padding:0 20px;border-bottom:1px solid var(--line);background:var(--side);position:sticky;top:0;z-index:10}
+.logo{display:flex;align-items:center;gap:10px;font-weight:600;color:#a9b8ff}.logo b{width:30px;height:30px;border-radius:9px;background:linear-gradient(135deg,var(--a1),var(--a2));color:#fff;display:grid;place-items:center}
+.sp{flex:1}
+.btn{display:inline-flex;gap:8px;align-items:center;font:inherit;font-size:13px;color:var(--ink);text-decoration:none;padding:8px 12px;border-radius:9px;border:1px solid var(--line);background:var(--panel);cursor:pointer}
+.btn.pri{background:linear-gradient(135deg,var(--a1),var(--a2));border:0;color:#fff;font-weight:600}
+main{max-width:860px;margin:auto;padding:24px 18px 60px}
+h1{font-size:24px;margin:0;font-weight:700}.sub{color:var(--mut);margin:6px 0 18px}
+.sum{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:16px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px}
+.k .v{font-size:22px;font-weight:700;color:#9fb1ff}.k .l{color:var(--mut);font-size:12.5px;margin-top:2px}
+.trk{height:8px;border-radius:6px;background:var(--panel2);overflow:hidden;margin-top:10px}.trk i{display:block;height:100%;background:linear-gradient(90deg,var(--a1),var(--a2));border-radius:6px}
+.late{border-color:rgba(251,191,36,.45);background:linear-gradient(180deg,rgba(251,191,36,.08),var(--panel));margin-bottom:16px}
+.late h3{margin:0 0 4px;font-size:15px;color:var(--warn)}.late p{margin:0 0 10px;color:var(--mut);font-size:12.5px}
+.day{margin-bottom:14px;scroll-margin-top:76px}
+.day.today{border-color:rgba(91,124,250,.7);box-shadow:0 0 0 1px rgba(91,124,250,.35)}
+.day.past.full{opacity:.55}
+.dh{display:flex;align-items:center;gap:10px;cursor:pointer}
+.dh .t{font-weight:700;font-size:16px}.dh .tag{font-size:11.5px;font-weight:600;padding:3px 8px;border-radius:20px;background:var(--panel2);color:var(--mut)}
+.dh .tag.now{background:linear-gradient(135deg,var(--a1),var(--a2));color:#fff}.dh .tag.done{background:rgba(52,211,153,.15);color:var(--ok)}
+.dh .r{margin-left:auto;color:var(--mut);font-size:12.5px;white-space:nowrap}
+.day .body{margin-top:12px}.day.col .body{display:none}
+.ses{margin-top:12px}.ses:first-child{margin-top:0}
+.sh{display:flex;justify-content:space-between;font-size:12.5px;color:var(--mut);font-weight:600;text-transform:uppercase;letter-spacing:.6px;margin-bottom:6px}
+.it{display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:10px;background:var(--bg);border:1px solid var(--line);margin:5px 0;cursor:pointer;user-select:none}
+.it:hover{border-color:#2d3850}
+.bx{width:22px;height:22px;border-radius:7px;border:1.5px solid #3a4660;flex:none;display:grid;place-items:center}
+.it.on .bx{background:linear-gradient(135deg,var(--a1),var(--a2));border-color:transparent}
+.it.on .bx::after{content:"";width:9px;height:5px;border-left:2px solid #fff;border-bottom:2px solid #fff;transform:rotate(-45deg) translate(1px,-1px)}
+.it .nm{flex:1;min-width:0}.it .nm b{font-weight:600}.it .nm span{color:var(--mut)}
+.it.on .nm{color:var(--dim);text-decoration:line-through}
+.it .m{color:var(--mut);font-size:12.5px;font-variant-numeric:tabular-nums}
+.brk{display:flex;align-items:center;gap:8px;margin:7px 2px;color:#a9b8ff;font-size:12px;font-weight:600}
+.brk::before,.brk::after{content:"";flex:1;height:1px;background:repeating-linear-gradient(90deg,#3a4660 0 6px,transparent 6px 11px)}
+.free{color:var(--dim);font-size:13px;padding:6px 2px}
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:var(--panel2);border:1px solid var(--line);padding:10px 14px;border-radius:10px;font-size:13px;display:none}
+@media(max-width:640px){.sum{grid-template-columns:1fr 1fr}.top .lbl{display:none}}
 </style>
-<div class="bar"><a href="ciia-plan.pdf" download>⬇ Pobierz PDF</a><a class="l" href="index.html">← Planer</a></div><div class="top"><h1>CIIA · 21–31.12.2026 <span>Economics</span></h1>
-<div class="rules">Pobudka 5:30 · rano 6:15–9:15 · po pracy 19:30–21:00 · sen 22:00 · live/pt tylko rano<br><b>Czego nie zrobisz w tygodniu → weekend tego samego tygodnia</b></div></div>
-<div class="grid"><div class="card"><div class="dh">pn 21.12</div><div class="ses"><div class="pl">Rano 6:15 (korki 8:15) <em>Econ Ch2</em></div><div class="chips"><span class="c t"><i></i>4.2 Popyt zagregowany</span><span class="c t"><i></i>4.3 Produkcja równowagi w krótkim i śr…<b class="bm">☕ przerwa</b></span><span class="c t"><i></i>4.4 Dynamiczne skutki polityki fiskaln…</span><span class="c t"><i></i>4.5 Dynamiczne skutki polityki pienięż…<b class="bm">☕ przerwa</b></span><span class="c t"><i></i>5.1 Definicja</span><span class="c t"><i></i>5.2 Szacowanie produktu potencjalnego …</span></div></div><div class="ses"><div class="pl">Po pracy 19:30–21:00 <em>Econ Ch2</em></div><div class="chips"><span class="c t"><i></i>5.3 Alternatywne metody szacowania pro…</span><span class="c t"><i></i>5.4 Wyniki i interpretacja<b class="bm">☕ przerwa</b></span><span class="c t"><i></i>5.5 Wykorzystanie produktu potencjalne…</span><span class="c t"><i></i>5.6 Wnioski</span><span class="c"><i></i>Z.01<b class="bm">☕ przerwa</b></span><span class="c"><i></i>Z.02</span></div></div></div><div class="card"><div class="dh">wt 22.12 · LIVE</div><div class="ses"><div class="pl">Rano 6:15–9:15 <em>Econ Ch2</em></div><div class="chips"><span class="c"><i></i>Z.03</span><span class="c"><i></i>Z.04<b class="bm">☕ przerwa</b></span><span class="c"><i></i>Z.05</span><span class="c"><i></i>Z.06<b class="bm">☕ przerwa</b></span><span class="c"><i></i>Z.07</span><span class="c"><i></i>Z.08<b class="bm">☕ przerwa</b></span><span class="c"><i></i>Z.09</span><span class="c"><i></i>Z.10<b class="bm">☕ przerwa</b></span><span class="c"><i></i>Z.11</span><span class="c"><i></i>Z.12</span><span class="c"><i></i>Z.13</span></div></div></div><div class="card"><div class="dh">śr 23.12</div><div class="ses"><div class="pl">Rano 6:15–9:15 <em>Econ Ch2</em></div><div class="chips"><span class="c"><i></i>Z.14</span><span class="c"><i></i>Z.15<b class="bm">☕ przerwa</b></span><span class="c"><i></i>Z.16</span><span class="c"><i></i>Z.17<b class="bm">☕ przerwa</b></span><span class="c"><i></i>Z.18</span><span class="c"><i></i>Z.19<b class="bm">☕ przerwa</b></span><span class="c"><i></i>Z.20</span><span class="c"><i></i>Z.21<b class="bm">☕ przerwa</b></span><span class="c"><i></i>Z.22</span></div></div><div class="ses"><div class="pl">Po pracy 19:30–21:00 <em>Econ Ch2 → Econ Ch3</em></div><div class="chips"><span class="c"><i></i>Z.23</span><span class="c"><i></i>Z.24<b class="bm">☕ przerwa</b></span><span class="c"><i></i>Z.25</span><span class="c"><i></i>Z.26</span><span class="c t"><i></i>1.1 Bezrobocie i inflacja: krzywa Phil…<b class="bm">☕ przerwa</b></span><span class="c t"><i></i>1.2 Nowoczesna wersja krzywej Phillipsa</span></div></div></div><div class="card"><div class="dh">czw 24.12 · Wigilia</div><div class="ses"><div class="pl">Rano (do popołudnia) <em>Econ Ch3</em></div><div class="chips"><span class="c t"><i></i>2.1 Wybrane fakty stylizowane</span><span class="c t"><i></i>2.2 Rachunek wzrostu<b class="bm">☕ przerwa</b></span><span class="c t"><i></i>2.3 Akumulacja kapitału i wzrost gospo…</span><span class="c t"><i></i>2.4 Postęp technologiczny i wzrost gos…<b class="bm">☕ przerwa</b></span><span class="c t"><i></i>3.1 Podstawy</span><span class="c t"><i></i>3.2 Podejście klasyczne: teoria egzoge…<b class="bm">☕ przerwa</b></span><span class="c t"><i></i>3.3 Podejście keynesowskie: teoria end…</span><span class="c t"><i></i>3.4 Polityka fiskalna, polityka pienię…<b class="bm">☕ przerwa</b></span><span class="c t"><i></i>4.1 Ramka 2: cykl koniunkturalny</span><span class="c t"><i></i>4.2 Ramka 3: cykl koniunkturalny<b class="bm">☕ przerwa</b></span><span class="c"><i></i>Z.01</span><span class="c"><i></i>Z.02<b class="bm">☕ przerwa</b></span><span class="c"><i></i>Z.03</span><span class="c"><i></i>Z.04</span></div></div></div><div class="card"><div class="dh">pt 25.12 · Święta</div><div class="ses"><div class="pl">Rano (do popołudnia) <em>Econ Ch3 → Econ Ch4</em></div><div class="chips"><span class="c"><i></i>Z.05</span><span class="c"><i></i>Z.06</span><span class="c"><i></i>Z.07<b class="bm">☕ przerwa</b></span><span class="c t"><i></i>1.1 System rozliczeniowy (księgowy) bi…<b class="bm">☕ przerwa</b></span><span class="c t"><i></i>1.2 Oszczędności krajowe a saldo rachu…<b class="bm">☕ przerwa</b></span><span class="c t"><i></i>2.1 Nominalny i realny kurs walutowy<b class="bm">☕ przerwa</b></span><span class="c t"><i></i>2.2 Reżimy kursowe<b class="bm">☕ przerwa</b></span><span class="c t"><i></i>3.1 Parytet siły nabywczej<b class="bm">☕ przerwa</b></span><span class="c t"><i></i>3.2 Pokryty parytet stóp procentowych</span><span class="c t"><i></i>3.3 Niepokryty parytet stóp procentowy…<b class="bm">☕ przerwa</b></span><span class="c"><i></i>Z.01</span><span class="c"><i></i>Z.02</span><span class="c"><i></i>Z.03<b class="bm">☕ przerwa</b></span><span class="c"><i></i>Z.04</span></div></div></div><div class="card we"><div class="dh">sob 26.12 · Święta</div><div class="ses"><div class="pl">Rano (do popołudnia) <em>Econ Ch4 → Econ Ch5</em></div><div class="chips"><span class="c"><i></i>Z.05</span><span class="c"><i></i>Z.06</span><span class="c"><i></i>Z.07<b class="bm">☕ przerwa</b></span><span class="c"><i></i>Z.08</span><span class="c"><i></i>Z.09</span><span class="c"><i></i>Z.10<b class="bm">☕ przerwa</b></span><span class="c"><i></i>Z.11</span><span class="c"><i></i>Z.12</span><span class="c"><i></i>Z.13</span><span class="c"><i></i>Z.14<b class="bm">☕ przerwa</b></span><span class="c"><i></i>Z.15</span><span class="c"><i></i>Z.16</span><span class="c"><i></i>Z.17<b class="bm">☕ przerwa</b></span><span class="c"><i></i>Z.18</span><span class="c"><i></i>Z.19</span><span class="c"><i></i>Z.20<b class="bm">☕ przerwa</b></span><span class="c"><i></i>Z.21</span><span class="c"><i></i>Z.22</span><span class="c"><i></i>Z.23</span><span class="c"><i></i>Z.24<b class="bm">☕ przerwa</b></span><span class="c"><i></i>Z.25</span><span class="c"><i></i>Z.26</span><span class="c"><i></i>Z.27</span><span class="c t"><i></i>1.1 Wyznaczanie popytu na rynku realnym</span></div></div></div><div class="card we"><div class="dh">nd 27.12</div><div class="ses"><div class="pl">Od ok. 12:00 (brat wyjeżdża), min. 6h <em>Econ Ch5</em></div><div class="chips"><span class="c t"><i></i>1.2 Równowaga na rynku realnym: relacj…<b class="bm">☕ przerwa</b></span><span class="c t"><i></i>1.3 Równowaga na rynku finansowym: rel…</span><span class="c t"><i></i>1.4 Równowaga w gospodarce otwartej: m…<b class="bm">☕ przerwa</b></span><span class="c t"><i></i>1.5 Skutki polityki gospodarczej w gos…</span><span class="c t"><i></i>1.6 Zagregowana podaż i zagregowany po…<b class="bm">☕ przerwa</b></span><span class="c t"><i></i>2.1 Podejście bilansu płatniczego</span><span class="c t"><i></i>2.2 Podejście aktywowe<b class="bm">☕ przerwa</b></span><span class="c t"><i></i>2.3 Kształtowanie się kursu walutowego…</span><span class="c t"><i></i>3 Obserwacja gospodarki w praktyce<b class="bm">☕ przerwa</b></span><span class="c t"><i></i>4 Statystyczne zachowanie kursu walu…</span><span class="c"><i></i>Z.01<b class="bm">☕ przerwa</b></span><span class="c"><i></i>Z.02</span><span class="c"><i></i>Z.03</span><span class="c"><i></i>Z.04<b class="bm">☕ przerwa</b></span><span class="c"><i></i>Z.05</span><span class="c"><i></i>Z.06</span><span class="c"><i></i>Z.07</span><span class="c"><i></i>Z.08<b class="bm">☕ przerwa</b></span><span class="c"><i></i>Z.09</span><span class="c"><i></i>Z.10<b class="bm">☕ przerwa</b></span><span class="c"><i></i>Z.11</span><span class="c"><i></i>Z.12</span><span class="c"><i></i>Z.13<b class="bm">☕ przerwa</b></span><span class="c"><i></i>Z.14</span></div></div></div><div class="card"><div class="dh">pn 28.12</div><div class="ses"><div class="pl">Rano 6:15 (korki 8:15) <em>Econ Ch5</em></div><div class="chips"><span class="c"><i></i>Z.15</span><span class="c"><i></i>Z.16<b class="bm">☕ przerwa</b></span><span class="c"><i></i>Z.17</span><span class="c"><i></i>Z.18</span><span class="c"><i></i>Z.19<b class="bm">☕ przerwa</b></span><span class="c"><i></i>Z.20</span><span class="c"><i></i>Z.21</span><span class="c"><i></i>Z.22</span></div></div><div class="ses"><div class="pl">Po pracy 19:30–21:00 <em>Econ Ch5 → Econ Ch6</em></div><div class="chips"><span class="c"><i></i>Z.23</span><span class="c"><i></i>Z.24</span><span class="c"><i></i>Z.25<b class="bm">☕ przerwa</b></span><span class="c"><i></i>Z.26</span><span class="c"><i></i>Z.27</span><span class="c"><i></i>Z.28<b class="bm">☕ przerwa</b></span><span class="c t"><i></i>1.1 Definicja pieniądza</span></div></div></div><div class="card"><div class="dh">wt 29.12 · LIVE</div><div class="ses"><div class="pl">Rano 6:15–9:15 <em>Econ Ch6</em></div><div class="chips"><span class="c t"><i></i>1.2 Podaż pieniądza i mnożnik pieniężny</span><span class="c t"><i></i>2.1 Proces wdrażania polityki pieniężn…<b class="bm">☕ przerwa</b></span><span class="c t"><i></i>2.2 Instrumenty polityki pieniężnej<b class="bm">☕ przerwa</b></span><span class="c t"><i></i>3.1 Kanał stopy procentowej</span><span class="c t"><i></i>3.2 Kanał kredytowy</span><span class="c t"><i></i>3.3 Kanał kursu walutowego<b class="bm">☕ przerwa</b></span><span class="c t"><i></i>4 Działalność banków centralnych w g…</span><span class="c t"><i></i>5.1 Ramka 5: Monitorowanie polityki pi…<b class="bm">☕ przerwa</b></span><span class="c t"><i></i>5.2 Ramka 6: Podaż pieniądza a inflacja</span><span class="c"><i></i>Z.01</span></div></div></div><div class="card"><div class="dh">śr 30.12</div><div class="ses"><div class="pl">Rano 6:15–9:15 <em>Econ Ch6 → ZMID</em></div><div class="chips"><span class="c"><i></i>Z.02</span><span class="c"><i></i>Z.03</span><span class="c"><i></i>Z.04<b class="bm">☕ przerwa</b></span><span class="c"><i></i>Z.05</span><span class="c"><i></i>Z.06</span><span class="c"><i></i>Z.07<b class="bm">☕ przerwa</b></span><span class="c"><i></i>Z.08</span><span class="c"><i></i>Z.09</span><span class="c"><i></i>Z.10<b class="bm">☕ przerwa</b></span><span class="c"><i></i>Z.11</span><span class="c"><i></i>Z.12</span><span class="c t"><i></i>ZMID III.2024</span></div></div><div class="ses"><div class="pl">Po pracy 19:30–21:00 <em>ZMID</em></div><div class="chips"><span class="c t"><i></i>ZMID IX.2024<b class="bm">☕ przerwa</b></span><span class="c t"><i></i>ZMID III.2025<b class="bm">☕ przerwa</b></span><span class="c t"><i></i>ZMID IX.2025</span></div></div></div><div class="card"><div class="dh">czw 31.12 · Sylwester</div><div class="ses off"><span class="pl">Wolne (praca 8–16, impreza)</span></div></div></div></html>
+</head>
+<body>
+<div class="top"><div class="logo"><b>C</b><span class="lbl">Plan CIIA</span></div><span class="sp"></span>
+  <a class="btn pri" href="ciia-plan.pdf" download>Pobierz PDF</a><a class="btn" href="tracker.html">Tracker</a><a class="btn" href="index.html">Planer</a></div>
+<main>
+  <h1 id="ttl">Plan CIIA</h1>
+  <p class="sub">Rano i wieczorem, lekcja po lekcji. Odhaczenia łączą się z planerem i trackerem. Czego nie zrobisz w tygodniu, robisz w weekend.</p>
+  <div class="sum" id="sum"></div>
+  <div id="late"></div>
+  <div id="days"></div>
+</main>
+<div class="toast" id="toast"></div>
+<script src="ciia-data.js"></script>
+<script src="ciia-plan.js"></script>
+<script>
+const $=s=>document.querySelector(s);
+const pad=n=>String(n).padStart(2,"0");
+const TODAY=(d=>d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate()))(new Date());
+const L={};CIIA_DATA.forEach(c=>c.x.forEach(x=>L[c.k+":"+x[0]]={id:x[0],t:x[3],min:x[2]/60,c}));
+const getD=()=>JSON.parse(localStorage.getItem("planer-ciia")||"{}");
+const hm=m=>{m=Math.round(m);return m>=60?Math.floor(m/60)+"h"+(m%60?pad(m%60):""):m+" min"};
+const label=k=>{const l=L[k];if(!l)return k;const c=l.c;
+  if(c.k==="econZ")return`<b>Zadania pisemne ${l.id}</b>`;
+  if(c.k==="zmid")return`<b>ZMID ${l.id}</b> <span>rozwiązania</span>`;
+  const ch=`${c.s.split(" ")[0]} Ch${c.n}`;
+  return l.id.startsWith("Z.")?`<b>${l.id}</b> <span>${ch} · zadanie</span>`:`<b>${l.id}</b> ${l.t.split(" — ")[0]} <span>· ${ch}</span>`};
+const open={};
+function toggle(k){const d=getD();d[k]=d[k]?0:TODAY;localStorage.setItem("planer-ciia",JSON.stringify(d));render()}
+function items(keys,d){let h="",acc=0;keys.forEach((k,i)=>{const l=L[k];if(!l)return;const on=!!d[k];
+  h+=`<div class="it${on?" on":""}" data-k="${k}"><span class="bx"></span><div class="nm">${label(k)}</div><span class="m">${Math.max(1,Math.round(l.min))} min</span></div>`;
+  acc+=l.min;const nx=keys[i+1]&&L[keys[i+1]]?L[keys[i+1]].min:null;
+  if(nx!==null&&(acc>=40||(acc>=25&&acc+nx>40))){h+=`<div class="brk">przerwa 5 min</div>`;acc=0}});return h}
+function render(){const d=getD();
+  const all=CIIA_PLAN.flatMap(x=>x.sessions.flatMap(s=>s.items));const done=all.filter(k=>d[k]).length;
+  const late=CIIA_PLAN.filter(x=>x.date<TODAY).flatMap(x=>x.sessions.flatMap(s=>s.items)).filter(k=>!d[k]);
+  const todayP=CIIA_PLAN.find(x=>x.date===TODAY);const tk=todayP?todayP.sessions.flatMap(s=>s.items):[];const td=tk.filter(k=>d[k]).length;
+  const f=CIIA_PLAN[0].date,l=CIIA_PLAN[CIIA_PLAN.length-1].date;$("#ttl").textContent=`Plan CIIA · ${+f.slice(8)}–${+l.slice(8)}.${l.slice(5,7)}`;
+  $("#sum").innerHTML=`<div class="panel k"><div class="v">${done}/${all.length}</div><div class="l">lekcji z planu zrobione</div><div class="trk"><i style="width:${all.length?done/all.length*100:0}%"></i></div></div>
+   <div class="panel k"><div class="v">${tk.length?td+"/"+tk.length:"—"}</div><div class="l">dziś</div><div class="trk"><i style="width:${tk.length?td/tk.length*100:0}%"></i></div></div>
+   <div class="panel k"><div class="v" style="color:${late.length?"var(--warn)":"var(--ok)"}">${late.length}</div><div class="l">${late.length?"zaległych → na weekend":"bez zaległości"}</div></div>`;
+  $("#late").innerHTML=late.length?`<div class="panel late"><h3>Zaległe (${hm(late.reduce((a,k)=>a+(L[k]?L[k].min:0),0))})</h3><p>Z minionych dni. Zrób je w najbliższy weekend, przed jego planem.</p>${items(late,d)}</div>`:"";
+  $("#days").innerHTML=CIIA_PLAN.map(x=>{const ks=x.sessions.flatMap(s=>s.items);const dn=ks.filter(k=>d[k]).length;const full=ks.length&&dn===ks.length;
+    const past=x.date<TODAY,isT=x.date===TODAY;const col=open[x.date]===undefined?(past||x.date>TODAY&&!isT&&false):!open[x.date];
+    const tag=isT?'<span class="tag now">dziś</span>':full?'<span class="tag done">zrobione</span>':"";
+    const body=x.sessions.map(s=>s.items.length?`<div class="ses"><div class="sh"><span>${s.name}</span><span>~${hm(s.min)}</span></div>${items(s.items,d)}</div>`:`<div class="ses"><div class="sh"><span>${s.name}</span></div><div class="free">bez nauki</div></div>`).join("");
+    return`<div class="panel day${isT?" today":""}${past?" past":""}${full?" full":""}${col?" col":""}" id="d${x.date}"><div class="dh" data-d="${x.date}"><span class="t">${x.label}</span>${tag}<span class="r">${ks.length?dn+"/"+ks.length+" lekcji":""}</span></div><div class="body">${body}</div></div>`}).join("");
+  document.querySelectorAll(".it").forEach(e=>e.onclick=()=>toggle(e.dataset.k));
+  document.querySelectorAll(".dh").forEach(e=>e.onclick=()=>{const k=e.dataset.d;const el=$("#d"+k);open[k]=el.classList.contains("col");render()});
+}
+render();
+const t=$("#d"+TODAY)||[...document.querySelectorAll(".day")].find(e=>e.id.slice(1)>TODAY);if(t)setTimeout(()=>t.scrollIntoView({block:"start",behavior:"smooth"}),150);
+addEventListener("storage",render);
+</script>
+</body>
+</html>
