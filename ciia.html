@@ -55,7 +55,7 @@ h1{font-size:24px;margin:0;font-weight:700}.sub{color:var(--mut);margin:6px 0 18
   <a class="btn pri" href="ciia-plan.pdf" download>Pobierz PDF</a><a class="btn" href="tracker.html">Tracker</a><a class="btn" href="index.html">Planer</a></div>
 <main>
   <h1 id="ttl">Plan CIIA</h1>
-  <p class="sub">Rano i wieczorem, lekcja po lekcji. Odhaczenia łączą się z planerem i trackerem. Czego nie zrobisz w tygodniu, robisz w weekend.</p>
+  <p class="sub">Rano i wieczorem, lekcja po lekcji. Lekcje lecą po kolei. Czego nie zrobisz w tygodniu, przesuwa się samo, a brakujący czas dochodzi do najbliższego weekendu.</p>
   <div class="sum" id="sum"></div>
   <div id="late"></div>
   <div id="days"></div>
@@ -82,19 +82,42 @@ function items(keys,d){let h="",acc=0;keys.forEach((k,i)=>{const l=L[k];if(!l)re
   acc+=l.min;const nx=keys[i+1]&&L[keys[i+1]]?L[keys[i+1]].min:null;
   if(nx!==null&&(acc>=40||(acc>=25&&acc+nx>40))){h+=`<div class="brk">przerwa 5 min</div>`;acc=0}});return h}
 function render(){const d=getD();
-  const all=CIIA_PLAN.flatMap(x=>x.sessions.flatMap(s=>s.items));const done=all.filter(k=>d[k]).length;
-  const late=CIIA_PLAN.filter(x=>x.date<TODAY).flatMap(x=>x.sessions.flatMap(s=>s.items)).filter(k=>!d[k]);
-  const todayP=CIIA_PLAN.find(x=>x.date===TODAY);const tk=todayP?todayP.sessions.flatMap(s=>s.items):[];const td=tk.filter(k=>d[k]).length;
+  const ORDER=[];CIIA_DATA.forEach(c=>c.x.forEach(x=>ORDER.push(c.k+":"+x[0])));
+  const start=ORDER.indexOf(CIIA_PLAN[0].sessions.flatMap(s=>s.items)[0]);
+  const Q=ORDER.slice(start).filter(k=>!d[k]);let qi=0;
+  const minOf=k=>L[k]?L[k].min:0;
+  const isWE=x=>/sob|nd |Święta|· Święta/.test(x.label)||/^nd /.test(x.label);
+  const doneOn=dt=>ORDER.slice(start).filter(k=>d[k]===dt);
+  let carry=0;const plan=[];let weekDef=0;
+  CIIA_PLAN.forEach(x=>{const dow=new Date(x.date+"T12:00").getDay();if(dow===1)carry=0;
+    const capT=x.sessions.reduce((a,s)=>a+s.min,0);
+    if(x.date<TODAY){const dn=doneOn(x.date);const dm=dn.reduce((a,k)=>a+minOf(k),0);if(!isWE(x))carry+=Math.max(0,capT-dm);
+      plan.push({x,past:true,ses:[{name:"Zrobione",items:dn,min:dm}],def:Math.max(0,capT-dm)});return}
+    let extra=0;if(isWE(x)&&capT>0&&carry>0){const wEnd=(()=>{const q=new Date(x.date+"T12:00");q.setDate(q.getDate()+((7-q.getDay())%7));return q.getFullYear()+"-"+pad(q.getMonth()+1)+"-"+pad(q.getDate())})();
+      const nWE=CIIA_PLAN.filter(y=>y.date>=x.date&&y.date<=wEnd&&isWE(y)&&y.sessions.reduce((a,s)=>a+s.min,0)>0).length||1;extra=Math.round(carry/nWE);carry-=extra}
+    const doneT=x.date===TODAY?doneOn(TODAY):[];let di=0;
+    const ses=x.sessions.map((s,si)=>{let cap=s.min+(si===0?extra:0);const items=[];let acc=0;
+      while(di<doneT.length&&(acc===0||acc+minOf(doneT[di])<=cap+8)){acc+=minOf(doneT[di]);items.push(doneT[di++])}
+      while(cap>0&&qi<Q.length&&(acc===0&&items.length===0||Math.abs(acc+minOf(Q[qi])-cap)<Math.abs(acc-cap))){acc+=minOf(Q[qi]);items.push(Q[qi++])}
+      return{name:s.name,items,min:acc,extra:si===0?extra:0}});
+    while(di<doneT.length)ses[ses.length-1].items.push(doneT[di++]);
+    plan.push({x,past:false,ses})});
+  weekDef=carry;
+  const all=plan.flatMap(p=>p.ses.flatMap(s=>s.items));const done=all.filter(k=>d[k]).length;
+  const tp=plan.find(p=>p.x.date===TODAY);const tk=tp?tp.ses.flatMap(s=>s.items):[];const td=tk.filter(k=>d[k]).length;
+  const nextWE=plan.find(p=>!p.past&&p.ses.some(s=>s.extra));
   const f=CIIA_PLAN[0].date,l=CIIA_PLAN[CIIA_PLAN.length-1].date;$("#ttl").textContent=`Plan CIIA · ${+f.slice(8)}–${+l.slice(8)}.${l.slice(5,7)}`;
-  $("#sum").innerHTML=`<div class="panel k"><div class="v">${done}/${all.length}</div><div class="l">lekcji z planu zrobione</div><div class="trk"><i style="width:${all.length?done/all.length*100:0}%"></i></div></div>
-   <div class="panel k"><div class="v">${tk.length?td+"/"+tk.length:"—"}</div><div class="l">dziś</div><div class="trk"><i style="width:${tk.length?td/tk.length*100:0}%"></i></div></div>
-   <div class="panel k"><div class="v" style="color:${late.length?"var(--warn)":"var(--ok)"}">${late.length}</div><div class="l">${late.length?"zaległych → na weekend":"bez zaległości"}</div></div>`;
-  $("#late").innerHTML=late.length?`<div class="panel late"><h3>Zaległe (${hm(late.reduce((a,k)=>a+(L[k]?L[k].min:0),0))})</h3><p>Z minionych dni. Zrób je w najbliższy weekend, przed jego planem.</p>${items(late,d)}</div>`:"";
-  $("#days").innerHTML=CIIA_PLAN.map(x=>{const ks=x.sessions.flatMap(s=>s.items);const dn=ks.filter(k=>d[k]).length;const full=ks.length&&dn===ks.length;
-    const past=x.date<TODAY,isT=x.date===TODAY;const col=open[x.date]===undefined?(past||x.date>TODAY&&!isT&&false):!open[x.date];
-    const tag=isT?'<span class="tag now">dziś</span>':full?'<span class="tag done">zrobione</span>':"";
-    const body=x.sessions.map(s=>s.items.length?`<div class="ses"><div class="sh"><span>${s.name}</span><span>~${hm(s.min)}</span></div>${items(s.items,d)}</div>`:`<div class="ses"><div class="sh"><span>${s.name}</span></div><div class="free">bez nauki</div></div>`).join("");
-    return`<div class="panel day${isT?" today":""}${past?" past":""}${full?" full":""}${col?" col":""}" id="d${x.date}"><div class="dh" data-d="${x.date}"><span class="t">${x.label}</span>${tag}<span class="r">${ks.length?dn+"/"+ks.length+" lekcji":""}</span></div><div class="body">${body}</div></div>`}).join("");
+  const left=Q.slice(qi);
+  $("#sum").innerHTML=`<div class="panel k"><div class="v">${tk.length?td+"/"+tk.length:"—"}</div><div class="l">dziś</div><div class="trk"><i style="width:${tk.length?td/tk.length*100:0}%"></i></div></div>
+   <div class="panel k"><div class="v" style="color:${nextWE?"var(--warn)":"var(--ok)"}">${nextWE?"+"+hm(plan.filter(p=>!p.past).reduce((a,p)=>a+p.ses.reduce((b,s)=>b+(s.extra||0),0),0)):"0"}</div><div class="l">${nextWE?"zaległości → weekend":"bez zaległości"}</div></div>
+   <div class="panel k"><div class="v" style="font-size:16px;line-height:1.3">${(()=>{const lastK=plan.flatMap(p=>p.ses.flatMap(s=>s.items)).slice(-1)[0];const ll=L[lastK];return ll?(ll.c.k==="econZ"?"Zadania pisemne "+ll.id:ll.c.k==="zmid"?"ZMID "+ll.id:ll.c.s.split(" ")[0]+" Ch"+ll.c.n+" "+ll.id):"—"})()}</div><div class="l">tu będziesz ${+l.slice(8)}.${l.slice(5,7)}</div></div>`;
+  $("#late").innerHTML="";
+  $("#days").innerHTML=plan.map(p=>{const x=p.x;const ks=p.ses.flatMap(s=>s.items);const dn=ks.filter(k=>d[k]).length;const full=ks.length&&dn===ks.length;
+    const isT=x.date===TODAY;const col=open[x.date]===undefined?p.past:!open[x.date];
+    const tag=isT?'<span class="tag now">dziś</span>':p.past?(p.def>5&&!isWE(x)?`<span class="tag" style="color:var(--warn)">−${hm(p.def)} → weekend</span>`:'<span class="tag done">zaliczony</span>'):"";
+    const body=p.ses.map(s=>{const hd=`<div class="sh"><span>${s.name}${s.extra?` <span style="color:var(--warn)">+ zaległość ${hm(s.extra)}</span>`:""}</span><span>${s.min?"~"+hm(s.min):""}</span></div>`;
+      return`<div class="ses">${hd}${s.items.length?items(s.items,d):'<div class="free">'+(p.past?"nic nie odhaczone":"bez nauki")+'</div>'}</div>`}).join("");
+    return`<div class="panel day${isT?" today":""}${p.past?" past":""}${full?" full":""}${col?" col":""}" id="d${x.date}"><div class="dh" data-d="${x.date}"><span class="t">${x.label}</span>${tag}<span class="r">${ks.length?dn+"/"+ks.length+" lekcji":""}</span></div><div class="body">${body}</div></div>`}).join("");
   document.querySelectorAll(".it").forEach(e=>e.onclick=()=>toggle(e.dataset.k));
   document.querySelectorAll(".dh").forEach(e=>e.onclick=()=>{const k=e.dataset.d;const el=$("#d"+k);open[k]=el.classList.contains("col");render()});
 }
