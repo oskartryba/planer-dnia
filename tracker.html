@@ -181,10 +181,10 @@ const WHY=["Chcę być naprawdę świetnym specjalistą od finansów. Nie „oga
 $("#why").textContent=WHY[Math.floor(_t/864e5)%WHY.length];
 
 // ---------- NAUKA ----------
-const MOD={econ:"Economics",zmid:"ZMID: rozwiązania",econZ:"Economics: zadania pisemne",acc:"Accounting",cf:"Corporate Finance",equity:"Equity"};
-const modOf=k=>k==="econZ"||k==="zmid"?k:k.replace(/\d+$/,"");
+const MOD={econ:"Economics",zmid:"ZMID: rozwiązania",econT:"Economics: zadania",acc:"Accounting",accT:"Accounting: zadania",cf:"Corporate Finance",cfT:"Corporate Finance: zadania",equity:"Equity",equityT:"Equity: zadania",egz:"Egzaminy próbne"};
+const modOf=k=>/T$/.test(k)||k==="zmid"||k==="egz"?k:k.replace(/\d+$/,"");
 function study(){const done=JSON.parse(localStorage.getItem("planer-ciia")||"{}");
-  const L=[];CIIA_DATA.forEach(c=>c.x.forEach(x=>L.push({k:c.k+":"+x[0],m:modOf(c.k),min:x[2]/60,t:x[3],id:x[0],ch:c})));
+  const L=[];CIIA_DATA.forEach(c=>c.x.forEach(x=>L.push({k:c.k+":"+x[0],m:modOf(c.k),min:x[2]/60*(c.g||1),t:x[3],id:x[0],ch:c})));
   const byDay={};let doneN=0,doneMin=0,totMin=0;const mods={};
   L.forEach(l=>{totMin+=l.min;const M=mods[l.m]||(mods[l.m]={n:0,d:0,min:0,dm:0});M.n++;M.min+=l.min;
     const v=done[l.k];if(v){doneN++;doneMin+=l.min;M.d++;M.dm+=l.min;if(typeof v==="string"){const b=byDay[v]||(byDay[v]={n:0,min:0});b.n++;b.min+=l.min}}});
@@ -230,7 +230,7 @@ function renderStudy(){const S=study();
   A.push(["info","cal",`${daysLeft} dni do egzaminu`,`Zostało ${hm(leftMin)} wideo, ok. ${hm(daysLeft?leftMin/daysLeft:0)} dziennie.`]);
   $("#alerts").innerHTML=A.slice(0,5).map(a=>`<div class="al ${a[0]}">${ic(a[1])}<div><b>${a[2]}</b><small>${a[3]}</small></div></div>`).join("");
   // moduły
-  const order=["econ","zmid","econZ","acc","cf","equity"];
+  const order=["econ","zmid","econT","acc","accT","cf","cfT","equity","equityT","egz"];
   $("#modSum").textContent=`${hm(S.doneMin)} z ${hm(S.totMin)}`;
   $("#mods").innerHTML=order.filter(k=>S.mods[k]).map(k=>{const M=S.mods[k];const p=M.min?Math.round(M.dm/M.min*100):0;return`<div class="mod"><div class="t"><b>${MOD[k]}</b><span>${M.d}/${M.n} · ${p}%</span></div><div class="trk"><i style="width:${p}%"></i></div></div>`}).join("");
   // kalendarz
