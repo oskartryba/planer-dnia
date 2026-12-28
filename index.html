@@ -308,7 +308,7 @@ function histPush(){if(restoring)return;const d=$("#date").value;if(HDATE!==d){H
  const st=snapState();if(HI>=0&&H[HI]===st)return;H=H.slice(0,HI+1);H.push(st);if(H.length>100)H.shift();HI=H.length-1;histBtns()}
 function histBtns(){const u=$("#undoB"),r=$("#redoB");if(!u)return;u.disabled=HI<=0;r.disabled=HI>=H.length-1;u.style.opacity=u.disabled?.4:1;r.style.opacity=r.disabled?.4:1}
 function histGo(i){if(i<0||i>=H.length)return;HI=i;const o=JSON.parse(H[i]);S=o.S;if(o.a)localStorage.setItem("planer-analiza",o.a);else if(o.a==="")localStorage.removeItem("planer-analiza");restoring=true;save();render();restoring=false;histBtns()}
-// --- ▶ start zadania: Jira „W trakcie” + timer TMetric (serwis Winstona przez tunel na PC, klucze zostają na serwerze) ---
+// --- ▶ start zadania: timer TMetric, bez Jiry od 28.12.2026 (serwis Winstona przez tunel na PC, klucze zostają na serwerze) ---
 const API="http://127.0.0.1:18795";
 let JL=null,ACT=null,pickOpen=null,JMSG={};
 const jNorm=n=>(n||"").replace(/\s*\(\d+\/\d+\)$/,"").trim().toLowerCase();
@@ -319,7 +319,7 @@ const jSeries=n=>/^brief/i.test(jNorm(n))?"przeglad":/raport\w* html portfel|rap
 const KOORD="TRAD-1236";
 const ANALIZA={META:"TRAD-1401",AMAT:"TRAD-1400",MICRON:"TRAD-1426"}; // karta spółki (Oskar 14.12)
 const ANALIZA_KROKI={META:{"k1":"TRAD-1402","k2":"TRAD-1403","k3":"TRAD-1404","k4A":"TRAD-1405","k4B":"TRAD-1406","k5":"TRAD-1407","k6":"TRAD-1408","k7":"TRAD-1409","k8":"TRAD-1410","k9":"TRAD-1411","k10":"TRAD-1412","k11":"TRAD-1413","k12":"TRAD-1414","k13":"TRAD-1415"}}; // krok analizy → podzadanie kroku (META: TRAD-1401); nowa spółka = nowa karta z krokami // Zarządzanie portfelem projektów — wiersze „Telegram…” i „Projekty…” (Oskar 14.12)
-const jFor=n=>{if(/^nauka bran/.test(jNorm(n))){const b=brGet(),k=NAUKA_KEY((b.d===$("#date").value?b.n:b.n+1)||1);if(k)return{key:k}}const s=jSeries(n);if(s)return{series:s};if(/^(telegram|projekty)/.test(jNorm(n)))return{key:KOORD};if(/^analiza spółki/.test(jNorm(n))&&typeof AN_CO!=="undefined"&&ANALIZA[AN_CO]){const d=anDone(),nx=AN_DATA.find(x=>!d[x[0]]);const k=nx&&(ANALIZA_KROKI[AN_CO]||{})[nx[0]];return{key:k||ANALIZA[AN_CO]}}const k=jMap()[jNorm(n)];if(!k&&/^(kawa|obiad|przerwa|szybka kolacja)/.test(jNorm(n)))return"-";return k==="-"?"-":k?{key:k}:null};
+const jFor=n=>{if(/^nauka bran/.test(jNorm(n))){const b=brGet(),k=NAUKA_KEY((b.d===$("#date").value?b.n:b.n+1)||1);if(k)return{key:k}}const s=jSeries(n);if(s)return{series:s};if(/^(telegram|projekty)/.test(jNorm(n)))return{key:KOORD};if(/^analiza spółki/.test(jNorm(n))&&typeof AN_CO!=="undefined"&&ANALIZA[AN_CO]){const d=anDone(),nx=AN_DATA.find(x=>!d[x[0]]);const k=nx&&(ANALIZA_KROKI[AN_CO]||{})[nx[0]];return{key:k||ANALIZA[AN_CO]}}const k=jMap()[jNorm(n)];if(!k&&/^(kawa|obiad|przerwa|szybka kolacja)/.test(jNorm(n)))return"-";return k==="-"?"-":{key:k||(n||"").replace(/\s*\(\d+\/\d+\)$/,"").trim()}};
 const jOn=n=>{if(!ACT)return false;const j=jFor(n);if(!j||j==="-")return false;return j.series?ACT.series===j.series:(!ACT.series&&ACT.key===j.key)};
 async function jApi(path,body){const r=await fetch(API+path,body===undefined?{}:{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)});
  const o=await r.json().catch(()=>({ok:false,error:"zła odpowiedź serwera"}));if(!r.ok||o.ok===false)throw new Error(o.error||("błąd "+r.status));return o}
@@ -343,14 +343,14 @@ function stKey(t,x){const l=jNorm(x.l||"");
  if(/^telegram/.test(l))return{key:KOORD};
  const j=jFor(t.name);return j&&j!=="-"?j:null}
 const stOnKey=j=>!!(ACT&&j&&(j.series?ACT.series===j.series:(!ACT.series&&ACT.key===j.key)));
-const kpA=j=>j?`<button class="jp sm${stOnKey(j)?" on":""}" data-j='${JSON.stringify(j)}' title="${stOnKey(j)?"zatrzymaj timer TMetric":"włącz "+(j.key||"przegląd dnia")+": Jira „W trakcie” + timer TMetric"}">${stOnKey(j)?"■":"▶"}</button>`:"";
+const kpA=j=>j?`<button class="jp sm${stOnKey(j)?" on":""}" data-j='${JSON.stringify(j)}' title="${stOnKey(j)?"zatrzymaj timer TMetric":"włącz timer TMetric"}">${stOnKey(j)?"■":"▶"}</button>`:"";
 async function jStartKey(j){try{const o=await jApi("/api/start",j);ACT=o.active}catch(e){alert(jErr(e))}render()}
 async function jStopKey(){try{await jApi("/api/stop",{});ACT=null}catch(e){alert(jErr(e))}render()}
 function kpBind(root){root.querySelectorAll(".jp.sm").forEach(b=>b.onclick=e=>{e.stopPropagation();const j=JSON.parse(b.dataset.j);stOnKey(j)?jStopKey():jStartKey(j)})}
 const lkA=u=>u?`<a class="lk" href="${u}" target="_blank" rel="noopener" title="otwórz materiał">🔗</a>`:"";
 async function jStart(name){const j=jFor(name);if(!j||j==="-")return;const nk=jNorm(name);JMSG[nk]={t:"włączam…"};render();
  let wait=8000;try{const o=await jApi("/api/start",j);ACT=o.active;const u=(o.uwaga||[]).join("; ");if(u)wait=20000;
-  JMSG[nk]={t:`● ${o.active.key} w trakcie, TMetric liczy od ${o.active.since}`+(u?` · ⚠ ${u}`:"")}}catch(e){JMSG[nk]={t:jErr(e),err:1};wait=20000}
+  JMSG[nk]={t:`● TMetric liczy: ${esc(o.active.summary)}, od ${o.active.since}`+(u?` · ⚠ ${u}`:"")}}catch(e){JMSG[nk]={t:jErr(e),err:1};wait=20000}
  render();setTimeout(()=>{delete JMSG[nk];render()},wait)}
 async function jStop(name){const nk=jNorm(name);JMSG[nk]={t:"zatrzymuję…"};render();
  try{await jApi("/api/stop",{});ACT=null;JMSG[nk]={t:"timer zatrzymany"}}catch(e){JMSG[nk]={t:jErr(e),err:1}}
@@ -403,8 +403,8 @@ const lessonHTML=(ls,cDone)=>ls.length?`<div class="les">${ls.map(l=>`<span clas
 // ▶ Jira/TMetric (logika Winstona bez zmian, tylko wydzielona, żeby działała też w karcie TERAZ)
 function jInfo(g){const gn=g.items[0].name,jf=!g.c&&g.sec==="praca"?jFor(gn):"-",on=jOn(gn);
  return{gn,jf,on,jm:JMSG[jNorm(gn)],
-  jb:jf==="-"?"":`<button class="jp${on?" on":""}" title="${on?"zatrzymaj timer TMetric":jf?"włącz: Jira „W trakcie” + timer TMetric":"wybierz kartę z Jiry i włącz"}">${on?"■":"▶"}</button>`,
-  jkey:jf&&jf!=="-"&&jf.key?`<span class="jk" title="zmień kartę w Jirze">${jf.key}</span>`:""}}
+  jb:jf==="-"?"":`<button class="jp${on?" on":""}" title="${on?"zatrzymaj timer TMetric":"włącz timer TMetric"}">${on?"■":"▶"}</button>`,
+  jkey:""}}
 function jBind(el,J,ik){const b=el.querySelector(".jp:not(.sm)");if(b)b.onclick=e=>{e.stopPropagation();if(J.on)return jStop(J.gn);if(J.jf)return jStart(J.gn);if(JL===null)jLoad();pickOpen=pickOpen===ik?null:ik;render()};
  const k=el.querySelector(".jk");if(k)k.onclick=e=>{e.stopPropagation();if(JL===null)jLoad();pickOpen=pickOpen===ik?null:ik;render()}}
 
@@ -510,7 +510,7 @@ function renderNow(groups,cur,today,nm,cDone){const N=$("#nowCard");
   <div class="nowT">${title}</div><div class="nowTime">${g.fix?"":"~"}${toHM(g.s)}–${toHM(g.e)}${late}</div>
   ${infoB}${rows?`<div class="nowSteps">${rows}</div>`:""}${/^analiza spółki:/i.test(t0.name||"")?anAll():""}
   ${J.jm?`<div class="jmsg${J.jm.err?" err":""}">${J.jm.t}</div>`:""}
-  <div class="nowAct"><button class="goBtn">${goL}</button>${J.jb.replace('class="jp','class="jp big').replace(/>▶</,">▶ Jira + TMetric<").replace(/>■</,">■ Stop TMetric<")}<button class="skipBtn" title="Nie robisz tego dziś. Nie nadrabiamy: jutro dalej od miejsca.">⏭ Pomiń</button></div>
+  <div class="nowAct"><button class="goBtn">${goL}</button>${J.jb.replace('class="jp','class="jp big').replace(/>▶</,">▶ TMetric<").replace(/>■</,">■ Stop TMetric<")}<button class="skipBtn" title="Nie robisz tego dziś. Nie nadrabiamy: jutro dalej od miejsca.">⏭ Pomiń</button></div>
   ${nx1.length?`<div class="nextL">Potem: ${nx1.map(x=>`<b>${nm2(x)}</b> ~${toHM(x.s)}`).join(" · ")}</div>`:""}`;
  jBind(N,J,ik);
  if(pickOpen===ik)N.appendChild(jPicker(J.gn));
@@ -616,7 +616,7 @@ const INFO=[
  [/^nauka bran/i,I("Codziennie trochę wiedzy o branży, żeby rozumieć spółki.",["Otwórz kolejną lekcję z serii branżowej","Obejrzyj/przeczytaj całą","Zapisz 1 rzecz, której się nauczyłeś, i 1 pytanie"],"lekcja odhaczona + 1 wniosek zapisany")],
  [/^analiza sp/i,I("Zrobić jeden konkretny kawałek analizy.",["Weź następny etap z planu (kliknij (i) przy nim)","Rób tylko ten etap, nic innego","Odhacz go w planie"],"etap odhaczony")],
  [/^kawa, papieros/i,I("Wejść w dzień spokojnie.",["Kawa, papieros","Nic więcej, za chwilę mentoring"],"siedzisz gotowy do nagrań ok. 11:15")],
- [/^pfm zadania/i,I("Ogarnąć sprawy firmowe i zjeść.",["Jira i skrzynka: co nowego od Pawła","Rzeczy z listy „wpadło” (sprawy firmowe)","Freedom, konta, papiery, jeśli czekają","Zjedz"],"lista firmowa pusta albo zapisane, co czeka na kogoś")],
+ [/^pfm zadania/i,I("Ogarnąć sprawy firmowe i zjeść.",["Skrzynka: co nowego od Pawła","Rzeczy z listy „wpadło” (sprawy firmowe)","Freedom, konta, papiery, jeśli czekają","Zjedz"],"lista firmowa pusta albo zapisane, co czeka na kogoś")],
  [/^dna/i,I("1 materiał dziennie z DNA Rynków.",["Wybierz 1 materiał (artykuł, webinar albo analiza)","Przeczytaj/obejrzyj","Zapisz 1 wniosek: co z tego wynika dla rynku albo dla spółki"],"1 wniosek zapisany")],
  [/^projekty/i,I("Czas na twoje projekty, żeby nie wypełniały innych bloków.",["Wchodzisz tu tylko, gdy wszystko powyżej jest zrobione. Jak nie, kończysz to, co wisi","Weź pomysły z listy „wpadło”","Winston/YT/poprawki z Grzesiem: rób najważniejszą rzecz","Czas minął → zapisz, gdzie skończyłeś"],"max 45 min minęło, zapisane, gdzie skończyłeś")],
  [/^raporty html/i,I("Cotygodniowe raporty HTML portfeli.",["Zaktualizuj dane portfeli","Wygeneruj raporty","Sprawdź liczby na oko i wyślij/opublikuj"],"raporty zaktualizowane")],
