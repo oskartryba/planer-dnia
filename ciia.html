@@ -48,6 +48,10 @@ h1{font-size:24px;margin:0;font-weight:700}.sub{color:var(--mut);margin:6px 0 18
 .free{color:var(--dim);font-size:13px;padding:6px 2px}
 .toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:var(--panel2);border:1px solid var(--line);padding:10px 14px;border-radius:10px;font-size:13px;display:none}
 @media(max-width:640px){.sum{grid-template-columns:1fr 1fr}.top .lbl{display:none}}
+/* rano / po pracy: dwa osobne bloki */
+[data-s]{--sc:#fbbf24;--sb:rgba(251,191,36,.07);background:var(--sb);border:1px solid color-mix(in srgb,var(--sc) 30%,transparent);border-left:4px solid var(--sc);border-radius:12px;padding:12px 12px 8px;margin-top:12px}
+[data-s="2"]{--sc:#8b8cff;--sb:rgba(139,140,255,.09);margin-top:22px}
+[data-s] .sh{color:var(--sc);font-size:16px;font-weight:700;letter-spacing:.02em;margin:0 2px 10px;padding:0}
 </style>
 </head>
 <body>
@@ -115,7 +119,7 @@ function render(){const d=getD(),B=build(d),plan=B.plan;
   $("#days").innerHTML=plan.map(p=>{const x=p.x,ks=p.ses.flatMap(s=>s.items),dn=ks.filter(k=>d[k]).length,full=ks.length&&dn===ks.length,isT=x.date===TODAY;
     const col=open[x.date]===undefined?p.past||x.date>far&&!isT:!open[x.date],def=p.past&&x.date>=CIIA_FIX?p.cap-p.ses[0].min:0;
     const tag=isT?'<span class="tag now">dziś</span>':p.past?(def>15?`<span class="tag" style="color:var(--warn)">brak ${hm(def)}</span>`:ks.length?'<span class="tag done">zaliczony</span>':""):"";
-    const body=(p.ses.length?p.ses:[{name:"",items:[],min:0}]).map(s=>`<div class="ses"><div class="sh"><span>${s.name}</span><span>${s.min?"~"+hm(s.min):""}</span></div>${s.items.length?items(s.items,d):'<div class="free">'+(p.past?"nic nie odhaczone":p.cap?"powtórki / zapas":"wolne")+'</div>'}</div>`).join("");
+    const body=(p.ses.length?p.ses:[{name:"",items:[],min:0}]).map((s,si)=>`<div class="ses"${s.name&&!p.past?` data-s="${si+1}"`:""}><div class="sh"><span>${s.name}</span><span>${s.min?"~"+hm(s.min):""}</span></div>${s.items.length?items(s.items,d):'<div class="free">'+(p.past?"nic nie odhaczone":p.cap?"powtórki / zapas":"wolne")+'</div>'}</div>`).join("");
     const rng=ks.length&&!isT&&!p.past?shortL(ks[0])+(ks.length>1?" → "+shortL(ks[ks.length-1]):""):"";
     return`<div class="panel day${isT?" today":""}${p.past?" past":""}${full?" full":""}${col?" col":""}" id="d${x.date}"><div class="dh" data-d="${x.date}"><span class="t">${x.label}</span>${tag}<span class="r">${col&&rng?rng:ks.length?dn+"/"+ks.length:p.cap&&!p.past?"zapas":""}</span></div><div class="body">${body}</div></div>`}).join("");
   document.querySelectorAll(".it").forEach(e=>e.onclick=()=>toggle(e.dataset.k));
